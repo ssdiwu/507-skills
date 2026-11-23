@@ -53,6 +53,7 @@ description: "推敲文章、方案和讲稿的主线，校准作者口吻，完
 | 事实、指定稿或多来源身份不明 | [事实与证据](../../lib/methods/evidence-and-decisions/evidence.md)：核原版、来源及实际覆盖 |
 | 作者、Agent、第三方归属或材料承重需要核对 | [作者与来源](../../lib/methods/writing/author-and-source.md)：明确材料能支持什么 |
 | 方案、汇报或培训需要安排读者正文与审阅依据 | [作品合同的受众安排](../../lib/methods/writing/artifact-contract.md#根据受众和容量安排内容)，按读者实际用途选择主张、依据、操作解释和必要条件 |
+| 方案或汇报结构松散，读者握不住理由或看不出自己要做什么 | [方案成文](references/proposal.md)的结构与分组做法：顶层理由约三个、按应对分组且同层一种逻辑、待决事项写明何时由谁再定 |
 | 用户手改、版本替换、多载体同步或完成判断 | [作品合同](../../lib/methods/writing/artifact-contract.md)：保护有效内容，核对本次实际承载文字的位置 |
 | 作者决定、目标或责任仍有实质取舍 | [决定归属](../../lib/methods/evidence-and-decisions/decision-ownership.md)、[问题依赖](../../lib/methods/evidence-and-decisions/question-frontier.md)：只补会改变下一动作的必要决定 |
 | 主线或表达方案确实竞争 | [候选与反证](../../lib/methods/evidence-and-decisions/alternatives.md)：比较支撑、代价与反例 |

@@ -48,7 +48,7 @@
       "role": "main"
     },
     {
-      "contractSha256": "740b2264243e493cfd9c4c5758ed90ccf3b448df59bac388f893620726f5adcf",
+      "contractSha256": "5f8e22c9283173175148ee5ab3c3c163fdb97fbe0b29575a237c5502be31a913",
       "description": "推敲文章、方案和讲稿的主线，校准作者口吻，完成写作或改稿。已有主张、成熟稿或指定修订时直接承接。",
       "entry": "507-create/SKILL.md",
       "name": "507-create",
