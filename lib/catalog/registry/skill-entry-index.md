@@ -139,7 +139,7 @@
       "role": "secondary"
     },
     {
-      "contractSha256": "bdb8729d646c1b1569422f1f7c0108abc70de7ae613a10c87b0873b4b914ae92",
+      "contractSha256": "cbebcb2a9189d3386dc51cb2b1d541daaae4af705e5aca4711cd0cecae8cc0a5",
       "description": "准备版本交付与 PR 说明，跟进评审评论并读回已授权动作的结果。本地提交、推送、建 PR、合并和发布分别核对授权；只要说明时止于草稿。",
       "entry": "507-version-deliver/SKILL.md",
       "name": "507-version-deliver",

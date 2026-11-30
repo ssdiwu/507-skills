@@ -1,8 +1,12 @@
 # Changelog
 
-本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的基本格式；版本以 Git tag（Git 标签）为准。
+本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的基本格式；正式版本以带附注 Git tag（Git 标签）为准，并同步发布对应 GitHub Release。
 
 ## [Unreleased]
+
+### Changed
+
+- `507-version-deliver`（[SKILL.md](skills/507-version-deliver/SKILL.md) 与 [动作与读回](skills/507-version-deliver/references/actions.md)）补齐远端既有发布惯例核查：核实交付终点时结合项目文档、CI 与远端已有发布记录（如 `gh release list`），对已有发行页惯例的仓库避免仅推标签造成断档，补建历史发行页时保持最新正式版 `Latest` 标记不变；根 [AGENTS.md](AGENTS.md) 与本日志头部同步明确本仓库定版须推送附注标签并创建对应 GitHub Release。
 
 ## [0.4.2] - 2026-11-30
 
