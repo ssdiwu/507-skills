@@ -25,7 +25,7 @@
 | [任务页的内容与验证](design/task-page.md) | 507-track, 507-task-dispatch |
 | [产品地图的内容与验证](design/product-map-page.md) | 507-product-map |
 | [作者归属与材料支持](writing/author-and-source.md) | 507-create, 507-source-material, 507-adapt, 507-peer-review |
-| [工程原动作与运行证据](engineering/engineering-evidence.md) | 507-behavior-spec, 507-build, 507-peer-review, 507-audit |
+| [工程原动作与运行证据](engineering/engineering-evidence.md) | 507-behavior-spec, 507-design, 507-build, 507-peer-review, 507-audit |
 | [按情境拆解与协调](collaboration/task-coordination.md) | 507-task-dispatch, 507-create, 507-track |
 | [外部取证与证据交接](evidence-and-decisions/external-research.md) | 507-skill, 507-explain, 507-design, 507-create, 507-source-material |
 | [对象关系、比较与观察](design/visual-understanding.md) | 507-explain, 507-design, 507-adapt, 507-task-dispatch, 507-visual-explain |

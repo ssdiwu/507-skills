@@ -4,12 +4,13 @@
 
 ## 当前版本
 
-- **发布版本**：`v0.4.1`（2026-11-23；在 `v0.4.0` 基础上完成 `AGENTS.md` 精简、`PROGRESS.md` 阶段归档与各层 `README.md` 名称对齐）
+- **发布版本**：`v0.4.1`（2026-11-23；`Unreleased` 含 `2026-11-30` 提案 A、零壳启动、`check_run` 加固与 `1+4` 工程方法升级，待提交）
 - **技能规模**：**24 个现行技能**（11 个主要技能，13 个次要工作能力）；退役 `507-coach`「判断陪练」，15 个非初代 30 旧入口已归档至 `doc/90-归档/技能/`。
 - **本地应用地图**：可从[投影合同](lib/components/tools/projections/library-view.md)导出零外网单文件 HTML，提供 5 列 `Stage Flow`、6 条接力配方、5 列 78 项共有原则与 50 条历史旧名检索。
 - **已验证范围**：
-  - 仓库与前端检查：包检查（24 技能 / 328 文件 / 0 副本）、共有工具 104 项、仓库 67 项、前端 JS 34 项及类型/CSS/构建均通过；核心提交 `3d1d3d1` 已通过 [GitHub Actions Run #45143089555](https://github.com/ssdiwu/507-skills/actions/runs/45143089555)（Python 3.10 / 3.12）。
-  - 本机宿主与自然触发：已切换 `~/.agents/skills/507-skills` 至不可变构建 `153c385...`，新启动的 Antigravity CLI 与 3 组无提示 `codex exec` 会话分别发现全部 24 技能并自动选用读取 `507-explain`、`507-build`、`507-design`。
+  - 仓库与工具检查：包检查（24 技能 / 329 文件 / 0 副本，构建 330 文件）、`resource_map.py --check`、仓库测试 65 项、共有工具测试 108 项（含新增 `test_check_run.py` 4 项及边界属性测试）与 `git diff --check` 均通过；`v0.4.1` 历史 CI 见 [Run #45143089555](https://github.com/ssdiwu/507-skills/actions/runs/45143089555)（本次未推送，未触发远端 CI）。
+  - 改前／改后同条件对照（5 组隔离样本，基线 `6308cc0` vs 候选构建，同模型 `flash`）：候选组 0/5 次执行 `realpath` 壳命令（基线 4/5 次），T1/T2/T4 保持只读、T2 保留动态反射入口、T6 零过度展开，T1 补充定量瓶颈探针、T3 落地 300 组边界属性测试、T4 交付隐含不变量与具体反例路径。
+  - 独立审查与本机切换：独立只读审查（`c5c5cde8`）零阻塞通过；`~/.agents/skills/507-skills` 已原子切换至 `a26fe3bb095b01b584a8f8138697857d61b1800c707df8e8057b387dad6da3a4`（`visual` 依赖及 `kit:Stage` 探测通过，`actions.md` 哈希 `1fc64343…` 与 `bundle.json` 一致），保留上一版 `7d4c1f63…` 供回退。
 
 ## 能力范围
 

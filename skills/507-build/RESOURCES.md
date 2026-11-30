@@ -17,6 +17,7 @@
   ],
   "uses": [
     "lib/README.md",
+    "lib/components/tools/checks/check-run.md",
     "lib/components/tools/checks/check_run.py",
     "lib/components/visual/visual-runtime.md",
     "lib/components/visual/catalog.json",

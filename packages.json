@@ -156,6 +156,7 @@
     "lib/catalog/registry/skill-entry-index.md",
     "lib/catalog/skill-resource-map.md",
     "lib/components/README.md",
+    "lib/components/tools/checks/check-run.md",
     "lib/components/tools/checks/check_prose.py",
     "lib/components/tools/checks/check_run.py",
     "lib/components/tools/checks/check_spoken.py",

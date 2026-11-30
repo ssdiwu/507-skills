@@ -14,6 +14,7 @@
   ],
   "uses": [
     "lib/README.md",
+    "lib/components/tools/checks/check-run.md",
     "lib/components/tools/checks/check_run.py",
     "lib/methods/writing/artifact-contract.md",
     "lib/methods/writing/author-and-source.md",

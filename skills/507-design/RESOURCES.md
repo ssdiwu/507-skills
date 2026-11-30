@@ -23,6 +23,7 @@
     "lib/methods/writing/clear-expression.md",
     "lib/methods/collaboration/continuation.md",
     "lib/methods/evidence-and-decisions/decision-ownership.md",
+    "lib/methods/engineering/engineering-evidence.md",
     "lib/methods/evidence-and-decisions/evidence.md",
     "lib/methods/evidence-and-decisions/external-research.md",
     "lib/methods/engineering/interaction-map.md",

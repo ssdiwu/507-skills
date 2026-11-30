@@ -9,6 +9,10 @@
 - [全局规则示例](templates/AGENTS.global.example.md)同步为现行版本并去个人化（正文 1449→1490 字符）：“507”改为“用户”，语言与称呼改为随用户；内容上补回复落到行动、信息多时按应对归类且同层不混逻辑、纠正后四层沉淀闭环、不宜下结论时先说核心问题、测不了的产出单列待拍板点，“工作”拥挤条目拆为四条。文件头加备注：从个人全局规则同步时先去个人项再合并，不整份覆盖。「工作」补一条同名多副本先列候选、删两句已被覆盖的旧句，字符数仍为 1490。
 - 根 [AGENTS.md](AGENTS.md) 的「改完必跑检查」补充一条：改 `SKILL.md` 或旧名处置后先用 `library_view.py --emit-index` 重新生成[技能名索引](lib/catalog/registry/skill-entry-index.md)并核对，再跑包检查；此前该步骤只写在工具合同里，改入口后包检查会报索引过期。「可逆替换与中立模板」补充：从个人全局规则同步时先去个人项再合并，不整份覆盖。
 - `507-create` 补充面向决定的作品结构做法：[方案成文](skills/507-create/references/proposal.md)新增顶层理由通常不超过三个、正文按读者应对分组且同层只用一种逻辑、待决事项写明何时由谁再定；[现场内容](skills/507-create/references/spoken.md)的决策型逐页稿同步理由数与分组逻辑；入口缺口表增加对应入口；[技能名索引](lib/catalog/registry/skill-entry-index.md)随之重新生成（仅 `507-create` 入口哈希变化）。
+- `507-version-deliver` 的[动作与读回](skills/507-version-deliver/references/actions.md)补充两项交付约束：状态声明（`PROGRESS.md`／计划文件状态与变更日志发布段）与标签同单元提交、未与标签连续落盘前仅写待发布态；包渠道存在传播延迟时首次读回 404 不判失败，等待后仅重试读回。
+- 全部 24 个现行技能移除首轮 `realpath` 壳命令与预读 `lib/README.md` 启动仪式，改为按 `skills/` 与 `lib/` 并列目录相对路径直接按需读取；[共有资源合同](lib/README.md)与[路径回归测试](tests/test_shared_resource_paths.py)同步收口，不再支持仅链接 `skills/` 子目录的旧装法。
+- 共有工程与决策方法及对应技能吸收 `1+4` 工程原则与边界属性测试做法：[真实候选、反证与代价](lib/methods/evidence-and-decisions/alternatives.md)新增数量级／减半破惯性探针；[可观察验收与相称验证](lib/methods/evidence-and-decisions/validation.md)新增隐含前提的条件证明与反例检验；[工程原动作与运行证据](lib/methods/engineering/engineering-evidence.md)新增数量级瓶颈定位、差分等价验证与隐含不变量证明／反例路径（含 `TLA+`／`Lean` 适用边界）；同步接入 `507-what`、`507-explain`、`507-domain-model`、`507-behavior-spec`、`507-design`、`507-clean`、`507-build`（含 `debugging.md` 与 `testing.md`）、`507-peer-review`、`507-audit`、`507-work-retro` 与 `507-skill`。
+- 将 `507-build`、`debugging.md` 与 `507-peer-review` 三处重复的 `check_run.py` 调用说明收归唯一合同[check-run 调用说明](lib/components/tools/checks/check-run.md)；修复[check_run.py](lib/components/tools/checks/check_run.py)参数校验晚于建父目录及非排他重命名竞态问题，并新增[check_run 测试](lib/components/tools/tests/test_check_run.py)（含边界属性测试）。
 
 ## [0.4.1] - 2026-11-23
 

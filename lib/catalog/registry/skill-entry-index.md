@@ -6,168 +6,168 @@
 {
   "current": [
     {
-      "contractSha256": "adad3514e52dce95d2b4c00f8f2b3310642ffb6865b342d987142ad0cd80960f",
+      "contractSha256": "0cc9400c9e9861b2070066c947dfd0447194068e5822bef027c1e99ca766f9de",
       "description": "把成熟内容改写并制作成适合目标受众与载体的作品。保留作者判断、事实和来源；需要重定主张时回到成文工作。",
       "entry": "507-adapt/SKILL.md",
       "name": "507-adapt",
       "role": "main"
     },
     {
-      "contractSha256": "1d58c03a836e0d75d015f3a78d423507639f5c419862bbc6679b210a29006a0c",
+      "contractSha256": "327782bd2f0fc6b781782a303870a6ea66ea7fd973364036cb345e02c04362b7",
       "description": "盘点项目现行规则和已有检查，把能由机器可靠判断的要求落实为静态检查、测试或持续集成门禁。只读盘点交付覆盖与缺口，实施须在授权范围内。",
       "entry": "507-audit/SKILL.md",
       "name": "507-audit",
       "role": "main"
     },
     {
-      "contractSha256": "d89c3f8a109ea7a66669b098b290b37c1baf3f991d1bcbcf22cd761a6f1f07b7",
+      "contractSha256": "17a217b85c49c3ef6e20faed16d7db1a43749ff6aee3e32970438ee5e3d6575d",
       "description": "整理唯一现行的软件行为要求与验收规格。承接已确认需求、方案或清理范围，把应保留的行为写成能拒绝错误结果的验收条件。",
       "entry": "507-behavior-spec/SKILL.md",
       "name": "507-behavior-spec",
       "role": "secondary"
     },
     {
-      "contractSha256": "e12e52ac1f93e10b05ab03e223f5a5d92c6db2f29aaa81a82de6e29ba67c3b5c",
+      "contractSha256": "9ad82ef634e195d74b21d6caa4a4fcc969c22753d9a438463fbac933aebf0bfa",
       "description": "按需求写代码开发功能，复现并修复故障，用原操作和测试验证结果。只读排查、只查组件或只跑指定测试时，交付止于对应证据。",
       "entry": "507-build/SKILL.md",
       "name": "507-build",
       "role": "main"
     },
     {
-      "contractSha256": "25300e8076950c92227bd69d4ef3cd349fc7fe0b8529a6a59729276e9ce1954e",
+      "contractSha256": "9561fefaee2a448683a2c962c6afdaab56bfb58db6717d21e2826c023602e6d8",
       "description": "围绕当前决策，去重归纳多份访谈、反馈或问题记录。交付影响处理方式的分组、优先级、来源和待查项。",
       "entry": "507-case-synthesis/SKILL.md",
       "name": "507-case-synthesis",
       "role": "secondary"
     },
     {
-      "contractSha256": "2a4699adbb285101f7ab1c11ecb24775d7c868b9cae112b008cbc7ea569585c0",
+      "contractSha256": "17101ec1cfe65d6cc1c0618504d605f3d2a6e9fb5f06dffba05e9582df6613fd",
       "description": "清理指定模块的死代码、重复逻辑和失效规则。默认先交只读清单；单文件超过800行先出拆分方案，获准后实施。",
       "entry": "507-clean/SKILL.md",
       "name": "507-clean",
       "role": "main"
     },
     {
-      "contractSha256": "5f8e22c9283173175148ee5ab3c3c163fdb97fbe0b29575a237c5502be31a913",
+      "contractSha256": "80cd74b9a93c7dda208933d81ce86dab215a0534cc2f9e9dbed66751e04ab13e",
       "description": "推敲文章、方案和讲稿的主线，校准作者口吻，完成写作或改稿。已有主张、成熟稿或指定修订时直接承接。",
       "entry": "507-create/SKILL.md",
       "name": "507-create",
       "role": "main"
     },
     {
-      "contractSha256": "a0b3b7d6e5ce6b60ef0e34c34ac112ee3f56f800851798c3689d9fd4ce339558",
+      "contractSha256": "519f7d6aa694eb83fd640b20c1585a3303274204935d7061090d7e92d2ab4433",
       "description": "在目标与约束下构造新方案或已有系统的变更路径。明确前后差异、关键取舍、迁移与验证；已有成熟方案直接实施。",
       "entry": "507-design/SKILL.md",
       "name": "507-design",
       "role": "main"
     },
     {
-      "contractSha256": "4da7f0bb3cb064c68ecbf0131ccc2087908591ba5e75834f3bd020875d7a0531",
+      "contractSha256": "bc5ab66db0601c191d6ac52e16fccef641e23a0833ed12032f69b295522376d0",
       "description": "构建或校准领域概念、词义边界与关系。用具体场景检验，按授权回写权威文档并返回原任务；普通查词直接解释。",
       "entry": "507-domain-model/SKILL.md",
       "name": "507-domain-model",
       "role": "secondary"
     },
     {
-      "contractSha256": "01b4ee661c5fd2e07ecd9350932bb08441726cbab4d2e9264ab04e004a8ce053",
+      "contractSha256": "273d6c3981b3ece7b03ee9d2b8e88f72320ba9b17b42e356455e203379310f31",
       "description": "只读调查陌生项目，解释现有代码或机制怎样运作、为何如此。沿代表路径说明依据与未知；需要设计变更时转入方案工作。",
       "entry": "507-explain/SKILL.md",
       "name": "507-explain",
       "role": "main"
     },
     {
-      "contractSha256": "734933c38ff9053cb998656bfc3b72ca653abed9279752c10adf79fa4200ca88",
+      "contractSha256": "62e2922e6d0219144147862dd0e3e36789e60baec5585010cf968ac1e56ccd5f",
       "description": "由未参与实施的人只读审查指定交付，核对已确认要求、质量风险和实际证据。形成可定位的发现与结论，由实施者接回修复。",
       "entry": "507-peer-review/SKILL.md",
       "name": "507-peer-review",
       "role": "secondary"
     },
     {
-      "contractSha256": "07f17bb5974dbe5f26bf6cc3e45210fd4dc8323e9641dfe5eba5edc47c762e6b",
+      "contractSha256": "d510097f47e0ffc75be599a1fb51b1099260a28710fce37868522f5538518d98",
       "description": "梳理指定产品功能的交互点及其关系，把设计、实现和实际运行证据对到同一节点。交付可探索地图、覆盖和差距。",
       "entry": "507-product-map/SKILL.md",
       "name": "507-product-map",
       "role": "secondary"
     },
     {
-      "contractSha256": "e234826acf13d02782d7f702463f025c8217bc66c228be685591f90ed61389f7",
+      "contractSha256": "2c58e6982988483c4ae74f2f04751b34b39d2204c16861a5638c46303b54df30",
       "description": "建立或维护项目工作依据、README 和文档阅读导航。核对适用的工作指令，按范围整理当前权威和决策来源。",
       "entry": "507-setup/SKILL.md",
       "name": "507-setup",
       "role": "main"
     },
     {
-      "contractSha256": "bc4ffa4b1faf2e1ed1b0eb2af666865785664502e7d037213fd0241b00b48440",
+      "contractSha256": "14d83125c1dbaa76ce3a4cbdc26c5a9872e6e9b6920c93c4f343dd73af45ebf6",
       "description": "规划、编写、重构或审计技能体系与共有资源。核对真实使用场景、外部方法的适用范围和直接消费者，完成已授权的文件与验证。",
       "entry": "507-skill/SKILL.md",
       "name": "507-skill",
       "role": "main"
     },
     {
-      "contractSha256": "61c2012ce2d2154c0c62ccfbe5075b2328794d678fad59dd71edc94e68d9fcae",
+      "contractSha256": "3ff8831b3a0de09050a9e3c65f3b773e730b550b8be79f9e3c234247a3045a72",
       "description": "核清指定资料的来源、身份、重复与支持范围，或按请求组织已有知识入口。交付可回查的材料与缺口，作者主张和知识库写入沿原授权处理。",
       "entry": "507-source-material/SKILL.md",
       "name": "507-source-material",
       "role": "secondary"
     },
     {
-      "contractSha256": "d3cc6320e4c922f55fbfd6756ccbbd5da180bfa1dc159e33eaead10b4bc12f91",
+      "contractSha256": "d492805f6fb8f1e3c1a4e7f41b9f913aff03e9bdfb2e20f6c3af5b1fc4e05189",
       "description": "为当前任务的执行者安排实施步骤、依赖、验证点和恢复办法。读者使用的操作指引按作品交付。",
       "entry": "507-step-plan/SKILL.md",
       "name": "507-step-plan",
       "role": "secondary"
     },
     {
-      "contractSha256": "9d008a66c6a796ef9ca72fce7e7dd87732e57b43cd547e780e10459484ed245e",
+      "contractSha256": "be44a8cf1b7dced4b643cbe478fa24b42d858981e251b11d71c63fe4440efd0b",
       "description": "拆分多执行者的工作，隔离写入范围，接收并验证组合结果。按需要维护任务图或生成任务网页；简单任务直接完成，只做计划时止于计划。",
       "entry": "507-task-dispatch/SKILL.md",
       "name": "507-task-dispatch",
       "role": "secondary"
     },
     {
-      "contractSha256": "fdf6726fbaf2a73e58e25286b7ba356fbee2626229c250d11c1f35256aa217f3",
+      "contractSha256": "56097fe5c5dead4894ecef8e30aa51f56e33bc0080ea2e22ac2ce4a5f321ff02",
       "description": "发现并推进待办事项，接续已有工作的约定和交付。收到确认后继续已解锁的行动，按约定核对交齐的文件和还在等待的结果。",
       "entry": "507-track/SKILL.md",
       "name": "507-track",
       "role": "main"
     },
     {
-      "contractSha256": "ee6c0428187300740163f99c992db637e300b635b235f09ea79c053bf5fe5d82",
+      "contractSha256": "584633731ab11cb265f5157d59a98e04962bd24623d60ad9f3f3d04564c2654f",
       "description": "制作产品界面的静态功能卡片或带光标的模拟操作短动画。交付可编辑场景与目标实物，真实业务功能、实际操作录制和完整视频沿原任务处理。",
       "entry": "507-ui-demo/SKILL.md",
       "name": "507-ui-demo",
       "role": "secondary"
     },
     {
-      "contractSha256": "4075c44ecc52ed0efbce11473baaf187f1645bb788043ba9e43b5f0c72e73e94",
+      "contractSha256": "bdb8729d646c1b1569422f1f7c0108abc70de7ae613a10c87b0873b4b914ae92",
       "description": "准备版本交付与 PR 说明，跟进评审评论并读回已授权动作的结果。本地提交、推送、建 PR、合并和发布分别核对授权；只要说明时止于草稿。",
       "entry": "507-version-deliver/SKILL.md",
       "name": "507-version-deliver",
       "role": "secondary"
     },
     {
-      "contractSha256": "affe7a3712928ce188d583c200e71e2db792b57757e0e0ff89ebd2edb55560d8",
+      "contractSha256": "a91367fb6cd0e0738202e4e42d3f4826af52fec4e77d665b5c60cdd148c25f7b",
       "description": "用状态图、时序图、关系图或同条件对比表讲清复杂机制与差异。使用已核对的材料并保留未知；简单事实直接说明。",
       "entry": "507-visual-explain/SKILL.md",
       "name": "507-visual-explain",
       "role": "secondary"
     },
     {
-      "contractSha256": "398828ec788d5fafb899604cd055ccd565e0cc4075832bdeca8064d4b9ef028c",
+      "contractSha256": "a2550109e5360afba5aa826167751e7d850d30d38a2adf3d0ba6153a05392b09",
       "description": "定义要解决的问题、目标、范围与关键取舍。已有事实可查或已有方案可执行时沿原任务继续。",
       "entry": "507-what/SKILL.md",
       "name": "507-what",
       "role": "main"
     },
     {
-      "contractSha256": "4c93d11efa5c662f0ed047d023215a4a1a44e14f7e141b3496986bd6594dbb59",
+      "contractSha256": "dc28504532c97f3786e5e8880ccb8368500f6f41f54e3fa4f7fe7decc90e5211",
       "description": "起草或维护可跟进的软件工单，把调查记录原位升级为可领取的执行任务。建单、分派、跟评和关闭分别沿用具体授权。",
       "entry": "507-work-issue/SKILL.md",
       "name": "507-work-issue",
       "role": "secondary"
     },
     {
-      "contractSha256": "81e8d2b3515aafb1fca385a1ab368e2f641210bc3d38f5fcbdbefddf79434ae1",
+      "contractSha256": "9d5014eef35a5658d7103d904931a45382c00224e8ef905f6e1c0888542ea5e5",
       "description": "复盘已发生的工程尝试与重复摩擦，提炼有依据的防复发措施或工具化建议。复盘结束交回建议，写入规则或工具另循授权。",
       "entry": "507-work-retro/SKILL.md",
       "name": "507-work-retro",

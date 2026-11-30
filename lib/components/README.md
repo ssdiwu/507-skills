@@ -55,7 +55,7 @@ reference-date由调用方给定，可选，仅比较支持的YYYY-MM-DD日历�
 
 ## 创作与工程组件
 
-- check_run.py接受--argv-json、--cwd、--log-dir、--timeout及可重复--source，记录一个真实检查命令、退出/超时、日志指纹及源前后。目录已存在拒绝覆盖。退出0/1/2分别是命令成功、命令失败、准备/运行输入错误；选择断言、业务判定与授权仍由消费者承担。
+- `check_run.py`（见[调用说明](tools/checks/check-run.md)）接受--argv-json、--cwd、--log-dir、--timeout及可重复--source，记录一个真实检查命令、退出/超时、日志指纹及源前后。目录已存在拒绝覆盖。退出0/1/2分别是命令成功、命令失败、准备/运行输入错误；选择断言、业务判定与授权仍由消费者承担。
 - React 导出入口接受 `--input` 或 `--example` 与新的 `--out-dir`，生成离线 HTML、原输入与指纹清单。来源、有限数值和未知由同一模型校验，输出不覆盖。
 - check_prose.py、check_spoken.py从已发布forge原样提取为唯一源，接受文本路径与--json；只读提示，不自动重写或裁决接受。原算法与断言保留，旧目录继续作为来源/回退，尚未退出旧技能。
 

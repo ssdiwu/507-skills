@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run one explicit local check and preserve its result and selected source hashes."""
 import argparse
+import ctypes
 import hashlib
 import json
 import os
@@ -11,8 +12,33 @@ import sys
 import tempfile
 import time
 
+
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def rename_exclusive(source, destination):
+    """Publish a check directory atomically while refusing any existing destination."""
+    if os.name == 'nt':
+        os.rename(source, destination)
+        return
+    libc = ctypes.CDLL(None, use_errno=True)
+    if sys.platform == 'darwin':
+        call = libc.renamex_np
+        call.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+        result = call(os.fsencode(source), os.fsencode(destination), 4)  # RENAME_EXCL
+    elif sys.platform.startswith('linux') and hasattr(libc, 'renameat2'):
+        call = libc.renameat2
+        call.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+        result = call(-100, os.fsencode(source), -100, os.fsencode(destination), 1)  # RENAME_NOREPLACE
+    else:
+        if destination.exists() or destination.is_symlink():
+            raise FileExistsError(f'log-dir already exists: {destination}')
+        os.rename(source, destination)
+        return
+    if result:
+        err = ctypes.get_errno()
+        raise OSError(err, os.strerror(err), str(destination))
 
 def sources(cwd, paths, after=False):
     result = {}
@@ -38,8 +64,8 @@ def run(args):
     out = args.log_dir.absolute()
     if out.exists() or out.is_symlink():
         raise ValueError('log-dir already exists; prior evidence is preserved')
-    out.parent.mkdir(parents=True, exist_ok=True)
     before = sources(cwd, args.source)
+    out.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix='.check-', dir=out.parent))
     started = time.time()
     proc = None
@@ -61,7 +87,7 @@ def run(args):
                    'status': 'COMMAND_PASS' if proc.returncode == 0 and not timed_out else 'COMMAND_FAIL',
                    'meaning': 'Only this command result; not business acceptance, authority or independent review.'}
         (stage/'receipt.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2)+'\n')
-        stage.rename(out)
+        rename_exclusive(stage, out)
         receipt['receiptPath'] = str(out/'receipt.json')
         return receipt, 0 if receipt['status'] == 'COMMAND_PASS' else 1
     finally:

@@ -10,12 +10,12 @@
 | [507-what](#507-what) | 定义要解决的问题、目标、范围与关键取舍。 | 9 | 0 | 0 | 1 | 0 | 10 |
 | [507-track](#507-track) | 发现并推进待办事项，接续已有工作的约定和交付。 | 7 | 10 | 4 | 2 | 1 | 24 |
 | [507-explain](#507-explain) | 只读调查陌生项目，解释现有代码或机制怎样运作、为何如此。 | 15 | 0 | 0 | 1 | 0 | 16 |
-| [507-design](#507-design) | 在目标与约束下构造新方案或已有系统的变更路径。 | 15 | 0 | 0 | 1 | 0 | 16 |
+| [507-design](#507-design) | 在目标与约束下构造新方案或已有系统的变更路径。 | 16 | 0 | 0 | 1 | 0 | 17 |
 | [507-create](#507-create) | 推敲文章、方案和讲稿的主线，校准作者口吻，完成写作或改稿。 | 26 | 6 | 0 | 1 | 0 | 33 |
 | [507-behavior-spec](#507-behavior-spec) | 整理唯一现行的软件行为要求与验收规格。 | 9 | 0 | 0 | 1 | 0 | 10 |
-| [507-build](#507-build) | 按需求写代码开发功能，复现并修复故障，用原操作和测试验证结果。 | 13 | 4 | 3 | 2 | 1 | 23 |
+| [507-build](#507-build) | 按需求写代码开发功能，复现并修复故障，用原操作和测试验证结果。 | 13 | 5 | 3 | 2 | 1 | 24 |
 | [507-clean](#507-clean) | 清理指定模块的死代码、重复逻辑和失效规则。 | 3 | 0 | 0 | 1 | 0 | 4 |
-| [507-peer-review](#507-peer-review) | 由未参与实施的人只读审查指定交付，核对已确认要求、质量风险和实际证据。 | 9 | 1 | 0 | 1 | 0 | 11 |
+| [507-peer-review](#507-peer-review) | 由未参与实施的人只读审查指定交付，核对已确认要求、质量风险和实际证据。 | 9 | 2 | 0 | 1 | 0 | 12 |
 | [507-work-issue](#507-work-issue) | 起草或维护可跟进的软件工单，把调查记录原位升级为可领取的执行任务。 | 6 | 0 | 0 | 1 | 0 | 7 |
 | [507-task-dispatch](#507-task-dispatch) | 拆分多执行者的工作，隔离写入范围，接收并验证组合结果。 | 12 | 8 | 4 | 3 | 1 | 28 |
 | [507-version-deliver](#507-version-deliver) | 准备版本交付与 PR 说明，跟进评审评论并读回已授权动作的结果。 | 8 | 2 | 0 | 2 | 0 | 12 |
@@ -168,7 +168,7 @@
 
 [技能说明](../../skills/507-design/SKILL.md) · [资源声明](../../skills/507-design/RESOURCES.md)
 
-### 方法（15）
+### 方法（16）
 
 - 指引 · [methods/evidence-and-decisions/alternatives.md](../methods/evidence-and-decisions/alternatives.md)
 - 指引 · [methods/engineering/architecture-candidates.md](../methods/engineering/architecture-candidates.md)
@@ -177,6 +177,7 @@
 - 指引 · [methods/writing/clear-expression.md](../methods/writing/clear-expression.md)
 - 指引 · [methods/collaboration/continuation.md](../methods/collaboration/continuation.md)
 - 指引 · [methods/evidence-and-decisions/decision-ownership.md](../methods/evidence-and-decisions/decision-ownership.md)
+- 指引 · [methods/engineering/engineering-evidence.md](../methods/engineering/engineering-evidence.md)
 - 指引 · [methods/evidence-and-decisions/evidence.md](../methods/evidence-and-decisions/evidence.md)
 - 指引 · [methods/evidence-and-decisions/external-research.md](../methods/evidence-and-decisions/external-research.md)
 - 指引 · [methods/engineering/interaction-map.md](../methods/engineering/interaction-map.md)
@@ -276,8 +277,9 @@
 - 指引 · [methods/design/visual-direction.md](../methods/design/visual-direction.md)
 - 指引 · [methods/collaboration/work-records.md](../methods/collaboration/work-records.md)
 
-### 工具（4）
+### 工具（5）
 
+- 使用说明 · [components/tools/checks/check-run.md](../components/tools/checks/check-run.md)
 - 执行文件 · [components/tools/checks/check_run.py](../components/tools/checks/check_run.py)
 - 运行配置 · [components/visual/package.json](../components/visual/package.json)
 - 执行文件 · [components/visual/scripts/component-library.mjs](../components/visual/scripts/component-library.mjs)
@@ -328,8 +330,9 @@
 - 指引 · [methods/collaboration/prompt-instruction-audit.md](../methods/collaboration/prompt-instruction-audit.md)
 - 指引 · [methods/evidence-and-decisions/validation.md](../methods/evidence-and-decisions/validation.md)
 
-### 工具（1）
+### 工具（2）
 
+- 使用说明 · [components/tools/checks/check-run.md](../components/tools/checks/check-run.md)
 - 执行文件 · [components/tools/checks/check_run.py](../components/tools/checks/check_run.py)
 
 ### 库务资料（1）

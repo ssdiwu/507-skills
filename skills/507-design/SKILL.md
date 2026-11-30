@@ -7,7 +7,7 @@ description: "在目标与约束下构造新方案或已有系统的变更路径
 
 判断改变哪里才能达成目标、哪些行为和数据必须保持，选择总复杂度低且能恢复的变更路径。策略收益来自调用者少知道细节、少维护重复规则与状态，或完整目标更容易成立；拆文件、搬代码、减行数不单独证明收益。
 
-共有依赖从[共有资源合同](../../lib/README.md)开始：首次读取参考前，用 `skill_document=$(realpath <本文件路径>) && test -f "$skill_document" && cat "$(dirname "$skill_document")/../../lib/README.md"` 打开合同，参数取当前实际读取的 SKILL.md 路径；其余引用统一按合同解析，已完整读取且未变化的合同直接复用。 持有多阶段原任务时，局部动作完成后按[阶段返回](../../lib/README.md#阶段返回)核对指定交接并继续。
+本技能与共有库按并列目录使用，包内 references/ 与 ../../lib/ 引用均从当前文档所在目录按相对路径直接按需读取，无需预先通读[共有资源合同](../../lib/README.md)；持有多阶段原任务时，局部动作完成后按[阶段返回](../../lib/README.md#阶段返回)核对指定交接并继续。
 
 ## 输入、权限与任务责任
 
@@ -33,6 +33,7 @@ description: "在目标与约束下构造新方案或已有系统的变更路径
 | 策略依赖尚未成立的信息 | [问题依赖](../../lib/methods/evidence-and-decisions/question-frontier.md)：查清或只问阻止当前介入的问题 |
 | 存在真实替代路径 | [候选与反证](../../lib/methods/evidence-and-decisions/alternatives.md)：比较总负担与使推荐失效的条件 |
 | 需要定义切片和最终检查 | [可观察验收](../../lib/methods/evidence-and-decisions/validation.md)：绑定原动作、实际分支与可拒绝错误的结果 |
+| 性能目标需定位数量级瓶颈，或方案涉及状态／并发／幂等不变量 | [工程证据](../../lib/methods/engineering/engineering-evidence.md)：对照理论上界定位整层瓶颈，核对隐含规则的证明条件或反例 |
 | 新决定冲突、权威回写或内部策略完成 | [权威与返回](../../lib/methods/evidence-and-decisions/authority-and-return.md)：对账当前消费者，持续推进原目标 |
 | 接口、状态或迁移关系复杂 | [清晰表达](../../lib/methods/writing/clear-expression.md)：用必要表格或图显示读写、依赖、切换与恢复 |
 
