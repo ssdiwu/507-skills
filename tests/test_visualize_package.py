@@ -22,7 +22,7 @@ class VisualizeLookupTests(unittest.TestCase):
         cards = {card['name']: card for card in data['skills']}
         entries = json.loads((ROOT / 'packages.json').read_text())['skills']
         self.assertCountEqual(cards, [entry['name'] for entry in entries])
-        self.assertEqual([entry['role'] for entry in entries].count('main'), 11)
+        self.assertEqual([entry['role'] for entry in entries].count('main'), 12)
         self.assertEqual([entry['role'] for entry in entries].count('secondary'), 13)
         for entry in entries:
             name = entry['name']

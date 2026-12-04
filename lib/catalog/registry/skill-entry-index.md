@@ -6,169 +6,176 @@
 {
   "current": [
     {
-      "contractSha256": "0cc9400c9e9861b2070066c947dfd0447194068e5822bef027c1e99ca766f9de",
-      "description": "把成熟内容改写并制作成适合目标受众与载体的作品。保留作者判断、事实和来源；需要重定主张时回到成文工作。",
+      "contractSha256": "e6e94fecef35c630b01aab5713de26648665c22674816f9c3ebcfb292aefde8e",
+      "description": "换载体：把已有成熟内容改写并制作成适合目标受众、场景与载体的作品，保留事实与作者主张。用于改写成不同读者版本、更换发布渠道或转成讲稿。重定主张或从头成文交 507-create，产品界面演示交 507-ui-demo。",
       "entry": "507-adapt/SKILL.md",
       "name": "507-adapt",
       "role": "main"
     },
     {
-      "contractSha256": "327782bd2f0fc6b781782a303870a6ea66ea7fd973364036cb345e02c04362b7",
-      "description": "盘点项目现行规则和已有检查，把能由机器可靠判断的要求落实为静态检查、测试或持续集成门禁。只读盘点交付覆盖与缺口，实施须在授权范围内。",
+      "contractSha256": "9d8e04cc04822dc979cbfd4024b98cbf4e9ba212ac28280a80dc7e11126e30d2",
+      "description": "转门禁：盘点项目现行规则与已有检查缺口，把机器可可靠判断的要求落实为静态检查、测试或持续集成门禁。用于排查规则无人执行或把约定接入 CI。文档依据维护交 507-setup，单次交付的独立只读审查交 507-peer-review。",
       "entry": "507-audit/SKILL.md",
       "name": "507-audit",
       "role": "main"
     },
     {
-      "contractSha256": "17a217b85c49c3ef6e20faed16d7db1a43749ff6aee3e32970438ee5e3d6575d",
-      "description": "整理唯一现行的软件行为要求与验收规格。承接已确认需求、方案或清理范围，把应保留的行为写成能拒绝错误结果的验收条件。",
+      "contractSha256": "dd3b39289cd910277e812dc303fe53a61f3544bffd9beaaffecec15a32422458",
+      "description": "行为规格：需将已确认需求、方案或清理保留范围整理成可拒绝错误结果的唯一现行验收规格时采用，交付可直接核对的验收条件并返回原任务。测试实施交 507-build，清理范围交 507-clean。",
       "entry": "507-behavior-spec/SKILL.md",
       "name": "507-behavior-spec",
       "role": "secondary"
     },
     {
-      "contractSha256": "9ad82ef634e195d74b21d6caa4a4fcc969c22753d9a438463fbac933aebf0bfa",
-      "description": "按需求写代码开发功能，复现并修复故障，用原操作和测试验证结果。只读排查、只查组件或只跑指定测试时，交付止于对应证据。",
+      "contractSha256": "609546de9793ee8a780020ed65cf8afbbf62be32248df975ae94f4039dd9723f",
+      "description": "写代码：按需求或已定方案实现功能、复现修复故障、排查报错，并运行指定测试与构建验证。用于开发新功能、修 bug 或定位运行异常。存量死代码与规则清理交 507-clean，方案未定交 507-design，独立复核交 507-peer-review。",
       "entry": "507-build/SKILL.md",
       "name": "507-build",
       "role": "main"
     },
     {
-      "contractSha256": "9561fefaee2a448683a2c962c6afdaab56bfb58db6717d21e2826c023602e6d8",
-      "description": "围绕当前决策，去重归纳多份访谈、反馈或问题记录。交付影响处理方式的分组、优先级、来源和待查项。",
+      "contractSha256": "eb64162020e907691f33af0cb3349972b5f3b9fd14e814c88e421c120cfd2df2",
+      "description": "归纳研判：围绕当前决定处理多份访谈、反馈或问题记录，需要去重归纳并分辨哪些差异会改变处理方式时采用，交付分组、优先级与待查项并返回原任务。材料核清交 507-source-material，目标取舍交 507-what。",
       "entry": "507-case-synthesis/SKILL.md",
       "name": "507-case-synthesis",
       "role": "secondary"
     },
     {
-      "contractSha256": "17101ec1cfe65d6cc1c0618504d605f3d2a6e9fb5f06dffba05e9582df6613fd",
-      "description": "清理指定模块的死代码、重复逻辑和失效规则。默认先交只读清单；单文件超过800行先出拆分方案，获准后实施。",
+      "contractSha256": "b8866fc9b9713e50ce48cc5f67f0ae07377db0f846677586ed7c3298ed74711e",
+      "description": "清代码：清理、删掉或收敛指定模块的死代码、重复逻辑与失效规则，并保全现有行为。用于模块瘦身、去除重复实现或退役过期规则。行为规格缺失先交 507-behavior-spec，新功能与故障修复交 507-build。",
       "entry": "507-clean/SKILL.md",
       "name": "507-clean",
       "role": "main"
     },
     {
-      "contractSha256": "80cd74b9a93c7dda208933d81ce86dab215a0534cc2f9e9dbed66751e04ab13e",
-      "description": "推敲文章、方案和讲稿的主线，校准作者口吻，完成写作或改稿。已有主张、成熟稿或指定修订时直接承接。",
+      "contractSha256": "274a1c8378a84138e2ad4a9685eed1b338d49e55dd9e7685184f7fb257d4886a",
+      "description": "写作品：推敲文章、方案、讲稿或阶段记录的主线，校准作者口吻并完成写作或改稿。用于起草新作、调整结构或按意见修订。成熟内容换受众或载体交 507-adapt，资料真伪与来源核清交 507-source-material。",
       "entry": "507-create/SKILL.md",
       "name": "507-create",
       "role": "main"
     },
     {
-      "contractSha256": "519f7d6aa694eb83fd640b20c1585a3303274204935d7061090d7e92d2ab4433",
-      "description": "在目标与约束下构造新方案或已有系统的变更路径。明确前后差异、关键取舍、迁移与验证；已有成熟方案直接实施。",
+      "contractSha256": "4de890d6fe9f0e35a0d63695194c4f737925a477c95df70dc665176d0007749f",
+      "description": "定方案：在目标与约束下构造新方案、对比候选做法，或规划存量系统的变更与拆分路径。用于权衡几种做法、设计新机制或安排改造迁移。目标未定交 507-what，方案已定直接实现交 507-build，实施步骤编排交 507-step-plan。",
       "entry": "507-design/SKILL.md",
       "name": "507-design",
       "role": "main"
     },
     {
-      "contractSha256": "bc5ab66db0601c191d6ac52e16fccef641e23a0833ed12032f69b295522376d0",
-      "description": "构建或校准领域概念、词义边界与关系。用具体场景检验，按授权回写权威文档并返回原任务；普通查词直接解释。",
+      "contractSha256": "965827f0c781d7713906fe1efe915d0a5e4bcdab7753e2511e0720c9157a2811",
+      "description": "领域建模：主任务发现同一概念有多个叫法、词义边界不清或对象关系冲突时采用，交付可用的概念、关系与约束并返回原任务。问题重述与概念转译交 507-reframe，现状解释交 507-explain，验收规格交 507-behavior-spec。",
       "entry": "507-domain-model/SKILL.md",
       "name": "507-domain-model",
       "role": "secondary"
     },
     {
-      "contractSha256": "273d6c3981b3ece7b03ee9d2b8e88f72320ba9b17b42e356455e203379310f31",
-      "description": "只读调查陌生项目，解释现有代码或机制怎样运作、为何如此。沿代表路径说明依据与未知；需要设计变更时转入方案工作。",
+      "contractSha256": "542c62a4f782f19eaba4427508cc319d7d46ba0e3268787ba14849e977a855f1",
+      "description": "讲清楚：只读调查现有项目、机制、方案或产物，说明怎样运作、为何如此并标出证据边界。用于要求解释清楚再动手、追问原因或初识陌生项目。目标取舍交 507-what，变更方案交 507-design，概念词义校准交 507-domain-model。",
       "entry": "507-explain/SKILL.md",
       "name": "507-explain",
       "role": "main"
     },
     {
-      "contractSha256": "62e2922e6d0219144147862dd0e3e36789e60baec5585010cf968ac1e56ccd5f",
-      "description": "由未参与实施的人只读审查指定交付，核对已确认要求、质量风险和实际证据。形成可定位的发现与结论，由实施者接回修复。",
+      "contractSha256": "19be7200322421eabfa5d7418a50b0439aa63400dc5bca12a679f955d5f06e8a",
+      "description": "独立审查：行为、权限、接口或正式交付需由未参与实施的执行者独立只读核验时采用，核对确认要求、质量风险与实际证据，交付可定位发现并返回原任务。实施修复交 507-build，规则转自动门禁交 507-audit。",
       "entry": "507-peer-review/SKILL.md",
       "name": "507-peer-review",
       "role": "secondary"
     },
     {
-      "contractSha256": "d510097f47e0ffc75be599a1fb51b1099260a28710fce37868522f5538518d98",
-      "description": "梳理指定产品功能的交互点及其关系，把设计、实现和实际运行证据对到同一节点。交付可探索地图、覆盖和差距。",
+      "contractSha256": "a880a747ad49f0a8039e08bf36d5ff50a6689fec8ad8a5f7eadd134d1b381acc",
+      "description": "功能地图：需要梳理指定产品功能的交互点及其关系，把设计、实现与运行证据对到同一节点时采用，交付可探索地图、覆盖与差距并返回原任务。机制解释交 507-explain，界面演示交 507-ui-demo。",
       "entry": "507-product-map/SKILL.md",
       "name": "507-product-map",
       "role": "secondary"
     },
     {
-      "contractSha256": "2c58e6982988483c4ae74f2f04751b34b39d2204c16861a5638c46303b54df30",
-      "description": "建立或维护项目工作依据、README 和文档阅读导航。核对适用的工作指令，按范围整理当前权威和决策来源。",
+      "contractSha256": "f3c707145fd1acc582c7db554268c5634748d5fedffeffa18d018003d04a6281",
+      "description": "换视角：从原话、代码或材料拆解混在一起的问题，借专业概念与邻域经验重写问题表述。用于纠正跑偏理解、质疑结论或自造词、要求重新审视或换白话重述。目标取舍交 507-what，术语校准交 507-domain-model，机制解释交 507-explain。",
+      "entry": "507-reframe/SKILL.md",
+      "name": "507-reframe",
+      "role": "main"
+    },
+    {
+      "contractSha256": "7736ef5502bb81a1a201fc20dad0568214848edd9793b04715d2c082f0a3c891",
+      "description": "立规范：建立、配置或维护项目的 AGENTS 依据、README 与文档阅读导航，整理当前权威来源。用于初始化规范、补齐导航或核对工作指令。规则落实为自动检查或 CI 门禁交 507-audit，行为验收规格交 507-behavior-spec。",
       "entry": "507-setup/SKILL.md",
       "name": "507-setup",
       "role": "main"
     },
     {
-      "contractSha256": "14d83125c1dbaa76ce3a4cbdc26c5a9872e6e9b6920c93c4f343dd73af45ebf6",
-      "description": "规划、编写、重构或审计技能体系与共有资源。核对真实使用场景、外部方法的适用范围和直接消费者，完成已授权的文件与验证。",
+      "contractSha256": "4e3fe7d6edbda525335dea71abdd7446e46bffd643e77a1400e6ec8bcecb6c90",
+      "description": "造技能：规划、编写、重构或审计技能体系、触发描述与共有资源，核对使用场景和消费者并完成验证。用于新建技能、改写触发描述或整库审计。项目级 AGENTS 与文档导航交 507-setup，工程会话复盘交 507-work-retro。",
       "entry": "507-skill/SKILL.md",
       "name": "507-skill",
       "role": "main"
     },
     {
-      "contractSha256": "3ff8831b3a0de09050a9e3c65f3b773e730b550b8be79f9e3c234247a3045a72",
-      "description": "核清指定资料的来源、身份、重复与支持范围，或按请求组织已有知识入口。交付可回查的材料与缺口，作者主张和知识库写入沿原授权处理。",
+      "contractSha256": "214a71348c25791634487273f3e5ec399446925c74afc306e4ad1f7b2ce90b02",
+      "description": "整理材料：需要核清一组资料的来源、身份、重复与支持范围，或组织已有知识入口时采用，交付可回查的材料清单与缺口并返回原任务。主张与成文交 507-create，事实机制解释交 507-explain。",
       "entry": "507-source-material/SKILL.md",
       "name": "507-source-material",
       "role": "secondary"
     },
     {
-      "contractSha256": "d492805f6fb8f1e3c1a4e7f41b9f913aff03e9bdfb2e20f6c3af5b1fc4e05189",
-      "description": "为当前任务的执行者安排实施步骤、依赖、验证点和恢复办法。读者使用的操作指引按作品交付。",
+      "contractSha256": "98f4258e75c95dd7c9e3ff930d62974bf781cc7dfd1de1148b1d4ee4213fcc8c",
+      "description": "执行计划：目标与方案已成立、需为执行者安排实施步骤、依赖、验证点与恢复办法时采用，交付可直接执行的计划并返回原任务。方案未定交 507-design，多执行者分工交 507-task-dispatch。",
       "entry": "507-step-plan/SKILL.md",
       "name": "507-step-plan",
       "role": "secondary"
     },
     {
-      "contractSha256": "be44a8cf1b7dced4b643cbe478fa24b42d858981e251b11d71c63fe4440efd0b",
-      "description": "拆分多执行者的工作，隔离写入范围，接收并验证组合结果。按需要维护任务图或生成任务网页；简单任务直接完成，只做计划时止于计划。",
+      "contractSha256": "563e1aa86b2b05830e59b157e84e4bb8fc4b133282af33e6497b5b6f5cdb05c8",
+      "description": "协同派工：多执行者并行工作时采用，拆分可独立完成的工作、隔离写入范围、接收并验证组合结果，交付协调后的整体结果并返回原目标。单次工单维护交 507-work-issue，连续事项推进交 507-track。",
       "entry": "507-task-dispatch/SKILL.md",
       "name": "507-task-dispatch",
       "role": "secondary"
     },
     {
-      "contractSha256": "56097fe5c5dead4894ecef8e30aa51f56e33bc0080ea2e22ac2ce4a5f321ff02",
-      "description": "发现并推进待办事项，接续已有工作的约定和交付。收到确认后继续已解锁的行动，按约定核对交齐的文件和还在等待的结果。",
+      "contractSha256": "a3dd2237eba59ce146fd8caa45a6ba41e4067cac6e14417eaf902fdf5ce30bea",
+      "description": "推事项：盘点待办、接续已有约定，并在收到确认后推进已解锁的交付，核对交齐产物与等待项。用于续办多轮工作、同步进度或收口剩余事项。并行拆分与写权隔离交 507-task-dispatch，单次工单维护交 507-work-issue。",
       "entry": "507-track/SKILL.md",
       "name": "507-track",
       "role": "main"
     },
     {
-      "contractSha256": "584633731ab11cb265f5157d59a98e04962bd24623d60ad9f3f3d04564c2654f",
-      "description": "制作产品界面的静态功能卡片或带光标的模拟操作短动画。交付可编辑场景与目标实物，真实业务功能、实际操作录制和完整视频沿原任务处理。",
+      "contractSha256": "03726bb27a633583ab7b7e5cea0e369f9efa8479c543023dab35516c057a9df0",
+      "description": "界面演示：需要把明确的产品与关键动作做成静态功能卡片或带光标的模拟操作短动画时采用，交付可编辑场景与目标实物并返回原任务。作品主线交 507-create，内容适配交 507-adapt。",
       "entry": "507-ui-demo/SKILL.md",
       "name": "507-ui-demo",
       "role": "secondary"
     },
     {
-      "contractSha256": "cbebcb2a9189d3386dc51cb2b1d541daaae4af705e5aca4711cd0cecae8cc0a5",
-      "description": "准备版本交付与 PR 说明，跟进评审评论并读回已授权动作的结果。本地提交、推送、建 PR、合并和发布分别核对授权；只要说明时止于草稿。",
+      "contractSha256": "f094622ef58b2e7708f2492fb8118bb675e9266af28db497009f7dd8cf2f8b5e",
+      "description": "版本交付：需要准备版本说明、PR 描述或执行已授权的提交、推送、合并与发布时采用，交付可读的变更说明与读回结果并返回原任务。事项续办交 507-track，实施修复交 507-build。",
       "entry": "507-version-deliver/SKILL.md",
       "name": "507-version-deliver",
       "role": "secondary"
     },
     {
-      "contractSha256": "a91367fb6cd0e0738202e4e42d3f4826af52fec4e77d665b5c60cdd148c25f7b",
-      "description": "用状态图、时序图、关系图或同条件对比表讲清复杂机制与差异。使用已核对的材料并保留未知；简单事实直接说明。",
+      "contractSha256": "a8fcd62c287f1d1d6861fe3efeaa79677b817174108054c54604135020ff1dd4",
+      "description": "图解表达：复杂机制、流程或选项差异需要状态图、时序图、关系图或同条件对比表才能讲清时采用，交付图表与必要说明并返回原任务。事实调查交 507-explain，界面演示交 507-ui-demo。",
       "entry": "507-visual-explain/SKILL.md",
       "name": "507-visual-explain",
       "role": "secondary"
     },
     {
-      "contractSha256": "a2550109e5360afba5aa826167751e7d850d30d38a2adf3d0ba6153a05392b09",
-      "description": "定义要解决的问题、目标、范围与关键取舍。已有事实可查或已有方案可执行时沿原任务继续。",
+      "contractSha256": "83881c93537e017f7e31648fa83a28ab70f0aec22ee108c59aa8672f7940bc27",
+      "description": "定目标：把初步设想整理为问题、目标、范围与关键取舍，形成可指导方案的判断。用于提出设想征求意见、询问方向或质疑前提值不值得做。机制解释交 507-explain，方案路径交 507-design，验收条款交 507-behavior-spec。",
       "entry": "507-what/SKILL.md",
       "name": "507-what",
       "role": "main"
     },
     {
-      "contractSha256": "dc28504532c97f3786e5e8880ccb8368500f6f41f54e3fa4f7fe7decc90e5211",
-      "description": "起草或维护可跟进的软件工单，把调查记录原位升级为可领取的执行任务。建单、分派、跟评和关闭分别沿用具体授权。",
+      "contractSha256": "67c7949f55d7c65f133bf2af16e52972d77496679b2d3fcd15aed99b5f2ac80b",
+      "description": "软件工单：需要把调查记录、缺陷或待办升级为有身份、状态和独立接手依据的可跟进工单时采用，交付可领取任务并返回原任务。并行派工交 507-task-dispatch，完整行为要求交 507-behavior-spec。",
       "entry": "507-work-issue/SKILL.md",
       "name": "507-work-issue",
       "role": "secondary"
     },
     {
-      "contractSha256": "9d5014eef35a5658d7103d904931a45382c00224e8ef905f6e1c0888542ea5e5",
-      "description": "复盘已发生的工程尝试与重复摩擦，提炼有依据的防复发措施或工具化建议。复盘结束交回建议，写入规则或工具另循授权。",
+      "contractSha256": "cee5ea61c9ac52542531351abc02fdb8eecef9936df8a0d8624430ab7beb259b",
+      "description": "工程复盘：一次工程尝试结束、需要解释哪里有效、哪里失败并提炼防复发措施或工具化建议时采用，交付有证据的复盘结论并返回原任务。技能与共有资源演进交 507-skill，自动检查建设交 507-audit。",
       "entry": "507-work-retro/SKILL.md",
       "name": "507-work-retro",
       "role": "secondary"

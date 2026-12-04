@@ -82,6 +82,10 @@
         {
           "skillId": "507-domain-model",
           "when": "领域词义、业务范围或实现陈述有冲突时，核对项目定义、有效要求与实际证据。"
+        },
+        {
+          "skillId": "507-reframe",
+          "when": "原材料事实或现象不清、需从原话与代码核清分歧基线时采用。"
         }
       ],
       "relatedAtomIds": [
@@ -345,6 +349,10 @@
         {
           "skillId": "507-domain-model",
           "when": "用正常、例外或边界场景检验领域概念和关系，核场景能否拒绝错误模型。"
+        },
+        {
+          "skillId": "507-reframe",
+          "when": "重写问题描述需选择能区分候选解释并拒绝错误结果的检验观察时采用。"
         }
       ],
       "relatedAtomIds": [
@@ -685,6 +693,10 @@
         {
           "skillId": "507-source-material",
           "when": "来源材料需外部核实并形成证据交接"
+        },
+        {
+          "skillId": "507-reframe",
+          "when": "核对邻近领域真实项目、论文或系统案例的一手出处与适用边界时采用。"
         }
       ],
       "relatedAtomIds": [],
@@ -816,6 +828,10 @@
         {
           "skillId": "507-step-plan",
           "when": "计划的基准、依赖、验收或接续有对应缺口时采用。"
+        },
+        {
+          "skillId": "507-reframe",
+          "when": "中断续办、换会话、上下文压缩或转交时按原授权核对当前重述状态。"
         }
       ],
       "relatedAtomIds": [],

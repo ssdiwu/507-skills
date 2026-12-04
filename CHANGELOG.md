@@ -4,8 +4,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增主要技能 `507-reframe`「507-换视角」（[SKILL.md](skills/507-reframe/SKILL.md)），技能规模更新为 **25 个现行入口（12 个主要技能，13 个次要工作能力）**：承接用户纠正跑偏理解、质疑结论或自造词、要求重新审视或借用专业概念与邻近领域做法重写问题表述的目标；分轻重两档响应，重档要求逐条打开一手来源核实邻域案例（无法核实直接删除）并说明如何向 Agent 提要求。同步更新 `507-domain-model` 互指、[应用地图](lib/catalog/registry/library-map.json)、[共有方法登记](lib/catalog/catalog.json)与导航文档。
+
 ### Changed
 
+- 统一全部现行技能的 `description`（含既有 24 个重写与新增 `507-reframe`）：以前置展示词加中文冒号开头，主要技能写核心能力、真实请求分支与兄弟技能正向互指，次要技能写内部采用条件、独立产物与返回关系；移除 `507-create`、`507-design`、`507-explain` 三处冗余 `policy.allow_implicit_invocation`，全部技能保持默认隐式可见；同步[技能分层与共有资源](spec/技能分层与共有资源.md)、[507-skill](skills/507-skill/SKILL.md) 与[交付方法](skills/507-skill/references/delivery.md)、[技能清单](skills/README.md)、[术语表](GLOSSARY.md)及[分层设计依据](doc/10-架构与运行/技能分层设计依据.md)，并重生成[技能名索引](lib/catalog/registry/skill-entry-index.md)与[资源关系表](lib/catalog/skill-resource-map.md)。
 - `507-version-deliver`（[SKILL.md](skills/507-version-deliver/SKILL.md) 与 [动作与读回](skills/507-version-deliver/references/actions.md)）补齐远端既有发布惯例核查：核实交付终点时结合项目文档、CI 与远端已有发布记录（如 `gh release list`），对已有发行页惯例的仓库避免仅推标签造成断档，补建历史发行页时保持最新正式版 `Latest` 标记不变；根 [AGENTS.md](AGENTS.md) 与本日志头部同步明确本仓库定版须推送附注标签并创建对应 GitHub Release。
 
 ## [0.4.2] - 2026-11-30

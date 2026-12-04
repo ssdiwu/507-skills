@@ -1,0 +1,4 @@
+interface:
+  display_name: "507-换视角"
+  short_description: "从原话与材料找出混淆问题，借专业概念与邻域经验重写问题表述。"
+  default_prompt: "使用 $507-reframe 从当前材料出发重新审视问题，区分混淆解释、借用经核实的专业概念与邻域做法，交付可直接复用的问题重述。"

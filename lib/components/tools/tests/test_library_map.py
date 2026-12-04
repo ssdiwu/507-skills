@@ -66,7 +66,7 @@ class LibraryMapTests(unittest.TestCase):
         data = model['data']
         self.assertEqual(set(data), {'lanes', 'crosscutting', 'recipes', 'skills', 'resources', 'legacy', 'previousLabels'})
         self.assertEqual(data['previousLabels']['507-执行'], '507-build')
-        self.assertEqual((len(data['lanes']), len(data['recipes']), len(data['skills'])), (4, 6, 24))
+        self.assertEqual((len(data['lanes']), len(data['recipes']), len(data['skills'])), (4, 6, 25))
         self.assertEqual(set(data['crosscutting']), {'507-peer-review', '507-visual-explain'})
         by_name = {row['name']: row for row in data['skills']}
         build = by_name['507-build']

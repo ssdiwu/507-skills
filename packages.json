@@ -16,6 +16,12 @@
       "resources": "RESOURCES.md"
     },
     {
+      "name": "507-reframe",
+      "source": "skills/507-reframe",
+      "role": "main",
+      "resources": "RESOURCES.md"
+    },
+    {
       "name": "507-track",
       "source": "skills/507-track",
       "role": "main",

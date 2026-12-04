@@ -10,7 +10,7 @@
 
 ## 目录与共有库红线
 
-- **24 技能分层结构**：`skills/` 是唯一现行源码（11 个主要技能 `507-<1词>` / 3 汉字；13 个次要技能 `507-<2词>` / 4 汉字），[skills/README](skills/README.md) 与各技能 `SKILL.md` 为行为边界权威。
+- **25 技能分层结构**：`skills/` 是唯一现行源码（12 个主要技能 `507-<1词>` / 3 汉字；13 个次要技能 `507-<2词>` / 4 汉字），[skills/README](skills/README.md) 与各技能 `SKILL.md` 为行为边界权威。
 - **单份共有库**：通用内容仅保留在 `lib/`（`methods/` 做法、`components/visual/` React 组件、`components/tools/` 检查/投影/导出、`catalog/` 清单与索引；[决策 0025](doc/决策档案/0025-按用途组织共有资源库.md)）。禁止向 `skills/` 复制共有内容或放置可执行脚本、runtime 与业务素材。
 - **每技能单一声明源**：每个技能的自有文件与直接共有依赖唯一登记在各自的 `RESOURCES.md`；`packages.json` 只记身份、角色、路径与共有库总清单。迁移路径或增删共有资源时，同步 `RESOURCES.md`、`lib/catalog/`、调用方与文档。
 - **独立阅读页与产品边界**：`507-create`、`507-adapt`、`507-visual-explain` 制作离线阅读页遵守[阅读页方法](lib/methods/design/reading-page.md)；共享技能不写特定产品分支或宿主专属调度。

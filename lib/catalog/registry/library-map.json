@@ -27,7 +27,7 @@
     "507-判断陪练": "507-coach"
   },
   "lanes": [
-    {"title":"想清楚与定方案","skills":["507-what","507-explain","507-design","507-domain-model","507-case-synthesis","507-behavior-spec"]},
+    {"title":"想清楚与定方案","skills":["507-what","507-reframe","507-explain","507-design","507-domain-model","507-case-synthesis","507-behavior-spec"]},
     {"title":"写代码与交工程","skills":["507-build","507-clean","507-step-plan","507-work-issue","507-product-map","507-version-deliver","507-work-retro"]},
     {"title":"写作品与换载体","skills":["507-create","507-adapt","507-source-material","507-ui-demo"]},
     {"title":"推工作、立规矩与练协作","skills":["507-track","507-setup","507-audit","507-skill","507-task-dispatch"]}
@@ -43,6 +43,7 @@
   ],
   "cards":{
     "507-what":{"skip":"目标与关键取舍已定。","input":"当前请求、已有决定和约束。","authority":"提出建议，关键取舍由用户决定。","stop":"范围与成功标准足以继续。","example":"帮我确定这次试点解决谁的什么问题。"},
+    "507-reframe":{"skip":"仅修明确小问题或只查现有机制。","input":"用户原话、项目代码与现行材料。","authority":"默认只读交付对齐或问题重述。","stop":"理解已对齐，或重述可直接交接与验收。","example":"两台设备都显示同步成功，重新审视该先验什么？"},
     "507-explain":{"skip":"已经定位故障并要求修复。","input":"项目入口、源码或待解释的现象。","authority":"只读调查，区分实现与实际观察。","stop":"能沿代表路径解释结果及其原因。","example":"一个订单从哪里进入，为什么最后变成待审核？"},
     "507-design":{"skip":"已有充分的实施方案。","input":"已定目标、现有系统和约束。","authority":"提出变更方案及取舍。","stop":"能比较改动前后并交给实施者。","example":"为现有审批流程设计可撤回方案。"},
     "507-domain-model":{"skip":"词义已定义，只需查阅。","input":"发生歧义的概念和具体业务场景。","authority":"按授权维护领域定义。","stop":"用场景验证边界并返回原任务。","example":"取消订单与退款在什么条件下各自成立？"},
