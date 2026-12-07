@@ -10,6 +10,10 @@
 
 ### Changed
 
+- 完成“先 A 后 B”全库 25 技能精简与规范收口（25 份 `SKILL.md` 总字节由 `202,367 B` 降至 `187,539 B`，净减 `14,828 B`／`7.33%`）：
+  - 阶段 A 对 Top 3 重技能瘦身并下沉过细特例：[507-build](skills/507-build/SKILL.md)（`15,517→10,680 B`，`-31.2%`，前端焦点与状态合并示例分别下沉至 `references/component-reuse.md` 与 `references/testing.md`）、[507-create](skills/507-create/SKILL.md)（`12,781→9,584 B`，`-25.0%`）与[507-adapt](skills/507-adapt/SKILL.md)（`12,147→8,764 B`，`-27.9%`），均完整保留面向公开使用者的只读、授权、不补造／不删断言与独立审查底线；补齐[507-audit](skills/507-audit/SKILL.md)、[507-clean](skills/507-clean/SKILL.md)（接入[提示与指令审计](lib/methods/collaboration/prompt-instruction-audit.md)并同步 `RESOURCES.md`、[catalog.json](lib/catalog/catalog.json) 与[共有方法说明](lib/methods/README.md)）和[507-setup](skills/507-setup/SKILL.md)之间“先落门禁再退役散文”的双向接棒。
+  - 阶段 B 统一收口全库 25 技能的并列目录声明（保留 `[共有资源合同]` 与 `[阶段返回]`，无 `references/` 技能去掉该词）、续办声明（统一 `[续办方法]`）与重复套话，并清理 `A/B/C`、`what/why/how/spec/do/create/adapt/material/kit`、`cast/mine` 等未前置定义代号与裸词，重生成[技能名索引](lib/catalog/registry/skill-entry-index.md)与[资源关系表](lib/catalog/skill-resource-map.md)。
+- 升级[提示与指令审计](lib/methods/collaboration/prompt-instruction-audit.md)与[验证与演进](skills/507-skill/references/replay.md)：吸收 `@poteto` 实证审计思路，补充文件字节盘点、执行记录（`transcript`）真实打开率核查、去向三分类（先落静态检查／测试门禁再退役散文，同类失败优先转门禁）、干净基线消融对照（含“仅宿主最小根规则／0 skills”基线臂）与盲评记录；同时明确不继承其“默认零散文”目标及极小样本自动删除阈值。
 - 统一全部现行技能的 `description`（含既有 24 个重写与新增 `507-reframe`）：以前置展示词加中文冒号开头，主要技能写核心能力、真实请求分支与兄弟技能正向互指，次要技能写内部采用条件、独立产物与返回关系；移除 `507-create`、`507-design`、`507-explain` 三处冗余 `policy.allow_implicit_invocation`，全部技能保持默认隐式可见；同步[技能分层与共有资源](spec/技能分层与共有资源.md)、[507-skill](skills/507-skill/SKILL.md) 与[交付方法](skills/507-skill/references/delivery.md)、[技能清单](skills/README.md)、[术语表](GLOSSARY.md)及[分层设计依据](doc/10-架构与运行/技能分层设计依据.md)，并重生成[技能名索引](lib/catalog/registry/skill-entry-index.md)与[资源关系表](lib/catalog/skill-resource-map.md)。
 - `507-version-deliver`（[SKILL.md](skills/507-version-deliver/SKILL.md) 与 [动作与读回](skills/507-version-deliver/references/actions.md)）补齐远端既有发布惯例核查：核实交付终点时结合项目文档、CI 与远端已有发布记录（如 `gh release list`），对已有发行页惯例的仓库避免仅推标签造成断档，补建历史发行页时保持最新正式版 `Latest` 标记不变；根 [AGENTS.md](AGENTS.md) 与本日志头部同步明确本仓库定版须推送附注标签并创建对应 GitHub Release。
 
