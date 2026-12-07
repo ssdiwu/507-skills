@@ -15,7 +15,7 @@
 | [507-create](#507-create) | 写作品：推敲文章、方案、讲稿或阶段记录的主线，校准作者口吻并完成写作或改稿。 | 26 | 6 | 0 | 1 | 0 | 33 |
 | [507-behavior-spec](#507-behavior-spec) | 行为规格：需将已确认需求、方案或清理保留范围整理成可拒绝错误结果的唯一现行验收规格时采用，交付可直接核对的验收条件并返回原任务。 | 9 | 0 | 0 | 1 | 0 | 10 |
 | [507-build](#507-build) | 写代码：按需求或已定方案实现功能、复现修复故障、排查报错，并运行指定测试与构建验证。 | 13 | 5 | 3 | 2 | 1 | 24 |
-| [507-clean](#507-clean) | 清代码：清理、删掉或收敛指定模块的死代码、重复逻辑与失效规则，并保全现有行为。 | 3 | 0 | 0 | 1 | 0 | 4 |
+| [507-clean](#507-clean) | 清代码：清理、删掉或收敛指定模块的死代码、重复逻辑与失效规则，并保全现有行为。 | 4 | 0 | 0 | 1 | 0 | 5 |
 | [507-peer-review](#507-peer-review) | 独立审查：行为、权限、接口或正式交付需由未参与实施的执行者独立只读核验时采用，核对确认要求、质量风险与实际证据，交付可定位发现并返回原任务。 | 9 | 2 | 0 | 1 | 0 | 12 |
 | [507-work-issue](#507-work-issue) | 软件工单：需要把调查记录、缺陷或待办升级为有身份、状态和独立接手依据的可跟进工单时采用，交付可领取任务并返回原任务。 | 6 | 0 | 0 | 1 | 0 | 7 |
 | [507-task-dispatch](#507-task-dispatch) | 协同派工：多执行者并行工作时采用，拆分可独立完成的工作、隔离写入范围、接收并验证组合结果，交付协调后的整体结果并返回原目标。 | 12 | 8 | 4 | 3 | 1 | 28 |
@@ -320,10 +320,11 @@
 
 [技能说明](../../skills/507-clean/SKILL.md) · [资源声明](../../skills/507-clean/RESOURCES.md)
 
-### 方法（3）
+### 方法（4）
 
 - 指引 · [methods/engineering/behavior-preserving-change.md](../methods/engineering/behavior-preserving-change.md)
 - 指引 · [methods/collaboration/continuation.md](../methods/collaboration/continuation.md)
+- 指引 · [methods/collaboration/prompt-instruction-audit.md](../methods/collaboration/prompt-instruction-audit.md)
 - 指引 · [methods/collaboration/work-records.md](../methods/collaboration/work-records.md)
 
 ### 库务资料（1）

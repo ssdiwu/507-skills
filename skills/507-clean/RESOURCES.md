@@ -16,6 +16,7 @@
     "lib/README.md",
     "lib/methods/engineering/behavior-preserving-change.md",
     "lib/methods/collaboration/continuation.md",
+    "lib/methods/collaboration/prompt-instruction-audit.md",
     "lib/methods/collaboration/work-records.md"
   ]
 }

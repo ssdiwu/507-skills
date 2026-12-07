@@ -43,7 +43,7 @@
 | [旧技能引用与当前职责](collaboration/skill-entry-resolution.md) | 507-skill, 507-setup, 507-version-deliver, 507-task-dispatch |
 | [交互点、关系与证据](engineering/interaction-map.md) | 507-product-map, 507-design, 507-behavior-spec, 507-peer-review |
 | [持续工作的记录与读回](collaboration/work-records.md) | 507-skill, 507-what, 507-explain, 507-design, 507-step-plan, 507-build, 507-clean, 507-create, 507-adapt, 507-track, 507-setup, 507-behavior-spec, 507-task-dispatch, 507-work-issue, 507-version-deliver, 507-work-retro, 507-source-material |
-| [提示与指令审计](collaboration/prompt-instruction-audit.md) | 507-skill, 507-setup, 507-peer-review |
+| [提示与指令审计](collaboration/prompt-instruction-audit.md) | 507-skill, 507-setup, 507-clean, 507-peer-review |
 
 主入口说明何时读取和读后做什么；这里集中维护方法正文，消费者按[清单](../../packages.json)直接引用同一份方法。方法共享不要求每个任务通读整套资料。
 
