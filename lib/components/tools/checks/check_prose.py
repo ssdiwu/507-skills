@@ -27,7 +27,7 @@ PIVOT_PATTERNS = (
 NOMINALIZATION_PATTERNS = (
     re.compile(r"进行(?:了|一次|一场|着)?[^。，！？\n]{0,12}(?:调整|优化|升级|分析|讨论|沟通|梳理|复盘|迭代|探索|尝试|思考|规划)"),
     re.compile(r"实现了?[^。，！？\n]{0,16}(?:提升|增长|突破|转变|跃升|落地)"),
-    re.compile(r"完成了?对[^。，！？\n]{0,18}的"),
+    re.compile(r"完成了?对[^。，！？\n]{0,18}的(?:整理|梳理|优化|升级|重构|分析|评估|推进|改造|建设)"),
     re.compile(r"起到了?[^。，！？\n]{0,14}作用"),
     re.compile(r"具有[^。，！？\n]{0,12}(?:意义|价值)"),
 )
@@ -35,17 +35,27 @@ NOMINALIZATION_PATTERNS = (
 STRONG_TERMS = (
     "说白了",
     "说穿了",
-    "先说结论",
     "值得注意的是",
     "需要指出的是",
     "从某种意义上说",
     "底层逻辑",
     "顶层设计",
-    "降本增效",
     "内容矩阵",
-    "全链路",
     "组合拳",
 )
+
+TRANSLATIONESE_PATTERNS = (
+    re.compile(r"当[^，。！？\n]{2,22}时，(?:我们|团队|用户|系统|它)"),
+    re.compile(r"通过[^，。！？\n]{2,24}，?(?:使得|让|从而使)"),
+    re.compile(r"(?:^|[。！？!?\n，、；])\s*(?:对于[^，。！？\n]{2,16}(?:来说|而言)|就[^，。！？\n]{2,16}而言)"),
+)
+
+ROTATION_BUCKETS: dict[str, tuple[str, ...]] = {
+    "推进执行": ("推进", "加快", "深化", "确保", "落实", "开展", "实施"),
+    "调整改进": ("调整", "优化", "重构", "梳理", "改造", "升级", "完善"),
+    "构建形成": ("构建", "建立", "打造", "形成", "搭建", "确立"),
+    "观察研判": ("观察", "分析", "评估", "研判", "审视", "考量"),
+}
 
 LYRIC_WORDS = (
     "安放",
@@ -103,6 +113,7 @@ class Finding:
     code: str
     message: str
     line: int | None = None
+    risk_tier: str = "B"
 
 
 @dataclass(frozen=True)
@@ -141,6 +152,7 @@ def mask_non_prose(text: str) -> str:
         re.compile(r"\]\([^\n)]*\)"),
         re.compile(r"https?://[^\s)>]+"),
         re.compile(r"<[^>\n]+>"),
+        re.compile(r"^[ \t]*\|.*\|[ \t]*$", re.MULTILINE),
         re.compile(r"^[ \t]*>.*$", re.MULTILINE),
         re.compile(r"^[ \t]*#{1,6}[ \t]+.*$", re.MULTILINE),
     )
@@ -184,8 +196,12 @@ def _sentence_matches(text: str) -> list[re.Match[str]]:
     ]
 
 
-def _sentence_length_cv(text: str) -> tuple[float, int] | None:
-    lengths = [han_count(match.group()) for match in _sentence_matches(text)]
+def _sentence_length_cv(paragraphs: Iterable[Paragraph]) -> tuple[float, int] | None:
+    lengths = [
+        han_count(match.group())
+        for paragraph in paragraphs
+        for match in _sentence_matches(paragraph.text)
+    ]
     if len(lengths) < 12:
         return None
     mean = sum(lengths) / len(lengths)
@@ -193,6 +209,34 @@ def _sentence_length_cv(text: str) -> tuple[float, int] | None:
         return None
     variance = sum((length - mean) ** 2 for length in lengths) / len(lengths)
     return math.sqrt(variance) / mean, len(lengths)
+
+
+def _count_colons(text: str) -> int:
+    excluded: set[int] = set()
+    for pattern in (
+        re.compile(r"(?<=\d):(?=\d)"),
+        re.compile(r"(?<=[A-Za-z0-9_]):(?=[A-Za-z0-9_])"),
+        re.compile(r"^\s*(?:[-*+]|\d+[.、)])?\s*\*\*[^*\n]{1,20}\*\*[：:]", re.MULTILINE),
+        re.compile(r"(?:如下|包括|以下几点)[：:](?=[ \t]*\n+[ \t]*(?:[-*+]|\d+[.、)])[ \t]+)"),
+    ):
+        for match in pattern.finditer(text):
+            colon_pos = match.end() - 1
+            if text[colon_pos] in ("：", ":"):
+                excluded.add(colon_pos)
+    return sum(1 for match in re.finditer(r"[：:]", text) if match.start() not in excluded)
+
+
+def _synonym_rotation_paragraphs(paragraphs: Iterable[Paragraph]) -> list[Paragraph]:
+    flagged: list[Paragraph] = []
+    for paragraph in paragraphs:
+        if paragraph.sentences < 3:
+            continue
+        for words in ROTATION_BUCKETS.values():
+            distinct = {word for word in words if word in paragraph.text}
+            if len(distinct) >= 3:
+                flagged.append(paragraph)
+                break
+    return flagged
 
 
 def _paragraphs(text: str) -> list[Paragraph]:
@@ -275,22 +319,26 @@ def analyze(text: str) -> Report:
                 "pivot-density",
                 f"对比/翻案形状共 {len(pivots)} 处，提醒线 {pivot_limit} 处，八百字内最多 {pivot_cluster} 处；逐项确认是真实比较还是重复抬价。",
                 line_number(text, pivots[0].start()),
+                "B",
             )
         )
 
     nominalizations = _unique_matches(prose, NOMINALIZATION_PATTERNS)
-    if nominalizations:
+    nom_limit = max(2, total_han // 1500 + 1)
+    if len(nominalizations) >= nom_limit:
         findings.append(
             Finding(
                 "review",
                 "nominalization",
                 f"发现 {len(nominalizations)} 处可能的名词化表达；检查能否写回具体主体和动作。",
                 line_number(text, nominalizations[0].start()),
+                "B",
             )
         )
 
     strong_terms = _term_positions(prose, STRONG_TERMS)
-    if strong_terms:
+    strong_limit = max(2, total_han // 1500 + 1)
+    if len(strong_terms) >= strong_limit:
         samples = "、".join(dict.fromkeys(term for _, term in strong_terms[:6]))
         findings.append(
             Finding(
@@ -298,6 +346,7 @@ def analyze(text: str) -> Report:
                 "strong-signals",
                 f"发现 {len(strong_terms)} 处强表达信号：{samples}。有具体功能时保留，没有承重时降调。",
                 line_number(text, strong_terms[0][0]),
+                "A",
             )
         )
 
@@ -309,6 +358,7 @@ def analyze(text: str) -> Report:
                 "anaphora",
                 f"发现 {len(anaphoras)} 处三项以上同构排比；检查是否由材料需要，而非统一节拍。",
                 line_number(text, anaphoras[0].start()),
+                "B",
             )
         )
 
@@ -321,6 +371,7 @@ def analyze(text: str) -> Report:
                 "lyric-density",
                 f"抒情偏好词共 {len(lyric_terms)} 处：{samples}。写具体事物时保留，包装抽象概念时改回事实。",
                 line_number(text, lyric_terms[0][0]),
+                "B",
             )
         )
 
@@ -333,16 +384,19 @@ def analyze(text: str) -> Report:
                 "conjunction-density",
                 f"连词密度每千字 {conjunction_density:.1f} 个；检查能否由语序和事理承担部分连接。",
                 line_number(text, conjunctions[0][0]),
+                "C",
             )
         )
 
-    cv_result = _sentence_length_cv(prose)
+    paragraphs = _paragraphs(prose)
+    cv_result = _sentence_length_cv(paragraphs)
     if cv_result and cv_result[0] < 0.42:
         findings.append(
             Finding(
                 "metric",
                 "sentence-length-variation",
-                f"{cv_result[1]} 个句子的长度变异系数为 {cv_result[0]:.2f}；检查句长是否被同一模具压齐。",
+                f"{cv_result[1]} 个句子的长度变异系数为 {cv_result[0]:.2f}；仅作分布参考，不人为拉齐或制造长短句波动。",
+                risk_tier="C",
             )
         )
 
@@ -359,10 +413,10 @@ def analyze(text: str) -> Report:
                 "heavy-modifiers",
                 f"有 {len(heavy_de)} 个长句包含四个以上“的”；检查主干是否来得太晚。",
                 line_number(text, heavy_de[0].start()),
+                "C",
             )
         )
 
-    paragraphs = _paragraphs(prose)
     opener_counts: collections.Counter[str] = collections.Counter()
     opener_positions: dict[str, int] = {}
     for paragraph in paragraphs:
@@ -382,6 +436,7 @@ def analyze(text: str) -> Report:
                 "repeated-openers",
                 f"段落开场重复：{details}。检查是否在用固定路标推进。",
                 line_number(text, first_position),
+                "C",
             )
         )
 
@@ -396,6 +451,7 @@ def analyze(text: str) -> Report:
                         "short-paragraph-streak",
                         f"连续 {len(streak)} 个短促单句段；检查是否在排队喊结论。",
                         line_number(text, streak[0].position),
+                        "C",
                     )
                 )
                 break
@@ -409,8 +465,9 @@ def analyze(text: str) -> Report:
             Finding(
                 "metric",
                 "highlight-density",
-                f"短高亮词组共 {len(highlights)} 处，提醒线 {highlight_limit} 处；检查是否在批量命名或制造金句。",
+                f"短高亮词组共 {len(highlights)} 处，提醒线 {highlight_limit} 处；仅作分布参考，常规引号或界面词条可保留。",
                 line_number(text, highlights[0].start()),
+                "C",
             )
         )
 
@@ -423,11 +480,51 @@ def analyze(text: str) -> Report:
                 "metaphor-cluster",
                 f"八百字内出现 {len(fields)} 套借喻：{'、'.join(sorted(fields))}。检查是否需要回到本义。",
                 line_number(text, position),
+                "B",
             )
         )
 
-    colon_count = prose.count("：") + prose.count(":")
-    dash_count = len(re.findall(r"[—–]", prose))
+    dunhao_sentences = [
+        match for match in _sentence_matches(prose) if match.group().count("、") >= 3
+    ]
+    dunhao_limit = max(1, total_han // 1000)
+    if len(dunhao_sentences) >= 2 and len(dunhao_sentences) > dunhao_limit:
+        findings.append(
+            Finding(
+                "review",
+                "dense-dunhao-enumeration",
+                f"有 {len(dunhao_sentences)} 处含三项及以上顿号并列；检查是否可合并归类，规范清单或配置列举可保留。",
+                line_number(text, dunhao_sentences[0].start()),
+                "B",
+            )
+        )
+
+    translationese = _unique_matches(prose, TRANSLATIONESE_PATTERNS)
+    if len(translationese) >= 2:
+        findings.append(
+            Finding(
+                "review",
+                "translationese-shell",
+                f"发现 {len(translationese)} 处翻译腔句式壳（如“当……时，我们”“通过……使得”“对于……而言”）；检查能否写回自然中文主谓。",
+                line_number(text, translationese[0].start()),
+                "B",
+            )
+        )
+
+    rotation_paragraphs = _synonym_rotation_paragraphs(paragraphs)
+    if len(rotation_paragraphs) >= 2:
+        findings.append(
+            Finding(
+                "metric",
+                "synonym-rotation-hint",
+                f"有 {len(rotation_paragraphs)} 个多句段落在同义词桶内高频换词；仅作复核提示，若非刻意区分语义可统一用词。",
+                line_number(text, rotation_paragraphs[0].position),
+                "C",
+            )
+        )
+
+    colon_count = _count_colons(prose)
+    dash_count = len(re.findall(r"——|—", prose))
     colon_density = (colon_count * 1000 / total_han) if total_han else 0.0
     dash_density = (dash_count * 1000 / total_han) if total_han else 0.0
     if total_han >= 600 and colon_count >= 8 and colon_density > 8:
@@ -435,15 +532,17 @@ def analyze(text: str) -> Report:
             Finding(
                 "metric",
                 "colon-density",
-                f"冒号密度每千字 {colon_density:.1f} 个；检查是否用提示性标点代替句子推进。",
+                f"冒号密度每千字 {colon_density:.1f} 个（已排除列表引导、引语与标签冒号）；仅作分布参考，检查是否用提示性标点代替句子推进。",
+                risk_tier="C",
             )
         )
-    if total_han >= 600 and dash_count >= 5 and dash_density > 4:
+    if total_han >= 600 and dash_count >= 4 and dash_density > 3.0:
         findings.append(
             Finding(
                 "metric",
                 "dash-density",
-                f"破折号密度每千字 {dash_density:.1f} 个；检查是否承担了过多补充和抬高语气。",
+                f"破折号密度每千字 {dash_density:.1f} 处；仅作分布参考，检查是否承担了过多补充或抬高语气。",
+                risk_tier="C",
             )
         )
 
@@ -456,6 +555,9 @@ def analyze(text: str) -> Report:
         "conjunctions_per_1000": round(conjunction_density, 2),
         "colons": colon_count,
         "dashes": dash_count,
+        "dunhao_clusters": len(dunhao_sentences),
+        "translationese_shells": len(translationese),
+        "synonym_rotation_paragraphs": len(rotation_paragraphs),
     }
     if cv_result:
         metrics["sentence_length_cv"] = round(cv_result[0], 3)
@@ -478,7 +580,7 @@ def _print_text(report: Report) -> None:
     print("\n需要人工判断")
     for finding in report.findings:
         location = f"第 {finding.line} 行，" if finding.line else ""
-        print(f"- [{finding.severity}] {finding.code}：{location}{finding.message}")
+        print(f"- [{finding.severity}/{finding.risk_tier}] {finding.code}：{location}{finding.message}")
 
 
 def main(argv: list[str] | None = None) -> int:
