@@ -12,12 +12,12 @@
 
 | 方法 | 当前使用者 |
 | --- | --- |
-| [事实、来源与工作基线](evidence-and-decisions/evidence.md) | 507-skill, 507-what, 507-reframe, 507-track, 507-explain, 507-design, 507-create, 507-behavior-spec, 507-build, 507-peer-review, 507-work-issue, 507-task-dispatch, 507-version-deliver, 507-work-retro, 507-source-material, 507-product-map, 507-step-plan, 507-visual-explain |
-| [目标、边界与决定归属](evidence-and-decisions/decision-ownership.md) | 507-skill, 507-what, 507-explain, 507-design, 507-create, 507-behavior-spec, 507-build, 507-work-issue, 507-task-dispatch, 507-version-deliver, 507-work-retro, 507-step-plan |
-| [信息缺口与问题依赖](evidence-and-decisions/question-frontier.md) | 507-skill, 507-what, 507-explain, 507-design, 507-create, 507-behavior-spec, 507-step-plan |
-| [真实候选、反证与代价](evidence-and-decisions/alternatives.md) | 507-skill, 507-what, 507-explain, 507-design, 507-create, 507-task-dispatch, 507-work-retro |
-| [可观察验收与相称验证](evidence-and-decisions/validation.md) | 507-skill, 507-what, 507-reframe, 507-track, 507-explain, 507-design, 507-create, 507-behavior-spec, 507-build, 507-peer-review, 507-work-issue, 507-task-dispatch, 507-version-deliver, 507-work-retro, 507-product-map, 507-step-plan, 507-visual-explain |
-| [当前权威、冲突与返回](evidence-and-decisions/authority-and-return.md) | 507-skill, 507-what, 507-track, 507-explain, 507-design, 507-create, 507-behavior-spec, 507-build, 507-peer-review, 507-work-issue, 507-task-dispatch, 507-version-deliver, 507-work-retro, 507-product-map, 507-step-plan |
+| [事实、来源与工作基线](evidence-and-decisions/evidence.md) | 507-skill, 507-what, 507-reframe, 507-track, 507-explain, 507-design, 507-create, 507-behavior-spec, 507-build, 507-peer-review, 507-work-issue, 507-task-dispatch, 507-version-deliver, 507-work-retro, 507-source-material, 507-product-map, 507-step-plan, 507-visual-explain, 507-case-synthesis, 507-domain-model |
+| [目标、边界与决定归属](evidence-and-decisions/decision-ownership.md) | 507-skill, 507-what, 507-explain, 507-design, 507-create, 507-behavior-spec, 507-build, 507-work-issue, 507-task-dispatch, 507-version-deliver, 507-work-retro, 507-step-plan, 507-domain-model |
+| [信息缺口与问题依赖](evidence-and-decisions/question-frontier.md) | 507-skill, 507-what, 507-explain, 507-design, 507-create, 507-behavior-spec, 507-step-plan, 507-domain-model |
+| [真实候选、反证与代价](evidence-and-decisions/alternatives.md) | 507-skill, 507-what, 507-explain, 507-design, 507-create, 507-task-dispatch, 507-work-retro, 507-case-synthesis |
+| [可观察验收与相称验证](evidence-and-decisions/validation.md) | 507-skill, 507-what, 507-reframe, 507-track, 507-explain, 507-design, 507-create, 507-behavior-spec, 507-build, 507-peer-review, 507-work-issue, 507-task-dispatch, 507-version-deliver, 507-work-retro, 507-product-map, 507-step-plan, 507-visual-explain, 507-domain-model |
+| [当前权威、冲突与返回](evidence-and-decisions/authority-and-return.md) | 507-skill, 507-what, 507-track, 507-explain, 507-design, 507-create, 507-behavior-spec, 507-build, 507-peer-review, 507-work-issue, 507-task-dispatch, 507-version-deliver, 507-work-retro, 507-product-map, 507-step-plan, 507-case-synthesis, 507-domain-model |
 | [最小清晰表达与关系类型](writing/clear-expression.md) | 507-skill, 507-what, 507-explain, 507-design, 507-create, 507-task-dispatch, 507-version-deliver |
 | [作品版本与语义保护](writing/artifact-contract.md) | 507-create, 507-adapt, 507-peer-review |
 | [独立阅读页](design/reading-page.md) | 507-create, 507-adapt, 507-visual-explain |

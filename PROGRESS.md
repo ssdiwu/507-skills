@@ -4,13 +4,13 @@
 
 ## 当前版本
 
-- **发布版本**：`v0.4.2`（2026-11-30，含全库 `v0.0.1`–`v0.4.2` 共 25/25 GitHub Release 对齐；`Unreleased` 含新增主要技能 `507-reframe`、全部技能描述分层重写及 `507-version-deliver` 远端发布惯例核查，待下次定版）
+- **发布版本**：`v0.5.0`（2026-12-08，含全库 `v0.0.1`–`v0.5.0` 共 26/26 GitHub Release 对齐；本版含新增主要技能 `507-reframe`、全部 25 个技能描述分层重写、`507-version-deliver` 远端发布惯例核查、审计与回放方法升级及全库 25 份 `SKILL.md` 精简瘦身）
 - **技能规模**：**25 个现行技能**（12 个主要技能，13 个次要工作能力）；退役 `507-coach`「判断陪练」，15 个非初代 30 旧入口已归档至 `doc/90-归档/技能/`。
 - **本地应用地图**：可从[投影合同](lib/components/tools/projections/library-view.md)导出零外网单文件 HTML，提供 5 列 `Stage Flow`、6 条接力配方、5 列 78 项共有原则与 50 条历史旧名检索。
 - **已验证范围**：
-  - 仓库与工具检查：包检查（25 技能 / 332 文件 / 0 副本，构建 333 文件）、`resource_map.py --check`、仓库测试 65 项、共有工具测试 108 项（含 `test_check_run.py` 4 项及边界属性测试）与 `git diff --check` 均通过；此前核心提交 `885d60f`（[Run #46398192694](https://github.com/ssdiwu/507-skills/actions/runs/46398192694)）、定版 `v0.4.2`（[Run #46400423042](https://github.com/ssdiwu/507-skills/actions/runs/46400423042)）及补推 `v0.3.5`（[Run #46426059926](https://github.com/ssdiwu/507-skills/actions/runs/46426059926)）均通过 GitHub Actions（Python 3.10 / 3.12）。
-  - 改前／改后同条件对照（6 组隔离样本，基线 `6308cc0` vs 候选构建，同模型 `flash`）：候选组 0/6 次执行 `realpath` 壳命令（基线 5/6 次），T1/T2/T4/T5 保持只读、T2 保留动态反射入口、T6 零过度展开，T1 补充定量瓶颈探针、T3 落地 300 组边界属性测试、T4 交付隐含不变量与具体反例路径、T5 建议用属性／多输入测试锁住往返与幂等并给出具体反例。
-  - 独立审查与本机切换：`v0.4.2` 与 `Unreleased` 增量独立审查均零阻塞通过；`~/.agents/skills/507-skills` 已原子切换至 `7d5f68af8ecbe893515aee50cd1d0f45cd14b64926b89b64f48fefae4ea8645a`（`visual` 依赖及 `kit:Stage` 探测、`npm test` 4 项、`test:library` 10 项通过，333 个跟踪文件哈希与 `bundle.json` 一致），保留上一版 `f028f741…` 供回退。
+  - 仓库与工具检查：包检查（25 技能 / 332 文件 / 0 副本，构建 333 文件）、`resource_map.py --check`、`scripts/test_all.py`（[1]–[32] 全部确定性检查）、仓库测试 65 项、共有工具测试 108 项与 `git diff --check` 均通过。
+  - 瘦身前后同条件对照（2 轮共 4 个代表性／高风险任务 × 3 臂单轮盲评，同模型隔离生成）：`507-build`、`507-create`/`507-adapt`、`507-peer-review` 与 `507-clean` 瘦身新版均与改前基线持平（9.5/10），显著优于 `0 skills` 基线（5.5–8.0/10）；全库 25 份 `SKILL.md` 总字节由 `202,367 B` 降至 `169,080 B`（`-16.45%`）。
+  - 独立审查与本机切换：`v0.5.0` 发布前文档一致性、安全扫描与独立只读审查均零阻塞通过；`~/.agents/skills/507-skills` 已原子切换至 `4632da6d5efff1dbfa4334fe43e73102b93df6d3b4b5a04762aee575a47cdf62`（`npm test` 4 项、`test:library` 10 项通过，333 个跟踪文件哈希与 `bundle.json` 一致），保留上一版 `7d5f68af…` 供回退。
 
 ## 能力范围
 

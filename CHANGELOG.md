@@ -4,12 +4,15 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-08
+
 ### Added
 
 - 新增主要技能 `507-reframe`「507-换视角」（[SKILL.md](skills/507-reframe/SKILL.md)），技能规模更新为 **25 个现行入口（12 个主要技能，13 个次要工作能力）**：承接用户纠正跑偏理解、质疑结论或自造词、要求重新审视或借用专业概念与邻近领域做法重写问题表述的目标；分轻重两档响应，重档要求逐条打开一手来源核实邻域案例（无法核实直接删除）并说明如何向 Agent 提要求。同步更新 `507-domain-model` 互指、[应用地图](lib/catalog/registry/library-map.json)、[共有方法登记](lib/catalog/catalog.json)与导航文档。
 
 ### Changed
 
+- 同步发布前文档与代码一致性：[分层规格](spec/技能分层与共有资源.md#L49)、[README](README.md)、[DESIGN](DESIGN.md)、[现行技能入口](skills/README.md)与[共有方法说明](lib/methods/README.md)补齐 `507-reframe` 入口、`507-clean` 审计接棒及共有方法消费者登记。
 - 精简其余 7 个高优先级重技能并下沉过细特例（本轮净减 `18,459 B`；全库 25 份 `SKILL.md` 累计由 `202,367 B` 降至 `169,080 B`，累计净减 `33,287 B`／`-16.45%`）：[507-peer-review](skills/507-peer-review/SKILL.md)（`10,795→8,007 B`）、[507-explain](skills/507-explain/SKILL.md)（`10,693→7,103 B`，细则下沉 `references/explanation.md` 与 `references/project-understanding.md`）、[507-skill](skills/507-skill/SKILL.md)（`11,095→8,212 B`）、[507-design](skills/507-design/SKILL.md)（`10,172→7,650 B`，细则下沉 `references/change-strategy.md`）、[507-behavior-spec](skills/507-behavior-spec/SKILL.md)（`8,843→6,621 B`，细则下沉 `references/behavior-boundaries.md`）、[507-clean](skills/507-clean/SKILL.md)（`8,615→6,574 B`）与[507-task-dispatch](skills/507-task-dispatch/SKILL.md)（`8,938→6,525 B`）；完整保留面向公开使用者的只读／权限／`>800` 行先出拆分方案／独立审查底线，并补齐门禁缺口交 `507-audit`、冗余清理交 `507-clean` 的横向接棒，重生成[技能名索引](lib/catalog/registry/skill-entry-index.md)。
 - 完成“先 A 后 B”全库 25 技能精简与规范收口（25 份 `SKILL.md` 总字节由 `202,367 B` 降至 `187,539 B`，净减 `14,828 B`／`7.33%`）：
   - 阶段 A 对 Top 3 重技能瘦身并下沉过细特例：[507-build](skills/507-build/SKILL.md)（`15,517→10,680 B`，`-31.2%`，前端焦点与状态合并示例分别下沉至 `references/component-reuse.md` 与 `references/testing.md`）、[507-create](skills/507-create/SKILL.md)（`12,781→9,584 B`，`-25.0%`）与[507-adapt](skills/507-adapt/SKILL.md)（`12,147→8,764 B`，`-27.9%`），均完整保留面向公开使用者的只读、授权、不补造／不删断言与独立审查底线；补齐[507-audit](skills/507-audit/SKILL.md)、[507-clean](skills/507-clean/SKILL.md)（接入[提示与指令审计](lib/methods/collaboration/prompt-instruction-audit.md)并同步 `RESOURCES.md`、[catalog.json](lib/catalog/catalog.json) 与[共有方法说明](lib/methods/README.md)）和[507-setup](skills/507-setup/SKILL.md)之间“先落门禁再退役散文”的双向接棒。

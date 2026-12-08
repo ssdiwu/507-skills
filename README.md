@@ -2,7 +2,7 @@
 
 507-skills 是一套可独立使用、按任务组合的智能体技能。当前源码在 `skills/`，包含 **25 个入口（12 个主要技能，13 个次要工作能力）**。共有方法、执行脚本、图解与界面组件和设计参考集中维护在 `lib/`。
 
-`v0.4.2` 的变更见[变更日志](CHANGELOG.md)。
+`v0.5.0` 的变更见[变更日志](CHANGELOG.md)。
 
 ## 查找共有资源
 
@@ -24,6 +24,7 @@
 | 需要完成什么 | 当前入口 |
 | --- | --- |
 | 弄清目标、边界和关键取舍 | [507-what](skills/507-what/SKILL.md) |
+| 纠正跑偏理解或借专业视角重写问题 | [507-reframe](skills/507-reframe/SKILL.md) |
 | 认识项目、查清现状或解释机制 | [507-explain](skills/507-explain/SKILL.md) |
 | 构造新方案或选择已有系统的变更路径 | [507-design](skills/507-design/SKILL.md) |
 | 完成工程实现、修复、局部修改或指定测试 | [507-build](skills/507-build/SKILL.md) |
