@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 补齐界面改版对齐、交付前截图自检与重复问题回归门禁：
+  - 更新 [507-build](skills/507-build/SKILL.md)、[507-design](skills/507-design/SKILL.md) 与 [507-what](skills/507-what/SKILL.md) 的 `description`（技能描述），分别纳入「改界面样式」「定界面改版方向」与「改版或重做前厘清要解决的问题」，并重生成[技能名索引](lib/catalog/registry/skill-entry-index.md)。
+  - [507-build](skills/507-build/SKILL.md) 的「完成与返回」新增产品界面交付前截图自检要求：从实际入口在项目常用宽度及已有主题下截图核对溢出、对齐、同层一致、多余焦点框与已确认决定。
+  - [修复方法](skills/507-build/references/debugging.md) 明确已确认决定被回退或同一问题第二次被指出时，先补会失败的回归测试或静态检查再修复并看其转绿，且普通文案或单点界面错位可按原动作补示例回归、重复出现时先写失败检查。
+  - [视觉方向与真实反馈](lib/methods/design/visual-direction.md) 补充重做界面或对标改版前，若问题、用户、关键事项与非目标未确认，先交 `507-what` 形成一页说明并确认、需要示意稿时确认示意稿后再改产品代码。
+
 ## [0.5.0] - 2026-12-08
 
 ### Added

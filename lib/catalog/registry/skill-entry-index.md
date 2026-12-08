@@ -27,8 +27,8 @@
       "role": "secondary"
     },
     {
-      "contractSha256": "1d1adfe02d66236edb84d994270ea182c1e0fd5bfad5dac7db1dc0fab9b11f74",
-      "description": "写代码：按需求或已定方案实现功能、复现修复故障、排查报错，并运行指定测试与构建验证。用于开发新功能、修 bug 或定位运行异常。存量死代码与规则清理交 507-clean，方案未定交 507-design，独立复核交 507-peer-review。",
+      "contractSha256": "e8de47162fec8c43e46469096ffd812e97ae860027bb4ec271130ee54da95737",
+      "description": "写代码：按需求或已定方案实现功能、复现修复故障、排查报错，并运行指定测试与构建验证。用于开发新功能、修 bug、改界面样式或定位运行异常。存量死代码与规则清理交 507-clean，方案未定交 507-design，独立复核交 507-peer-review。",
       "entry": "507-build/SKILL.md",
       "name": "507-build",
       "role": "main"
@@ -55,8 +55,8 @@
       "role": "main"
     },
     {
-      "contractSha256": "c9a695fc395c2020a09fe59a9cc68f5df27a2f0bd39d99cb52b88bf826a0fa3a",
-      "description": "定方案：在目标与约束下构造新方案、对比候选做法，或规划存量系统的变更与拆分路径。用于权衡几种做法、设计新机制或安排改造迁移。目标未定交 507-what，方案已定直接实现交 507-build，实施步骤编排交 507-step-plan。",
+      "contractSha256": "93f7999bf5931bf3c2a697363c65db7637f13fbef85980fbfdf72d4c82826e47",
+      "description": "定方案：在目标与约束下构造新方案、对比候选做法，或规划存量系统的变更与拆分路径。用于权衡几种做法、设计新机制、定界面改版方向或安排改造迁移。目标未定交 507-what，方案已定直接实现交 507-build，实施步骤编排交 507-step-plan。",
       "entry": "507-design/SKILL.md",
       "name": "507-design",
       "role": "main"
@@ -160,8 +160,8 @@
       "role": "secondary"
     },
     {
-      "contractSha256": "466c734b0c633ea5d55ff040339cd3025eb29b84dd89224deb5cc3b922cad7af",
-      "description": "定目标：把初步设想整理为问题、目标、范围与关键取舍，形成可指导方案的判断。用于提出设想征求意见、询问方向或质疑前提值不值得做。机制解释交 507-explain，方案路径交 507-design，验收条款交 507-behavior-spec。",
+      "contractSha256": "a420a63abb570b3b55664da881dd9ddd099256578419119434c30dae6d7db75d",
+      "description": "定目标：把初步设想整理为问题、目标、范围与关键取舍，形成可指导方案的判断。用于提出设想征求意见、询问方向、改版或重做前厘清要解决的问题，或质疑前提值不值得做。机制解释交 507-explain，方案路径交 507-design，验收条款交 507-behavior-spec。",
       "entry": "507-what/SKILL.md",
       "name": "507-what",
       "role": "main"
