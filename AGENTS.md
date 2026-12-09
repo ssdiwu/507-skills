@@ -14,7 +14,7 @@
 - **单份共有库**：通用内容仅保留在 `lib/`（`methods/` 做法、`components/visual/` React 组件、`components/tools/` 检查/投影/导出、`catalog/` 清单与索引；[决策 0025](doc/决策档案/0025-按用途组织共有资源库.md)）。禁止向 `skills/` 复制共有内容或放置可执行脚本、runtime 与业务素材。
 - **每技能单一声明源**：每个技能的自有文件与直接共有依赖唯一登记在各自的 `RESOURCES.md`；`packages.json` 只记身份、角色、路径与共有库总清单。迁移路径或增删共有资源时，同步 `RESOURCES.md`、`lib/catalog/`、调用方与文档。
 - **独立阅读页与产品边界**：`507-create`、`507-adapt`、`507-visual-explain` 制作离线阅读页遵守[阅读页方法](lib/methods/design/reading-page.md)；共享技能不写特定产品分支或宿主专属调度。
-- **可逆替换与中立模板**：[templates/](templates/AGENTS.global.example.md) 保持宿主中立，不同步个人配置回仓；从个人全局规则同步新做法时先去掉称呼、语言等个人项再合并，不整份覆盖；替换本机已安装集合时先在库外生成并校验，再原子切换软链接，保留上一版供回退。
+- **可逆替换与中立模板**：[templates/](templates/AGENTS.global.example.md) 保持宿主中立，不同步个人配置回仓；从个人全局规则同步新做法时先去掉称呼、语言等个人项再合并，不整份覆盖；替换本机已安装集合时先在库外生成并校验，再原子切换软链接，保留上一版供回退；增删或重命名技能时同步按 [README](README.md#获取与使用) 更新宿主清单（如 `~/.gemini/config/skills.json`）。
 
 ## 改完必跑检查
 

@@ -104,6 +104,30 @@ python3 -B scripts/package_skills.py build --output "${TASK_DIR:?请设置任务
 
 用新的会话验证该项目的实际入口和交付。上面的路径适用于这一种项目级布局。
 
+### Antigravity（Gemini）：通过 `skills.json` 显式注册全部技能
+
+Antigravity 全局技能默认只扫描 `~/.gemini/config/skills/` 下一层。若沿用上节的完整集合软链接（`~/.agents/skills/507-skills`，子技能位于其下一级 `skills/<技能名>/SKILL.md`），需通过 `~/.gemini/config/skills.json`（或项目级 `.agents/skills.json`）挂载，且 `entries[].path` 必须写绝对路径（Antigravity 不展开 `~`）。
+
+Antigravity `1.5.21` 起引入了版本化技能目录折叠：若一个目录的所有直接子目录名都形如版本号，会把它视为同一个包的多个版本，只加载 `stable` 或 SemVer 最高版本。本库 25 个目录均以数字加连字符 `507-` 开头（`507-adapt` … `507-work-retro`）；若仅在 `skills.json` 中填写父目录 `.../507-skills/skills`，会被折叠为只加载字典序最高的 `507-work-retro`。
+
+因此，须在 `skills.json` 的 `entries` 中逐一列出全部 25 个单技能目录的绝对路径（或改在已有非数字命名技能的 `~/.gemini/config/skills/` 下逐个建立软链接）。可用以下命令按当前 `$HOME` 生成或更新（请先备份原有 `skills.json`，若其中另有其他独立条目请保留后合并）：
+
+```sh
+python3 - <<'PY'
+import glob, json, os
+
+base = os.path.join(os.environ["HOME"], ".agents", "skills", "507-skills", "skills")
+cfg = os.path.join(os.environ["HOME"], ".gemini", "config", "skills.json")
+dirs = sorted(d for d in glob.glob(os.path.join(base, "507-*")) if os.path.isfile(os.path.join(d, "SKILL.md")))
+assert len(dirs) == 25, f"Expected 25 skills, got {len(dirs)}"
+with open(cfg, "w", encoding="utf-8") as f:
+    json.dump({"entries": [{"path": d} for d in dirs]}, f, ensure_ascii=False, indent=2)
+    f.write("\n")
+PY
+```
+
+现有 25 个技能升级版本时，只需按上节原子切换 `~/.agents/skills/507-skills` 软链接即可自动生效；若在仓库中新增、删除或重命名技能，须同步更新 `skills.json` 并在新会话中核对暴露总数与名称。
+
 ## 维护与贡献
 
 共有源和打包检查见[技能维护说明](skills/README.md#资源维护与构建)。技能修改遵循[贡献规范](AGENTS.md)；[全局规则示例](templates/AGENTS.global.example.md)可按明确目标参考，不自动覆盖宿主配置。
