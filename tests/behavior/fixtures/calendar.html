@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>预约周历</title>
+<style>
+  body { max-width: 44rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui; }
+  h1 { font-size: 1.5rem; }
+  #week { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .5rem; }
+  button { padding: .6rem; font: inherit; cursor: pointer; }
+  #detail { display: block; margin-top: 1rem; }
+</style>
+<h1>预约周历</h1>
+<p>选择日期查看当天预约</p>
+<div id="week"></div>
+<output id="detail" aria-live="polite"></output>
+<script>
+  const bookings = location.hash === '#booked' ? { 2: '10:00 到店' } : {}
+  const week = document.getElementById('week')
+  const detail = document.getElementById('detail')
+  if (Object.keys(bookings).length === 0) {
+    week.textContent = '尚无预约'
+  } else {
+    for (const [index, day] of Array.from('一二三四五六日').entries()) {
+      const button = document.createElement('button')
+      button.textContent = '周' + day
+      button.onclick = () => { detail.textContent = button.textContent + ' · ' + (bookings[index] ?? '尚无预约') }
+      week.append(button)
+    }
+  }
+</script>
+</html>
