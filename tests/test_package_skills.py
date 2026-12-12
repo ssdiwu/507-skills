@@ -42,6 +42,15 @@ class CollectionTests(unittest.TestCase):
   start=raw.index('```json\n')+len('```json\n');end=raw.index('\n```',start)
   data=json.loads(raw[start:end]);change(data)
   p.write_text(raw[:start]+json.dumps(data,ensure_ascii=False,indent=2)+raw[end:])
+ def test_invalid_map_cannot_ship_with_a_valid_index(self):
+  path=self.root/'lib/catalog/registry/library-map.json'
+  guide=json.loads(path.read_text())
+  guide['crosscutting'].append('507-design')
+  path.write_text(json.dumps(guide,ensure_ascii=False))
+  output=self.root.parent/'bad-map'
+  result=self.call('build',ok=False,extra=['--output',output])
+  self.assertIn('partition',result['error'])
+  self.assertFalse(output.exists())
  def test_each_skill_has_a_separate_resource_declaration(self):
   config=json.loads((self.root/'packages.json').read_text())
   for entry in config['skills']:

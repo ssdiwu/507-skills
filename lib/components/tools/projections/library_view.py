@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Project a library's explicit source manifests; do not infer runtime acceptance."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -126,8 +127,15 @@ def project(root, packages_path, catalog_path, disposition_path):
             actual = [e['name'] for e in entries if path in e.get('uses', [r['source'] for r in e.get('shared', [])])]
             if set(consumers) != set(actual) or len(consumers) != len(set(consumers)):
                 raise ValueError('resource consumers differ: ' + path)
+            when = {}
+            if kind == 'methods' and packages.get('schema') == 3:
+                for name, consumer in zip(consumers, record['consumers']):
+                    condition = consumer.get('when') if isinstance(consumer, dict) else None
+                    if not isinstance(condition, str) or not condition.strip():
+                        raise ValueError(f'{path}: expected non-empty when for {name}')
+                    when[name] = condition
             resources.append({'kind': kind, 'source': path, 'title': record.get('title', Path(path).name),
-                              'consumers': consumers, 'sha256': sha(source(root, path).read_bytes())})
+                              'consumers': consumers, 'when': when, 'sha256': sha(source(root, path).read_bytes())})
     for kind, predicate in [('methods', lambda p: p.startswith('lib/methods/') and not p.startswith('lib/methods/design/guides/')), ('components', lambda p: p.endswith('.py'))]:
         declared = [r['source'] for r in catalog[kind]]
         expected = {path for e in entries for path in e.get('uses', [r['source'] for r in e.get('shared', [])]) if predicate(path)}
@@ -140,7 +148,7 @@ def project(root, packages_path, catalog_path, disposition_path):
         title = file.read_text().splitlines()[0].lstrip('# ')
         consumers = [e['name'] for e in entries if path in e.get('uses', [r['source'] for r in e.get('shared', [])])]
         kind = 'runtime' if path.startswith('lib/components/visual/') else 'references'
-        resources.append({'kind': kind, 'source': path, 'title': title, 'consumers': consumers, 'sha256': sha(file.read_bytes())})
+        resources.append({'kind': kind, 'source': path, 'title': title, 'consumers': consumers, 'when': {}, 'sha256': sha(file.read_bytes())})
     if not isinstance(decisions.get('pending'), list) or not isinstance(decisions.get('historicalPlanning'), dict):
         raise ValueError('invalid pending or historical planning section')
     for pending in decisions['pending']:
@@ -366,10 +374,9 @@ def library_map(root, view):
             raise ValueError('unknown or missing map skill in ' + label)
         return values
 
-    def groups(key, field, count):
-        rows = guide[key]
-        if not isinstance(rows, list) or len(rows) != count:
-            raise ValueError(f'expected {count} map groups in {key}')
+    def groups(rows, key, field, count=None):
+        if not isinstance(rows, list) or not rows or (count is not None and len(rows) != count):
+            raise ValueError('invalid map group count in ' + key)
         titles = set()
         for row in rows:
             if (not isinstance(row, dict) or set(row) != {'title', field}
@@ -377,15 +384,20 @@ def library_map(root, view):
                     or row['title'] in titles):
                 raise ValueError('invalid map group in ' + key)
             titles.add(row['title'])
-            references(row[field], row['title'])
+            if field == 'groups':
+                groups(row[field], row['title'], 'skills')
+            else:
+                references(row[field], row['title'])
         return rows
 
-    lanes = groups('lanes', 'skills', 4)
+    lanes = groups(guide['lanes'], 'lanes', 'groups', 4)
     crosscutting = references(guide['crosscutting'], 'crosscutting')
-    assigned = [name for lane in lanes for name in lane['skills']] + crosscutting
-    if len(assigned) != len(names) or set(assigned) != names:
-        raise ValueError('map lanes and crosscutting must partition current identities')
-    recipes = groups('recipes', 'steps', 6)
+    assigned = Counter(name for lane in lanes for group in lane['groups'] for name in group['skills'])
+    assigned.update(crosscutting)
+    invalid = sorted(name for name in names if assigned[name] != 1)
+    if invalid:
+        raise ValueError('map lanes and crosscutting must partition current identities: ' + ', '.join(invalid))
+    recipes = groups(guide['recipes'], 'recipes', 'steps', 6)
     upstream = {name: [] for name in names}
     downstream = {name: [] for name in names}
     for recipe in recipes:
@@ -397,12 +409,18 @@ def library_map(root, view):
                 upstream[after].append(before)
 
     skills = []
+    card_fields = {'skip', 'input', 'authority', 'stop'}
     for entry in view['skills']:
         name = entry['name']
         card = cards[name]
-        if (not isinstance(card, dict) or set(card) != {'skip', 'input', 'authority', 'stop', 'example'}
-                or not all(isinstance(text, str) and text.strip() for text in card.values())):
+        if (not isinstance(card, dict) or set(card) != card_fields | {'examples'}
+                or not all(isinstance(card[key], str) and card[key].strip() for key in card_fields)):
             raise ValueError('invalid map card: ' + name)
+        examples = card['examples']
+        if (not isinstance(examples, list) or not examples
+                or not all(isinstance(item, str) and item.strip() for item in examples)
+                or len(set(examples)) != len(examples)):
+            raise ValueError('invalid map card examples: ' + name)
         metadata = str(PurePosixPath(entry['source']).parent / 'agents/openai.yaml')
         labels = re.findall(r'^  display_name:[ \t]*(.*)$', source(root, metadata).read_text(), re.M)
         if len(labels) != 1:
@@ -416,7 +434,8 @@ def library_map(root, view):
             label = label.split(' #', 1)[0].strip()
         if not isinstance(label, str) or not label.strip():
             raise ValueError('empty display_name: ' + metadata)
-        skills.append({**card, 'name': name, 'displayName': label, 'description': entry['description'],
+        skills.append({**card, 'name': name, 'role': entry['role'], 'displayName': label,
+                       'description': entry['description'],
                        'upstream': upstream[name], 'downstream': downstream[name], 'resources': entry['sharedSources'],
                        'aliases': [row['id'] for row in view['legacy'] if name in row['consumers'] or row['id'] == name]})
     resources = []
@@ -424,7 +443,8 @@ def library_map(root, view):
         title = row['title']
         if row['kind'] in ('references', 'runtime') and not row['source'].endswith('.md'):
             title = PurePosixPath(row['source']).name
-        resources.append({'source': row['source'], 'title': title, 'consumers': row['consumers']})
+        resources.append({'source': row['source'], 'kind': row['kind'], 'title': title,
+                          'consumers': row['consumers'], 'when': row['when']})
     legacy = [{key: row[key] for key in ('id', 'decision', 'reason', 'consumers')} for row in view['legacy']]
     return {'kind': 'library-map', 'data': {'lanes': lanes, 'crosscutting': crosscutting, 'recipes': recipes,
                                            'skills': skills, 'resources': resources, 'legacy': legacy,

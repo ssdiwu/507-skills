@@ -30,6 +30,7 @@
     "lib/methods/engineering/probe-lifecycle.md",
     "lib/methods/evidence-and-decisions/question-frontier.md",
     "lib/methods/evidence-and-decisions/validation.md",
+    "lib/methods/design/visual-direction.md",
     "lib/methods/design/visual-understanding.md",
     "lib/methods/collaboration/work-records.md"
   ]

@@ -60,6 +60,7 @@ class LibraryTests(unittest.TestCase):
   declaration={'schema':1,'files':['SKILL.md','RESOURCES.md','agents/openai.yaml'],'uses':['lib/methods/m.md']}
   (self.root/'skills/a/RESOURCES.md').write_text('# Resources\n```json\n'+json.dumps(declaration)+'\n```\n')
   self.packages={'schema':3,'skills':[{'name':'a','role':'main','source':'skills/a','resources':'RESOURCES.md'}]}
+  self.catalog['methods'][0]['consumers'][0]['when']='核验来源时'
   result=self.run_projection();self.assertEqual(result['implementation']['sharedCopies'],0)
   self.assertIn('skills/a/RESOURCES.md',[f['path'] for f in result['skills'][0]['files']])
  def test_source_projection_never_claims_runtime(self):

@@ -113,7 +113,7 @@ python3 -B -m unittest discover -s lib/components/tools/tests -v
 
 从仓库根打包前，将 `TASK_DIR` 设为本次任务的库外目录，然后执行 `python3 -B scripts/package_skills.py build --output "${TASK_DIR:?请设置任务目录}/dist"`。
 
-`check` 直接读取各技能的 `RESOURCES.md`，核对身份、文件多缺、技能与共有库的显式依赖、引用边界、禁止私有执行资源和共有副本、源文件与索引。`build` 生成含 `skills/` 和一份 `lib/` 的不可变集合。
+`check` 直接读取各技能的 `RESOURCES.md`，核对身份、文件多缺、技能与共有库的显式依赖、引用边界、禁止私有执行资源和共有副本、源文件与索引。它也会核对[应用地图](../lib/components/tools/projections/library-view.md#从源码导出本地技能应用地图)的分组和每个共有方法的采用条件。缺项或重复归组须先修正对应维护源。`build` 生成含 `skills/` 和一份 `lib/` 的不可变集合。
 
 包检查按 Markdown 语义提取技能文档、共有库文档及维护文档中的链接和图片，验证相对路径指向集合内已有文件。它检查根目录的 `AGENTS.md`、`README.md`、`CONTRIBUTING.md`、`SECURITY.md`、`PRODUCT.md`、`DESIGN.md`、`GLOSSARY.md`、`CHANGELOG.md`、`PROGRESS.md`，以及 `skills/README.md`、`lib/README.md`、`doc/README.md`、`spec/README.md`、两份现行规格、维护钩子说明、架构与运行资料、独立审计记录和决策档案；另外自动发现项目自有非归档目录中的 `AGENTS.md` 与 `CLAUDE.md`，只排除 `doc/20-能力参考` 内已标识的 `upstream-*` 上游镜像。缺失或越界时，报错给出文档和链接开始的行号，引用式链接报使用处。外部网址与页内锚点跳过。
 

@@ -10,11 +10,11 @@ export type ArtifactContent = {mode:'site'|'cards'|'deck';title:string;subtitle?
 export type ArtifactModel = ArtifactContent & {language?:Language;translations?:Partial<Record<Language,ArtifactContent>>}
 export type LibraryData = {
  previousLabels:Record<string,string>
- lanes: {title:string;skills:string[]}[]
+ lanes: {title:string;groups:{title:string;skills:string[]}[]}[]
  crosscutting:string[]
  recipes:{title:string;steps:string[]}[]
- skills:{name:string;displayName:string;description:string;skip:string;input:string;authority:string;stop:string;example:string;upstream:string[];downstream:string[];resources:string[];aliases:string[]}[]
- resources:{source:string;title:string;consumers:string[]}[]
+ skills:{name:string;role:'main'|'secondary';displayName:string;description:string;skip:string;input:string;authority:string;stop:string;examples:string[];upstream:string[];downstream:string[];resources:string[];aliases:string[]}[]
+ resources:{source:string;kind:'methods'|'components'|'runtime'|'references';title:string;consumers:string[];when:Record<string,string>}[]
  legacy:{id:string;decision:string;reason:string;consumers:string[]}[]
 }
 export type DocumentModel = {kind:'library-map';data:LibraryData}|{kind:'artifact';data:ArtifactModel}|{kind:'task-view'|'product-map'|'entry';data:any}
@@ -99,11 +99,11 @@ export function validateDocument(value:unknown):asserts value is DocumentModel{
 function validateLibrary(data:unknown):asserts data is LibraryData {
  const keys=['lanes','crosscutting','recipes','skills','resources','legacy','previousLabels']
  object(data,keys,keys)
- function records(rows:unknown, scalar:string[], lists:string[], identity:string){
+ function records(rows:unknown, scalar:string[], lists:string[], identity:string, nested:string[]=[]){
   if(!Array.isArray(rows))throw new Error('Expected library records')
   const ids=new Set<string>()
   for(const row of rows){
-   const fields=[...scalar,...lists]
+   const fields=[...scalar,...lists,...nested]
    object(row,fields,fields)
    scalar.forEach(field=>text(row[field]))
    lists.forEach(field=>strings(row[field]))
@@ -112,22 +112,51 @@ function validateLibrary(data:unknown):asserts data is LibraryData {
   }
   return ids
  }
- const skills=records(data.skills,['name','displayName','description','skip','input','authority','stop','example'],['upstream','downstream','resources','aliases'],'name')
- const resources=records(data.resources,['source','title'],['consumers'],'source')
+ const skills=records(data.skills,['name','role','displayName','description','skip','input','authority','stop'],['examples','upstream','downstream','resources','aliases'],'name')
+ const resources=records(data.resources,['source','kind','title'],['consumers'],'source',['when'])
  const historicalNames=records(data.legacy,['id','decision','reason'],['consumers'],'id')
  if (!data.previousLabels || typeof data.previousLabels!=='object' || Array.isArray(data.previousLabels))
   throw new Error('Expected previous display names')
  refs(Object.values(data.previousLabels),new Set([...skills,...historicalNames]))
- records(data.lanes,['title'],['skills'],'title')
+ records(data.lanes,['title'],[],'title',['groups'])
  records(data.recipes,['title'],['steps'],'title')
  refs(data.crosscutting,skills)
- for(const lane of data.lanes)refs(lane.skills,skills)
+ const assigned = [...data.crosscutting]
+ for(const lane of data.lanes){
+  records(lane.groups,['title'],['skills'],'title')
+  if(!lane.groups.length)throw new Error('Empty library lane: '+lane.title)
+  for(const group of lane.groups){
+   refs(group.skills,skills)
+   if(!group.skills.length)throw new Error('Empty library group: '+group.title)
+   assigned.push(...group.skills)
+  }
+ }
+ if(assigned.length!==skills.size||new Set(assigned).size!==skills.size)throw new Error('Each skill must appear exactly once on the map')
  for(const recipe of data.recipes)refs(recipe.steps,skills)
  for(const skill of data.skills){
+  if(skill.role!=='main'&&skill.role!=='secondary')throw new Error('Invalid role for '+skill.name)
+  if(!skill.examples.length||skill.examples.some((item:string)=>!item.trim())||new Set(skill.examples).size!==skill.examples.length)
+   throw new Error('Invalid examples for '+skill.name)
   refs(skill.upstream,skills)
   refs(skill.downstream,skills)
   refs(skill.resources,resources)
   refs(skill.aliases,historicalNames)
  }
  for(const item of [...data.resources,...data.legacy])refs(item.consumers,skills)
+ for(const {source,kind,consumers,when} of data.resources){
+  if(new Set(consumers).size!==consumers.length)throw new Error('Duplicate resource consumer: '+source)
+  if(kind==='methods'){
+   object(when,consumers)
+   if(!consumers.length)throw new Error('Missing method consumers: '+source)
+   for(const name of consumers){
+    if(typeof when[name]!=='string'||!when[name].trim())throw new Error('Missing condition for '+source+' / '+name)
+   }
+  }else{
+   if(!['components','runtime','references'].includes(kind))throw new Error('Invalid resource kind: '+source)
+   object(when,[])
+  }
+  for(const skill of data.skills){
+   if(skill.resources.includes(source)!==consumers.includes(skill.name))throw new Error('Inconsistent resource relationship: '+source+' / '+skill.name)
+  }
+ }
 }

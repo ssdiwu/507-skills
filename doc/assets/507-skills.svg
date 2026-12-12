@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 228" width="1024" height="228" role="img" aria-labelledby="title desc">
+  <title id="title">507-skills</title>
+  <desc id="desc">按任务选用技能，核对实际交付。文字、工程和检查工具在需要时汇合。</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.5" fill="#9cc7bc"/>
+    </pattern>
+    <linearGradient id="paper">
+      <stop stop-color="#f1f8f4"/>
+      <stop offset="1" stop-color="#d7eee5"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop offset=".35" stop-color="white" stop-opacity="0"/>
+      <stop offset=".65" stop-color="white"/>
+    </linearGradient>
+    <mask id="right"><rect width="1024" height="228" fill="url(#fade)"/></mask>
+  </defs>
+  <rect width="1024" height="228" rx="18" fill="url(#paper)"/>
+  <rect width="1024" height="228" rx="18" fill="url(#grid)" mask="url(#right)"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="98" letter-spacing="-5">
+    <text x="52" y="119" fill="#103f3d">507<tspan fill="#008572">-skills</tspan></text>
+  </g>
+  <text x="57" y="176" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" fill="#194e49" font-size="33" font-weight="600" letter-spacing="1">按任务选用技能，核对实际交付</text>
+  <g fill="none" stroke="#317b70" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M595 114h235"/>
+    <path d="M625 114c29 0 24-64 58-64h92c34 0 29 64 58 64M625 114c29 0 24 64 58 64h92c34 0 29-64 58-64" stroke-width="4"/>
+    <circle cx="595" cy="114" r="13" fill="#f6fffa"/>
+    <g stroke="#14534e" stroke-width="3.5">
+      <rect x="686" y="23" width="75" height="54" rx="12" fill="#fefdfa"/>
+      <path d="M708 43h31m-31 14h21"/>
+      <rect x="686" y="87" width="75" height="54" rx="12" fill="#ffce73"/>
+      <path d="m711 105-9 9 9 9m25-18 9 9-9 9m-9-21-7 24"/>
+      <rect x="686" y="151" width="75" height="54" rx="12" fill="#fefdfa"/>
+      <circle cx="721" cy="175" r="10"/>
+      <path d="m729 183 9 9"/>
+      <path d="M847 51h72l26 26v88a12 12 0 0 1-12 12h-86a12 12 0 0 1-12-12V63a12 12 0 0 1 12-12Z" fill="#fffefa"/>
+      <path d="M919 51v17a9 9 0 0 0 9 9h17" fill="#a6dfcc"/>
+      <path d="M859 89h37m-37 21h54m-54 21h26" stroke-width="5"/>
+      <circle cx="930" cy="157" r="35" fill="#067968"/>
+      <path d="m914 157 11 11 21-23" stroke="#fff" stroke-width="7"/>
+    </g>
+  </g>
+</svg>

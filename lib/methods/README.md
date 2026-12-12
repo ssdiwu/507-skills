@@ -29,7 +29,7 @@
 | [按情境拆解与协调](collaboration/task-coordination.md) | 507-task-dispatch, 507-create, 507-track |
 | [外部取证与证据交接](evidence-and-decisions/external-research.md) | 507-skill, 507-reframe, 507-explain, 507-design, 507-create, 507-source-material |
 | [对象关系、比较与观察](design/visual-understanding.md) | 507-explain, 507-design, 507-adapt, 507-task-dispatch, 507-visual-explain |
-| [视觉方向与真实反馈](design/visual-direction.md) | 507-create, 507-adapt, 507-build |
+| [视觉方向与真实反馈](design/visual-direction.md) | 507-design, 507-create, 507-adapt, 507-build |
 | [真实中断、交接与续办](collaboration/continuation.md) | 507-skill, 507-what, 507-reframe, 507-track, 507-explain, 507-design, 507-create, 507-behavior-spec, 507-build, 507-peer-review, 507-work-issue, 507-task-dispatch, 507-version-deliver, 507-work-retro, 507-source-material, 507-adapt, 507-setup, 507-clean, 507-step-plan |
 | [可丢弃原型证据](engineering/probe-lifecycle.md) | 507-explain, 507-design |
 | [架构摩擦与候选证据](engineering/architecture-candidates.md) | 507-explain, 507-design |

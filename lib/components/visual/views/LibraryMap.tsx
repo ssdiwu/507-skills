@@ -1,28 +1,12 @@
 import React, {useEffect, useRef, useState} from 'react'
+import {searchLibrary} from './librarySearch'
 import type {LibraryData} from './model'
 
 type Target = {kind: 'skill' | 'resource' | 'legacy', id: string}
-type RoleFilter = 'all' | 'main' | 'secondary'
+type Skill = LibraryData['skills'][number]
+type RoleFilter = 'all' | Skill['role']
 
 const STAGE_TONES = ['lm-st-1', 'lm-st-2', 'lm-st-3', 'lm-st-4', 'lm-st-5'] as const
-
-const STAGE_SUBGROUPS: Record<string, {title: string, skills: string[]}[]> = {
-  '想清楚与定方案': [
-    {title: '从模糊需求到设计规格', skills: ['507-what', '507-domain-model', '507-design', '507-behavior-spec']},
-    {title: '现状理解与反馈研判', skills: ['507-explain', '507-case-synthesis']},
-  ],
-  '写代码与交工程': [
-    {title: '排查、实现、交付与复盘', skills: ['507-work-issue', '507-build', '507-version-deliver', '507-work-retro']},
-    {title: '功能地图、清理与计划', skills: ['507-product-map', '507-clean', '507-step-plan']},
-  ],
-  '写作品与换载体': [
-    {title: '材料、成文、演示与换载体', skills: ['507-source-material', '507-create', '507-ui-demo', '507-adapt']},
-  ],
-  '推工作、立规矩与练协作': [
-    {title: '事项推进与协同', skills: ['507-track', '507-task-dispatch']},
-    {title: '规范、技能与门禁', skills: ['507-setup', '507-skill', '507-audit']},
-  ],
-}
 
 const PRINCIPLE_GROUPS: {title: string, subtitle: string, tone: string, match: (source: string) => boolean}[] = [
   {
@@ -57,11 +41,6 @@ const PRINCIPLE_GROUPS: {title: string, subtitle: string, tone: string, match: (
   },
 ]
 
-const isMainSkill = (name: string) => {
-  const rest = name.startsWith('507-') ? name.slice(4) : name
-  return !rest.includes('-')
-}
-
 const summaryLine = (text: string) => {
   const first = text.split(/[。！？!?\n]/)[0]?.trim() || text.trim()
   return first
@@ -92,11 +71,11 @@ export function LibraryMap({data}: {data: LibraryData}) {
   const skillStageTone = new Map<string, string>()
   data.lanes.forEach((lane, laneIndex) => {
     const tone = STAGE_TONES[laneIndex % STAGE_TONES.length]
-    lane.skills.forEach(name => skillStageTone.set(name, tone))
+    lane.groups.forEach(group => group.skills.forEach(name => skillStageTone.set(name, tone)))
   })
   data.crosscutting.forEach(name => skillStageTone.set(name, 'lm-st-5'))
 
-  const mainCount = data.skills.filter(s => isMainSkill(s.name)).length
+  const mainCount = data.skills.filter(s => s.role === 'main').length
   const secondaryCount = data.skills.length - mainCount
 
   const skill = selected?.kind === 'skill' && skills.get(selected.id)
@@ -111,7 +90,9 @@ export function LibraryMap({data}: {data: LibraryData}) {
       if (id && ((kind === 'skill' && data.skills.some(item => item.name === id)) ||
           (kind === 'legacy' && data.legacy.some(item => item.id === id)) ||
           (kind === 'resource' && data.resources.some(item => item.source === id)))) {
-        setSelected({kind, id})
+        // openTarget already selected this route. Its later hashchange must
+        // not move keyboard focus back to the close button.
+        setSelected(current => current?.kind === kind && current.id === id ? current : {kind, id})
       } else {
         setSelected(null)
         dialog.current?.close()
@@ -142,32 +123,34 @@ export function LibraryMap({data}: {data: LibraryData}) {
 
   const chips = (kind: Target['kind'], ids: string[]) => <div className="lm-chips">{ids.map(id => chip(kind, id))}</div>
 
-  function skillCard(name: string, stageTone: string, showStart = false) {
+  function skillCard(name: string, stageTone: string, evidence?: string) {
     const item = skills.get(name)
     if (!item) return null
-    const main = isMainSkill(item.name)
-    const dimmed = (roleFilter === 'main' && !main) || (roleFilter === 'secondary' && main)
+    const main = item.role === 'main'
+    const dimmed = roleFilter !== 'all' && item.role !== roleFilter
     return (
       <button
         type="button"
         key={item.name}
         aria-label={item.displayName}
+        aria-describedby={evidence ? `example-${name}` : undefined}
         className={`lm-node ${stageTone}${dimmed ? ' is-dim' : ''}${selected?.kind === 'skill' && selected.id === item.name ? ' is-sel' : ''}`}
         onClick={() => openTarget('skill', item.name)}
       >
-        {showStart && <span className="lm-start-pill" aria-hidden="true">START</span>}
+        {startSkills.has(name) && <span className="lm-start-pill" aria-hidden="true">START</span>}
         <span className="lm-node-top">
           <span className="lm-node-zh">{item.displayName}</span>
           <span className={`lm-role-tag ${main ? 'is-main' : 'is-sec'}`}>{main ? '主 · 3字' : '次 · 4字'}</span>
         </span>
         <code className="lm-node-id">{item.name}</code>
         <span className="lm-node-desc">{summaryLine(item.description)}</span>
+        {evidence && <span id={`example-${name}`} className="lm-example-match">{evidence}</span>}
       </button>
     )
   }
 
   function resourceCard(item: LibraryData['resources'][number], tone: string) {
-    const dimmed = roleFilter !== 'all' && !item.consumers.some(c => roleFilter === 'main' ? isMainSkill(c) : !isMainSkill(c))
+    const dimmed = roleFilter !== 'all' && !item.consumers.some(c => skills.get(c)?.role === roleFilter)
     const shortPath = item.source.replace(/^lib\//, '')
     return (
       <button
@@ -186,42 +169,7 @@ export function LibraryMap({data}: {data: LibraryData}) {
     )
   }
 
-  function partitionLane(lane: {title: string, skills: string[]}) {
-    const preset = STAGE_SUBGROUPS[lane.title]
-    if (!preset) return [{title: '', skills: lane.skills}]
-    const seen = new Set<string>()
-    const groups = preset
-      .map(group => {
-        const list = group.skills.filter(id => lane.skills.includes(id))
-        list.forEach(id => seen.add(id))
-        return {title: group.title, skills: list}
-      })
-      .filter(group => group.skills.length > 0)
-    const rest = lane.skills.filter(id => !seen.has(id))
-    if (rest.length > 0) groups.push({title: '其他职责', skills: rest})
-    return groups
-  }
-
-  const queryText = query.trim().toLowerCase()
-  const matches = (...terms: string[]) => terms.some(term => term.toLowerCase().includes(queryText))
-  const previousNames = Object.entries(data.previousLabels)
-  const exactTarget = previousNames.find(([name]) => name.toLowerCase() === queryText)?.[1]
-  const previousMatches = new Set(previousNames.filter(([name]) => matches(name)).map(([, id]) => id))
-
-  const foundSkills = data.skills.filter(item => {
-    const textHit = exactTarget
-      ? item.name === exactTarget
-      : previousMatches.has(item.name) || matches(item.name, item.displayName, item.description, ...item.aliases)
-    if (!textHit) return false
-    if (roleFilter === 'main') return isMainSkill(item.name)
-    if (roleFilter === 'secondary') return !isMainSkill(item.name)
-    return true
-  })
-  const foundResources = data.resources.filter(item => matches(item.source, item.title))
-  const foundLegacy = data.legacy.filter(item => exactTarget
-    ? item.id === exactTarget && !skills.has(exactTarget)
-    : matches(item.id) || (!skills.has(item.id) && previousMatches.has(item.id)))
-  const total = foundSkills.length + foundResources.length + foundLegacy.length
+  const {queryText, foundSkills, foundResources, foundLegacy, total} = searchLibrary(data, skills, query, roleFilter)
 
   const stages = [
     ...data.lanes.map((lane, index) => ({
@@ -229,7 +177,7 @@ export function LibraryMap({data}: {data: LibraryData}) {
       stageLabel: `Stage ${index + 1}`,
       tone: STAGE_TONES[index % STAGE_TONES.length],
       iconIndex: index,
-      subgroups: partitionLane(lane),
+      subgroups: lane.groups,
       note: '',
     })),
     ...(data.crosscutting.length > 0 ? [{
@@ -272,11 +220,11 @@ export function LibraryMap({data}: {data: LibraryData}) {
       <section className={`lm-hero${fullscreen ? ' is-fullscreen' : ''}`} aria-label="技能应用全景画布">
         <div className="lm-toolbar">
           <div className="lm-search-wrap">
-            <label className="lm-sr-only" htmlFor="lm-search">查找技能、共有资源或旧名</label>
+            <label className="lm-sr-only" htmlFor="lm-search">查找技能、任务示例、共有资源或旧名</label>
             <input
               id="lm-search"
               type="search"
-              placeholder="搜索技能、共有资源或旧名（如：507-执行 / why）"
+              placeholder="搜示例“缓存 修复”、技能、资源或旧名"
               value={query}
               onChange={event => setQuery(event.target.value)}
             />
@@ -320,7 +268,7 @@ export function LibraryMap({data}: {data: LibraryData}) {
               <section className="lm-result-block">
                 <h3>技能（{foundSkills.length}）</h3>
                 <div className="lm-result-grid">
-                  {foundSkills.map(item => skillCard(item.name, skillStageTone.get(item.name) ?? 'lm-st-2', startSkills.has(item.name)))}
+                  {foundSkills.map(({item, evidence}) => skillCard(item.name, skillStageTone.get(item.name)!, evidence))}
                 </div>
               </section>
             )}
@@ -381,7 +329,7 @@ export function LibraryMap({data}: {data: LibraryData}) {
                                 return (
                                   <React.Fragment key={skillId}>
                                     {hasEdge && <div className="lm-flow-arrow" aria-hidden="true">↓</div>}
-                                    {skillCard(skillId, stage.tone, startSkills.has(skillId))}
+                                    {skillCard(skillId, stage.tone)}
                                   </React.Fragment>
                                 )
                               })}
@@ -467,7 +415,7 @@ export function LibraryMap({data}: {data: LibraryData}) {
       >
         <div className="lm-dialog-bar">
           <div className="lm-dialog-tags">
-            {skill && <span className="lm-dtag is-key">{isMainSkill(skill.name) ? '主要技能 · 1词3字' : '次要技能 · 2词4字'}</span>}
+            {skill && <span className="lm-dtag is-key">{skill.role === 'main' ? '主要技能 · 1词3字' : '次要技能 · 2词4字'}</span>}
             {resource && <span className="lm-dtag is-key">共有资源</span>}
             {historical && <span className="lm-dtag is-key">历史名称：{historical.decision}</span>}
           </div>
@@ -486,13 +434,16 @@ export function LibraryMap({data}: {data: LibraryData}) {
                 ['输入', skill.input, 'l-is'],
                 ['权限', skill.authority, 'l-get'],
                 ['停止位置', skill.stop, 'l-use'],
-                ['一句话示例', skill.example, 'l-ex'],
               ].map(([label, value, badge]) => (
                 <div key={label} className="lm-dl-row">
                   <dt><span className={`lm-sec-badge ${badge}`}>{label}</span></dt>
                   <dd>{value}</dd>
                 </div>
               ))}
+              <div className="lm-dl-row">
+                <dt><span className="lm-sec-badge l-ex">任务示例</span></dt>
+                {skill.examples.map(example => <dd key={example}>{example}</dd>)}
+              </div>
             </dl>
             <div className="lm-links-group">
               <h3>上游技能</h3>
@@ -510,8 +461,24 @@ export function LibraryMap({data}: {data: LibraryData}) {
         {resource && (
           <>
             <code className="lm-dialog-code">{resource.source}</code>
-            <h3>使用此资源的技能</h3>
-            {resource.consumers.length > 0 ? chips('skill', resource.consumers) : <p className="lm-empty-note">暂无直接声明消费者</p>}
+            {resource.kind === 'methods' ? (
+              <>
+                <h3>各技能何时采用这项方法</h3>
+                <dl className="lm-dl">
+                  {resource.consumers.map(name => (
+                    <div key={name} className="lm-dl-row lm-condition">
+                      <dt className="lm-chips">{chip('skill', name)}</dt>
+                      <dd>{resource.when[name]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            ) : (
+              <>
+                <h3>使用此资源的技能</h3>
+                {resource.consumers.length > 0 ? chips('skill', resource.consumers) : <p className="lm-empty-note">暂无直接声明消费者</p>}
+              </>
+            )}
           </>
         )}
 

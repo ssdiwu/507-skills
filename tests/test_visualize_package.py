@@ -28,8 +28,25 @@ class VisualizeLookupTests(unittest.TestCase):
             name = entry['name']
             primary = entry['role'] == 'main'
             with self.subTest(name=name):
+                self.assertEqual(cards[name]['role'], entry['role'])
                 self.assertRegex(name, r'^507-[a-z]+$' if primary else r'^507-[a-z]+-[a-z]+$')
                 self.assertRegex(cards[name]['displayName'], r'^507-[一-鿿]{3}$' if primary else r'^507-[一-鿿]{4}$')
+        guide = json.loads((ROOT / 'lib/catalog/registry/library-map.json').read_text())
+        self.assertEqual(data['lanes'], guide['lanes'])
+        groups = [group for lane in data['lanes'] for group in lane['groups']]
+        assigned = [name for group in groups for name in group['skills']] + data['crosscutting']
+        self.assertCountEqual(assigned, cards.keys())
+        self.assertIn('507-reframe', next(g['skills'] for g in groups if g['title'] == '现状理解与反馈研判'))
+        catalog = json.loads((ROOT / 'lib/catalog/catalog.json').read_text())
+        methods = {m['source']: {c['skillId']: c['when'] for c in m['consumers']} for m in catalog['methods']}
+        resources = {row['source']: row for row in data['resources']}
+        self.assertTrue(methods.keys() <= resources.keys())
+        for path, resource in resources.items():
+            with self.subTest(path=path):
+                self.assertEqual(resource['kind'] == 'methods', path in methods)
+                self.assertEqual(resource['when'], methods.get(path, {}))
+                if path in methods:
+                    self.assertCountEqual(resource['consumers'], methods[path].keys())
         historical = {row['id']: row for row in data['legacy']}
         for old, current in [('507-why', '507-explain'), ('507-do', '507-build'),
                              ('skill-design', '507-skill'), ('507-fix', '507-build'),

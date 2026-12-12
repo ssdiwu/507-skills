@@ -126,6 +126,8 @@ a{color:var(--visual-accent);overflow-wrap:anywhere}button,input,select{font:inh
 .lm-result-block h3 {margin: 0 0 8px; font-size: 13.5px; color: #1f2328}
 .lm-result-grid {display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 8px}
 
+.lm-example-match {font-size: 13px; line-height: 1.5; color: #1f2328; margin-top: 3px}
+
 .lm-dialog {width: min(44rem, calc(100vw - 24px)); max-width: none; max-height: 86vh; padding: 18px 22px 22px; border: 1px solid #d1d9e0; border-left: 6px solid var(--c); border-radius: 14px; background: #ffffff; color: #1f2328; box-shadow: 0 24px 64px rgba(15,23,42,.24)}
 .lm-dialog::backdrop {background: rgba(15,23,42,.52)}
 .lm-dialog-bar {display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px}
@@ -137,6 +139,8 @@ a{color:var(--visual-accent);overflow-wrap:anywhere}button,input,select{font:inh
 .lm-dl {margin: 8px 0 14px}
 .lm-dl-row {padding: 8px 0; border-top: 1px solid #eef1f4}
 .lm-dl-row dt {margin: 0 0 4px}
+.lm-condition {display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: baseline; column-gap: 12px}
+.lm-dl-row dd + dd {margin-top: 4px}
 .lm-dl-row dd {margin: 0; font-size: 14px; line-height: 1.55; white-space: pre-wrap; color: #1f2328}
 .lm-sec-badge {display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; letter-spacing: .04em}
 .l-when {color: #b45309; background: #fef3c7}
@@ -157,6 +161,7 @@ a{color:var(--visual-accent);overflow-wrap:anywhere}button,input,select{font:inh
 }
 @media (max-width: 760px) {
   #app > main.library-map {padding: 12px}
+  .lm-condition {grid-template-columns: minmax(0, 1fr)}
   .lm-board {padding: 10px}
   .lm-canvas-actions {margin-left: 0}
   .lm-stage-grid, .lm-principles-grid, .lm-recipes-grid {grid-template-columns: 1fr}

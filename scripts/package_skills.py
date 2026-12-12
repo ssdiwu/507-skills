@@ -207,11 +207,12 @@ def library_module(root):
     exec(compile(path.read_bytes(),str(path),'exec'),module.__dict__)
     return module
 
-def check_skill_index(root):
+def check_skill_index_and_map(root):
     module=library_module(root)
     actual,_=module.read_index(root/'lib/catalog/registry/skill-entry-index.md')
     view=module.project(root,root/'packages.json',root/'lib/catalog/catalog.json',root/DISPOSITIONS)
     if actual!=module.skill_index(view):raise PackageError('Stale skill-entry index; regenerate from source declarations')
+    module.library_map(root,view)
 
 
 def check_shared_links(root, paths):
@@ -326,7 +327,7 @@ def check(root,entries=None):
         payload[rel]=raw
     check_entry_links(root)
     check_shared_links(root, config['sharedFiles'])
-    check_skill_index(root)
+    check_skill_index_and_map(root)
     return payload
 
 def build(root,output=None):

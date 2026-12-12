@@ -1,6 +1,6 @@
 ---
 name: 507-explain
-description: "讲清楚：只读调查现有项目、机制、方案或产物，说明怎样运作、为何如此并标出证据边界。用于要求解释清楚再动手、追问原因或初识陌生项目。目标取舍交 507-what，变更方案交 507-design，概念词义校准交 507-domain-model。"
+description: "讲清楚：刚接手项目想了解它做什么、从哪入手，或需要查清现有机制怎样运作、为什么会这样时，只读追查并给出依据。单个事实直接查答。判断证据是否足以验收交 507-peer-review，比较改法交 507-design，排查报错或修复故障交 507-build，校准业务概念交 507-domain-model。"
 ---
 
 # 理解、解释与证据边界
@@ -40,7 +40,7 @@ description: "讲清楚：只读调查现有项目、机制、方案或产物，
 | 依赖现状、版本或多来源 | [事实与证据](../../lib/methods/evidence-and-decisions/evidence.md)：逐项核对主张、来源身份与读取范围 |
 | 混入目标、权限或用户取舍 | [决定归属](../../lib/methods/evidence-and-decisions/decision-ownership.md)：保持只读，明确须由用户承担的决定 |
 | 背景或对象不清且改变解释 | [问题依赖](../../lib/methods/evidence-and-decisions/question-frontier.md)：只询问当前不可查且必要的缺口 |
-| 原因或解释真实竞争 | [候选与反证](../../lib/methods/evidence-and-decisions/alternatives.md)：寻找能推翻解释的信号，保留成立条件 |
+| 有竞争解释，或需说明再次使用时的差异 | [候选与反证](../../lib/methods/evidence-and-decisions/alternatives.md)：保留成立条件，寻找能推翻解释的信号。缓存、同步等状态影响结果时，首轮说明首次使用、持续操作和关闭后再打开的差异 |
 | 需判断解释或观察是否可用 | [可观察验收](../../lib/methods/evidence-and-decisions/validation.md)：检验代表性误解与实际观察动作 |
 | 新证据冲突、保存或内部完成 | [权威与返回](../../lib/methods/evidence-and-decisions/authority-and-return.md)：核对归宿与版本，携结果继续原目标 |
 | 对象与关系不易看清 | [清晰表达](../../lib/methods/writing/clear-expression.md)：选必要文字、表格或图，区分解释与执行 |

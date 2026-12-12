@@ -30,7 +30,8 @@ class LibraryMapTests(unittest.TestCase):
                            'uses': [METHOD] if name == '507-build' else []}
             self.put(f'{base}/RESOURCES.md', '```json\n' + json.dumps(declaration) + '\n```\n')
         self.put('packages.json', {'schema': 3, 'skills': entries})
-        self.catalog = {'methods': [{'source': METHOD, 'title': '核验', 'consumers': ['507-build']}], 'components': []}
+        self.consumer = {'skillId': '507-build', 'when': '验证操作是否完成时'}
+        self.catalog = {'methods': [{'source': METHOD, 'title': '核验', 'consumers': [self.consumer]}], 'components': []}
         self.put('catalog.json', self.catalog)
         history = []
         for name, consumers in [('507-fix', ['507-build']), ('507-coach', [])]:
@@ -52,11 +53,12 @@ class LibraryMapTests(unittest.TestCase):
                                '--catalog', 'catalog.json', '--dispositions', 'decisions.json', '--library-map', *extra],
                               cwd=self.root, capture_output=True, text=True, check=False)
 
-    def assert_error(self, fragment):
+    def assert_error(self, *fragments):
         result = self.run_cli()
         self.assertEqual(result.returncode, 2, result.stdout)
         self.assertEqual(result.stdout, '')
-        self.assertIn(fragment, json.loads(result.stderr)['error'])
+        for fragment in fragments:
+            self.assertIn(fragment, json.loads(result.stderr)['error'])
 
     def test_source_to_renderer_model_and_backlinks(self):
         result = self.run_cli()
@@ -70,17 +72,41 @@ class LibraryMapTests(unittest.TestCase):
         self.assertEqual(set(data['crosscutting']), {'507-peer-review', '507-visual-explain'})
         by_name = {row['name']: row for row in data['skills']}
         build = by_name['507-build']
-        self.assertEqual(set(build), {'name', 'displayName', 'description', 'skip', 'input', 'authority', 'stop',
-                                      'example', 'upstream', 'downstream', 'resources', 'aliases'})
+        self.assertEqual(set(build), {'name', 'role', 'displayName', 'description', 'skip', 'input', 'authority', 'stop',
+                                      'examples', 'upstream', 'downstream', 'resources', 'aliases'})
         self.assertEqual((build['description'], build['displayName']), ('507-build 用途', '507-build 中文'))
+        for name, card in self.guide['cards'].items():
+            self.assertEqual(by_name[name]['examples'], card['examples'])
         self.assertEqual(build['aliases'], ['507-fix'])
         self.assertEqual(build['resources'], [METHOD])
-        self.assertEqual(data['resources'], [{'source': METHOD, 'title': '核验', 'consumers': ['507-build']}])
+        self.assertEqual(data['resources'], [{'source': METHOD, 'kind': 'methods', 'title': '核验', 'consumers': ['507-build'],
+                                              'when': {'507-build': '验证操作是否完成时'}}])
         self.assertIn({'id': '507-coach', 'reason': '507-coach', 'decision': 'drop', 'consumers': []}, data['legacy'])
         for recipe in data['recipes']:
             for before, after in zip(recipe['steps'], recipe['steps'][1:]):
                 self.assertIn(after, by_name[before]['downstream'])
                 self.assertIn(before, by_name[after]['upstream'])
+
+    def test_method_condition_and_manifest_role_are_projected(self):
+        self.consumer['when'] = '仅复验提交结果时'
+        self.put('catalog.json', self.catalog)
+        manifest = json.loads((self.root / 'packages.json').read_text())
+        next(s for s in manifest['skills'] if s['name'] == '507-build')['role'] = 'secondary'
+        self.put('packages.json', manifest)
+        result = self.run_cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)['data']
+        self.assertEqual(data['resources'][0]['when'], {'507-build': '仅复验提交结果时'})
+        self.assertEqual(next(s for s in data['skills'] if s['name'] == '507-build')['role'], 'secondary')
+
+    def test_missing_or_invalid_condition_names_method_and_consumer(self):
+        invalid = ['507-build', {'skillId': '507-build'}]
+        invalid.extend({'skillId': '507-build', 'when': value} for value in ('  ', None, False, 2, []))
+        for consumer in invalid:
+            with self.subTest(consumer=consumer):
+                self.catalog['methods'][0]['consumers'] = [consumer]
+                self.put('catalog.json', self.catalog)
+                self.assert_error('when', METHOD, '507-build')
 
     def test_unknown_step_rejected(self):
         self.guide['recipes'][0]['steps'][1] = '507-do'
@@ -88,23 +114,56 @@ class LibraryMapTests(unittest.TestCase):
         self.assert_error('unknown or missing map skill')
 
     def test_duplicate_lane_membership_rejected(self):
-        self.guide['lanes'][0]['skills'][0] = self.guide['crosscutting'][0]
+        self.guide['lanes'][0]['groups'][0]['skills'][0] = self.guide['crosscutting'][0]
         self.put(GUIDE, self.guide)
         self.assert_error('partition')
 
-    def test_missing_card_and_empty_example_rejected(self):
-        self.guide['cards']['507-build']['example'] = ' '
+    def test_group_membership_must_be_complete_and_unique(self):
+        groups = self.guide['lanes'][0]['groups']
+        removed = groups[0]['skills'].pop()
         self.put(GUIDE, self.guide)
-        self.assert_error('invalid map card')
+        self.assert_error('partition', removed)
+        groups[0]['skills'].append(removed)
+        groups[1]['skills'].append(removed)
+        self.put(GUIDE, self.guide)
+        self.assert_error('partition', removed)
+
+    def test_group_structure_rejects_obsolete_or_empty_groups(self):
+        lane = self.guide['lanes'][0]
+        groups = lane.pop('groups')
+        lane['skills'] = [s for g in groups for s in g['skills']]
+        self.put(GUIDE, self.guide)
+        self.assert_error('invalid map group')
+        del lane['skills']
+        for replacement in [[], [{'title': ' ', 'skills': ['507-what']}], [groups[0], groups[0]]]:
+            with self.subTest(replacement=replacement):
+                lane['groups'] = replacement
+                self.put(GUIDE, self.guide)
+                self.assert_error('map group')
+
+    def test_invalid_examples_rejected(self):
+        card = self.guide['cards']['507-build']
+        for value in (None, '单句', [], ['有效', ' '], ['有效', {}], ['重复', '重复']):
+            with self.subTest(examples=value):
+                card['examples'] = value
+                self.put(GUIDE, self.guide)
+                self.assert_error('invalid map card examples', '507-build')
+
+    def test_missing_examples_and_missing_card_rejected(self):
+        del self.guide['cards']['507-build']['examples']
+        self.put(GUIDE, self.guide)
+        self.assert_error('invalid map card', '507-build')
         del self.guide['cards']['507-build']
         self.put(GUIDE, self.guide)
         self.assert_error('map cards differ')
 
     def test_stale_consumers_and_missing_method_rejected(self):
-        self.catalog['methods'][0]['consumers'] = []
-        self.put('catalog.json', self.catalog)
-        self.assert_error('resource consumers differ')
-        self.catalog['methods'][0]['consumers'] = ['507-build']
+        for consumers in [[], [self.consumer, self.consumer]]:
+            with self.subTest(consumers=consumers):
+                self.catalog['methods'][0]['consumers'] = consumers
+                self.put('catalog.json', self.catalog)
+                self.assert_error('resource consumers differ')
+        self.catalog['methods'][0]['consumers'] = [self.consumer]
         self.put('catalog.json', self.catalog)
         (self.root / METHOD).unlink()
         self.assert_error('missing source')

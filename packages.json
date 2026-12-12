@@ -337,6 +337,7 @@
     "lib/components/visual/views/Views.tsx",
     "lib/components/visual/views/client.tsx",
     "lib/components/visual/views/example.json",
+    "lib/components/visual/views/librarySearch.ts",
     "lib/components/visual/views/model.ts",
     "lib/components/visual/views/server.tsx",
     "lib/components/visual/views/visuals.css",
