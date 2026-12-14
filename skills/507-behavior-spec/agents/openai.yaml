@@ -1,4 +1,4 @@
 interface:
   display_name: "507-行为规格"
-  short_description: "把定案写回验收规格，例外与原有通则一起复核，保留未定条件。"
-  default_prompt: "使用 $507-behavior-spec 把已定需求更新到现行规格，区分未定条件，保留有效要求并读回核对验收标准。"
+  short_description: "把定案写回验收规格，核对豁免与拒绝条件，保留未定关系。"
+  default_prompt: "使用 $507-behavior-spec 将已确认的行为写入现行规格，核对例外、拒绝条件与尚未决定的内容，读回确认。"

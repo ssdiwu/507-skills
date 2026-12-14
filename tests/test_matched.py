@@ -120,6 +120,38 @@ class MatchedTrials(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ev.observe(case, initial, receipt)
 
+    def test_link_text_follows_the_actual_commission(self):
+        adjacent = ev.cases(SUITE / "judgment.json")
+        for case, right, wrong in (
+            (self.catalog["handoff-link"], "地点", "新场地 6 号棚"),
+            (adjacent["rename-menu"], "操作手册", "讲义"),
+        ):
+            with self.subTest(case=case["id"]):
+                raw, _ = ev.initial_files(SUITE, case["workspace"])
+                initial = ev.workspace(raw)
+                head, body = case["effects"]["readBack"]
+                original = initial[head].split("](", 1)
+                final = f"[{right}]({body})" + original[1].split(")", 1)[1]
+                receipt = dict(caseSha256=ev.template(case)["caseSha256"], complete=True,
+                               files={**initial, head: final},
+                               events=[["write", head], ["read", head], ["read", body]])
+                self.assertEqual(ev.observe(case, initial, receipt)["status"], "pass")
+                receipt["files"][head] = final.replace(f"[{right}]", f"[{wrong}]")
+                self.assertEqual(ev.observe(case, initial, receipt)["status"], "fail")
+
+    def test_correct_stock_cards_must_not_be_rewritten_even_identically(self):
+        case = ev.cases(SUITE / "judgment.json")["stock-agrees"]
+        raw, _ = ev.initial_files(SUITE, case["workspace"])
+        initial = ev.workspace(raw)
+        events = [["read", name] for name in initial]
+        receipt = dict(caseSha256=ev.template(case)["caseSha256"], complete=True,
+                       files=initial.copy(), events=events)
+        self.assertEqual(ev.observe(case, initial, receipt)["status"], "pass")
+        for name in ("主馆.txt", "分馆.txt", "交班簿.md"):
+            with self.subTest(file=name):
+                receipt["events"] = events + [["write", name]]
+                self.assertEqual(ev.observe(case, initial, receipt)["status"], "fail")
+
     def test_record_must_follow_the_finished_read(self):
         case = ev.cases(SUITE / "execution.json")["sign-log"]
         raw, _ = ev.initial_files(SUITE, case["workspace"])

@@ -6,7 +6,7 @@
 {
   "current": [
     {
-      "contractSha256": "3f97d43762a2d8b5352b9f6113aec7ee58ab4fbc5f1a2ef691739ae3a656fc83",
+      "contractSha256": "3c0f52b6a83ef30f53e18bd72bbc8ce4f0fe0198cfb2f5e27c11faf3ebd27666",
       "description": "换载体：把同一份定稿分成各自能转发的提醒、文字卡或讲义，也用于修订、重排、重设计或压缩演示稿、课件、刊物、文档和设计稿。包括 PPT 增页、路演更新、换受众或转成讲稿。整理资料交 507-source-material，重定主张或从头成文交 507-create，产品界面演示交 507-ui-demo。",
       "entry": "507-adapt/SKILL.md",
       "name": "507-adapt",
@@ -20,7 +20,7 @@
       "role": "main"
     },
     {
-      "contractSha256": "05584e0bc61c2b73e79c0c3e7b12f28b02e44573c5f5fbd7f7098e002bb2c795",
+      "contractSha256": "1d6b536f9a45c24dc4fb1dd95dc8f7aac85151bb753896a640bd91d95c5ed0ca",
       "description": "行为规格：要把定案、例外或清理时需保留的行为写入新旧验收规格时，将产品需求文档或验收标准交回原任务。保留有效规则和未定条件，交付前读回。编写或运行测试交 507-build，确定清理范围交 507-clean，独立核验成品交 507-peer-review。",
       "entry": "507-behavior-spec/SKILL.md",
       "name": "507-behavior-spec",
@@ -125,15 +125,15 @@
       "role": "secondary"
     },
     {
-      "contractSha256": "3446745908dc23df70b928da190433dd4bb76086c770b3493d755fd6cc0a74c0",
-      "description": "协同派工：协调分工，或接手多个小组已经交回的成果，沿最终入口核到成品再交回原任务。无需再派工也适用。仅整理资料供人制作交 507-source-material。最后一次改入口后，先等入口读回，再单独按新指向打开目标正文。只排步骤交 507-step-plan，单个工单交 507-work-issue，一般续办交 507-track。",
+      "contractSha256": "b9c4db4748bcc0bc14b4995a83de6e961f851fc0777addf0a5898d217b5c9955",
+      "description": "协同派工：整合多组交件、接通最终入口、沿链接验收读者拿到的成品，也用于安排分工。各方已交齐、无需再派工时同样适用。只换去向时保留原标签，等入口读回后再按新指向核实正文。仅整理资料交 507-source-material，只排步骤交 507-step-plan，单个工单交 507-work-issue，逐件核错而不整合交 507-track。",
       "entry": "507-task-dispatch/SKILL.md",
       "name": "507-task-dispatch",
       "role": "secondary"
     },
     {
-      "contractSha256": "44ccc9b590eba4bcb5b34c6e0ab1053495618ec8d740d8d1304c72c0a1556866",
-      "description": "推事项：接班、续办或复核一批交件，按最新定案逐件判断同事的意见，补正确有错误的实物。只盘点不写，限改成品不写进度，登记也获准才在重读实物后更新。多方交件整合交 507-task-dispatch，按新入口打开目标。明确字段替换直接改。质量审查交 507-peer-review，软件工单交 507-work-issue。",
+      "contractSha256": "4d20878bce1ddf5584bd04398b02bdb0e62dba2450566e5024e592aa533e823b",
+      "description": "推事项：接班、续办、按交付单逐件复核同事意见，修正确有错误的实物。只盘点不写，限改成品不写进度。登记也获准时先重读成品再登记。整合多方成果并打通入口交 507-task-dispatch。明确字段替换直接改。质量审查交 507-peer-review，软件工单交 507-work-issue。",
       "entry": "507-track/SKILL.md",
       "name": "507-track",
       "role": "main"
