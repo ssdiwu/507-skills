@@ -983,71 +983,6 @@
       ]
     }
   ],
-  "legacyMapping": [
-    {
-      "title": "目标与用户取舍",
-      "targetIds": [
-        "main-what"
-      ],
-      "old": "grill的对齐主责",
-      "current": "what及现有随包方法保留必要问题、事实/所有权、候选/反证、冲突与返回。",
-      "state": "当前包合同与受控演练"
-    },
-    {
-      "title": "分支与当前可问问题",
-      "targetIds": [
-        "main-what",
-        "method-model"
-      ],
-      "old": "界定分支后按依赖推进",
-      "current": "复杂时建立必要分支；答案/证据消除问题就撤下，不为走完树重问。",
-      "state": "主合同保留，复杂连续性需更多测试"
-    },
-    {
-      "title": "流程图或决策网站",
-      "targetIds": [
-        "method-visualize",
-        "web.relationship",
-        "web.detail"
-      ],
-      "old": "会话级控制台，不是独立持久台账",
-      "current": "读取同一当前正文，显示决定/依赖/待证事实与历史回链。",
-      "state": "表达能力设计；当前观察页不是实际决策状态机"
-    },
-    {
-      "title": "耐久记录与恢复",
-      "targetIds": [
-        "method-maintain",
-        "method-resume"
-      ],
-      "old": "按结论归属回spec/词义/设计/issue/ADR",
-      "current": "唯一最近正文；新决定明确取代旧项，图表回链；恢复重用有效范围。",
-      "state": "what权威/返回合同已实现，完整resume仍候选"
-    },
-    {
-      "title": "完整工程方案",
-      "targetIds": [
-        "main-solve",
-        "method-model",
-        "method-spec",
-        "method-plan"
-      ],
-      "old": "旧grill明确排除完整方案起草",
-      "current": "how策略、spec行为/验收、plan接力按需求组成完整结果；原负责人持有目标。",
-      "state": "分工设计；演练后续由普通Agent消费what，未调用这些包"
-    },
-    {
-      "title": "面向人的方案",
-      "targetIds": [
-        "main-express",
-        "method-compose",
-        "method-draft"
-      ],
-      "old": "grill回交forge方案模式",
-      "current": "create持作者/受众与作品责任，结构/成文方法回交完整方案。",
-      "state": "设计候选"
-    }
-  ],
   "decision": {
     "statusLabels": {
       "confirmed": "已决定",
@@ -1401,7 +1336,7 @@
     "limits": [
       "单执行者、模拟事实和模拟回答",
       "显式指定包，不验证宿主自然选择",
-      "没有旧grill同输入对照或成本统计",
+      "没有同输入的对照结果或成本统计",
       "没有真实项目工具结果或新会话恢复",
       "其他候选方法没有运行包；后续方案是普通Agent输出"
     ]

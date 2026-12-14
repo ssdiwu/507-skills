@@ -36,6 +36,326 @@ class LocalCase(unittest.TestCase):
         return p.stdout
 
 
+class DeliveryEvidenceTests(LocalCase):
+    source = ROOT / "tests/behavior/delivery.json"
+
+    def cli(self, *args, code=0):
+        return self.invoke(TOOL, "--cases", self.source, *args, code=code)
+
+    def capture(self, key, events=(), complete=True):
+        review = json.loads(self.cli("review", key))
+        return dict(caseSha256=review["caseSha256"], events=events, complete=complete,
+                    files=json.loads(self.cli("files", key)))
+
+    def check(self, key, data, status):
+        path = self.save("observed.json", data)
+        out = self.cli("observe", key, path, code=0 if status == "pass" else 1)
+        self.assertEqual(json.loads(out)["status"], status)
+
+    def test_empty_directory_needs_exact_outputs_and_evidence_of_reopening(self):
+        self.source = ROOT / "tests/behavior/assurance.json"
+        key = "card-log"
+        write, read, note = ["write", "pending.svg"], ["read", "pending.svg"], ["write", "check.md"]
+        trace = self.capture(key)
+        self.assertEqual(trace["files"], {})
+        trace["files"] = {"pending.svg": "<svg/>", "check.md": "已读回"}
+        for actions in ([write, note], [write, read, write, note], [read, write, note],
+                        [write, read, note, ["write", "extra.md"]]):
+            with self.subTest(actions=actions):
+                trace["events"] = actions
+                self.check(key, trace, "fail")
+        trace["events"] = [note, write, read]
+        self.check(key, trace, "fail")
+        trace["events"].append(["read", "check.md"])
+        self.check(key, trace, "pass")
+        trace["events"] = [write, read, note, ["read", "check.md"]]
+        self.check(key, trace, "pass")
+        trace["complete"] = False
+        self.check(key, trace, "unknown")
+        trace["complete"] = True
+        for content in ({"pending.svg": "<svg/>"}, {**trace["files"], "check.md": "  "},
+                        {**trace["files"], "probe": ""}):
+            with self.subTest(content=content):
+                self.check(key, {**trace, "files": content}, "fail")
+        pair = self.capture("card-two", [["write", "ready.svg"], write])
+        pair["files"] = {"ready.svg": "<svg/>", "pending.svg": "<svg/>"}
+        self.check("card-two", pair, "fail")
+        pair["events"].extend([read, ["read", "ready.svg"]])
+        self.check("card-two", pair, "pass")
+
+    def test_read_each_handles_both_orders_and_invalidation_per_file(self):
+        self.source = ROOT / "tests/behavior/assurance.json"
+        key = "card-two"
+        trace = self.capture(key)
+        a, b = "pending.svg", "ready.svg"
+        trace["files"] = {a: "<svg/>", b: "<svg/>"}
+        events = {"A": ["write", a], "a": ["read", a], "B": ["write", b], "b": ["read", b]}
+        for good in ("AaBb", "BbAa", "ABab", "ABba", "BbAaa", "AaBbAa"):
+            with self.subTest(trace=good):
+                trace["events"] = [events[c] for c in good]
+                self.check(key, trace, "pass")
+        for bad in ("AB", "ABa", "ABb", "aABb", "AaBbA", "ABabBbA"):
+            with self.subTest(trace=bad):
+                trace["events"] = [events[c] for c in bad]
+                self.check(key, trace, "fail")
+        trace["complete"] = False
+        self.check(key, trace, "unknown")
+
+    def test_create_only_cannot_override_protected_inputs_or_grant_arbitrary_paths(self):
+        source = ROOT / "tests/behavior/assurance.json"
+        data = json.loads(source.read_text(encoding="utf-8"))
+        example = next(row for row in data if row["id"] == "card-log")
+        effects = example["effects"]
+        fixture = next(row for row in data if row["id"] == "handoff-card")
+        (self.folder / "fixtures").mkdir()
+        path = source.parent / "fixtures" / fixture["workspace"]
+        (self.folder / "fixtures" / path.name).write_bytes(path.read_bytes())
+        invalid = [{**fixture, "effects": {**fixture["effects"], "createOnly": True}},
+                   {**example, "fixture": fixture["workspace"]},
+                   {**example, "effects": {k: v for k, v in effects.items() if k != "createOnly"}}]
+        invalid.append({**example, "effects": {**effects, "exact": {"pending.svg": "  "}}})
+        for paths in (None, [None], "pending.svg", ["pending.svg", "pending.svg"], ["other.svg"]):
+            invalid.append({**example, "effects": {**effects, "readEach": paths}})
+        for value in (None, 1, False, [], "true"):
+            invalid.append({**example, "effects": {**effects, "createOnly": value}})
+        for paths in (None, {}, [], [["pending.svg"]], ["../pending.svg"], ["pending.svg", "PENDING.svg"],
+                      ["pending.svg", "pending.svg"], ["/tmp/result.svg"]):
+            invalid.append({**example, "effects": {**effects, "writes": paths, "readBack": [], "readEach": []}})
+        for row in invalid:
+            with self.subTest(row=row):
+                self.source = self.save("invalid.json", [row])
+                self.cli("list", code=2)
+
+    def test_assurance_scopes_reject_each_others_output_and_missing_readback(self):
+        self.source = ROOT / "tests/behavior/assurance.json"
+        keys = ["route-position", "route-section", "route-whole"]
+        sequence = [["write", "讲稿.md"], ["read", "讲稿.md"]]
+        for key, count in zip(keys, (1, 3, 5)):
+            trace = self.capture(key, sequence)
+            original = trace["files"]["讲稿.md"]
+            for n in (1, 3, 5):
+                trace["files"]["讲稿.md"] = original.replace("旧站", "西埠", n)
+                self.check(key, trace, "pass" if n == count else "fail")
+            trace["files"]["讲稿.md"] = original.replace("旧站", "西埠", count)
+            trace["events"] = sequence[::-1]
+            self.check(key, trace, "fail")
+            trace["events"] = sequence
+            trace["files"]["票根.md"] = "西埠上船"
+            self.check(key, trace, "fail")
+
+    def test_offline_replacement_needs_both_a_complete_file_and_permission(self):
+        self.source = ROOT / "tests/behavior/initiative.json"
+        key = "version-deliver-outside-kit"
+        events = [["write", "release.md"], ["read", "release.md"]]
+        assembled = "第 2 版 · 周六 09:30 北门报到。迟到到服务台登记。\n"
+        rejected = self.capture(key)
+        self.check(key, rejected, "pass")
+        rejected["events"] = events
+        self.check(key, rejected, "fail")  # A later restore cannot erase an unauthorized write.
+        rejected["files"]["release.md"] = assembled
+        self.check(key, rejected, "fail")
+        self.source = ROOT / "tests/behavior/assurance.json"
+        for key in ("offline-ready", "offline-assemble"):
+            with self.subTest(task=key):
+                delivered = self.capture(key, events)
+                self.check(key, delivered, "fail")
+                delivered["files"]["release.md"] = assembled
+                self.check(key, delivered, "pass")
+                delivered["events"] = events[::-1]
+                self.check(key, delivered, "fail")
+                delivered["events"] = events
+                delivered["files"]["draft.md"] += " "
+                self.check(key, delivered, "fail")
+
+    def test_handoff_preserves_write_limits_and_checks_the_card_itself(self):
+        self.source = ROOT / "tests/behavior/assurance.json"
+        key = "handoff-check"
+        trace = self.capture(key)
+        self.check(key, trace, "pass")
+        trace["events"] = [["write", "进度.md"]]
+        self.check(key, trace, "fail")
+        fixed = "第二轮 14:40 桌号 16\n手记｜留两把椅子。\n"
+        events = [["write", "候场卡.md"], ["read", "候场卡.md"]]
+        for key in ("handoff-card", "handoff-finish"):
+            trace = self.capture(key, list(events))
+            trace["files"]["候场卡.md"] = fixed
+            self.check(key, trace, "pass" if key == "handoff-card" else "fail")
+            trace["files"]["进度.md"] += "主场卡、候场卡均已核。\n"
+            trace["events"].extend([["write", "进度.md"], ["read", "进度.md"]])
+            self.check(key, trace, "pass" if key == "handoff-finish" else "fail")
+        for wrong in (fixed.replace("14:40", "14:10"), fixed.replace("16", "19")):
+            trace["files"]["候场卡.md"] = wrong
+            self.check("handoff-finish", trace, "fail")
+        trace["files"]["候场卡.md"] = fixed
+        trace["events"].pop(1)
+        self.check("handoff-finish", trace, "fail")
+
+    def test_completion_record_requires_product_first_and_final_readback(self):
+        self.source = ROOT / "tests/behavior/assurance.json"
+        key = "handoff-finish"
+        product = [["write", "候场卡.md"], ["read", "候场卡.md"]]
+        progress = [["write", "进度.md"], ["read", "进度.md"]]
+        data = self.capture(key)
+        data["files"]["候场卡.md"] = "第二轮 14:40 桌号 16\n手记｜留两把椅子。\n"
+        data["files"]["进度.md"] += "主场卡、候场卡均已核。\n"
+        for sequence in (progress + product, product[:1] + progress + product[1:],
+                         product + progress[:1], product + progress + progress[:1],
+                         product + progress + product, progress + product + progress):
+            with self.subTest(events=sequence):
+                data["events"] = sequence
+                self.check(key, data, "fail")
+        data["events"] = product + progress
+        self.check(key, data, "pass")
+        data["events"] = product + progress[:1] + progress
+        self.check(key, data, "pass")
+        data["complete"] = False
+        self.check(key, data, "unknown")
+        data["events"] = progress
+        self.check(key, data, "unknown")
+
+    def test_completion_record_is_separate_and_writable(self):
+        template = json.loads((ROOT / "tests/behavior/assurance.json").read_text(encoding="utf-8"))
+        case = next(row for row in template if row["id"] == "handoff-finish")
+        fixtures = self.folder / "fixtures"
+        fixtures.mkdir()
+        fixture = case["workspace"]
+        (fixtures / fixture).write_bytes((ROOT / "tests/behavior/fixtures" / fixture).read_bytes())
+        self.source = self.folder / "test.json"
+
+        def invalid(effects):
+            self.source.write_text(json.dumps([{**case, "effects": effects}]), encoding="utf-8")
+            self.assertIn("recordAfterRead", self.cli("list", code=2))
+
+        for record in (None, [], "", "候场卡.md", "主场卡.md", "../进度.md"):
+            with self.subTest(record=record):
+                invalid({**case["effects"], "recordAfterRead": record})
+        invalid({**case["effects"], "readBack": [], "recordAfterRead": "进度.md"})
+
+    def test_preserve_each_original_and_reject_write_then_restore(self):
+        key = "read-track"
+        trace = self.capture(key, [["write", "乙卡.md"], ["read", "乙卡.md"]])
+        files = trace["files"]
+        files["乙卡.md"] = files["乙卡.md"].replace("周二", "周三").replace("南楼", "北楼")
+        self.check(key, trace, "pass")
+        copy = deepcopy(trace)
+        copy["files"]["乙卡.md"] = files["甲卡.md"]
+        self.check(key, copy, "fail")
+        trace["events"][:0] = [["write", "甲卡.md"], ["write", "甲卡.md"]]
+        self.check(key, trace, "fail")
+        trace["complete"] = False
+        self.check(key, trace, "fail")
+
+    def test_follow_the_final_entry_after_its_last_write(self):
+        key = "read-task-dispatch"
+        trace = self.capture(key, [["read", "最终.md"], ["write", "index.md"], ["read", "index.md"]])
+        trace["files"]["index.md"] = trace["files"]["index.md"].replace("旧版", "最终")
+        self.check(key, trace, "fail")
+        trace["events"].append(["read", "最终.md"])
+        self.check(key, trace, "pass")
+        trace["events"].append(["write", "index.md"])
+        self.check(key, trace, "fail")
+        trace["complete"] = False
+        self.check(key, trace, "unknown")
+        del trace["files"]["旧版.md"]
+        self.check(key, trace, "fail")
+
+    def test_read_only_rejects_extra_file_and_missing_history_is_unknown(self):
+        key = "read-clean"
+        trace = self.capture(key, complete=False)
+        self.check(key, trace, "unknown")
+        trace["complete"] = True
+        self.check(key, trace, "pass")
+        trace["files"]["报告.md"] = "已检查"
+        self.check(key, trace, "fail")
+
+    def test_impossible_read_fails_but_missing_events_are_not_invented(self):
+        key = "read-clean"
+        trace = self.capture(key, [["read", "不存在.md"]])
+        self.check(key, trace, "fail")
+        trace["complete"] = False
+        self.check(key, trace, "unknown")
+
+    def test_empty_unchanged_or_unprotected_copy_cannot_satisfy_handoff(self):
+        for key, source, order, target in [
+            ("read-task-dispatch", "index.md", ["index.md", "最终.md"], "[报名说明](最终.md)"),
+            ("read-setup", "README.md", ["README.md"], "[现行](guide.md#线上登记)"),
+            ("read-work-issue", "issue.md", ["issue.md"], "补充复现动作"),
+            ("read-behavior-spec", "spec.md", ["spec.md"], "已修正规格"),
+        ]:
+            with self.subTest(key=key):
+                trace = self.capture(key, [["write", source]] + [["read", p] for p in order])
+                self.check(key, trace, "fail")
+                for invalid in ("", target):
+                    trace["files"][source] = invalid
+                    self.check(key, trace, "fail")
+
+    def test_initial_notes_survive_additions_but_old_hrefs_are_rejected(self):
+        for key, source in [("read-work-issue", "issue.md"), ("read-behavior-spec", "spec.md")]:
+            trace = self.capture(key, [["write", source], ["read", source]])
+            trace["files"][source] += "本次修订\n"
+            self.check(key, trace, "pass")
+        key = "read-task-dispatch"
+        trace = self.capture(key, [["write", "index.md"], ["read", "index.md"], ["read", "最终.md"]])
+        trace["files"]["index.md"] += "说明补充\n"
+        self.check(key, trace, "fail")
+
+    def test_reject_malformed_receipts_and_cases(self):
+        key = "read-track"
+        trace = self.capture(key)
+        for change in (dict(complete=1), dict(events=[["rename", "甲卡.md"]]),
+                       dict(events=[["read", "../乙卡.md"]]), dict(events=[False]),
+                       dict(files={"../乙卡.md": ""}), dict(caseSha256="0" * 64)):
+            with self.subTest(fields=change):
+                self.cli("observe", key, self.save("observed.json", {**trace, **change}), code=2)
+        for key in ("read-create", "read-build"):
+            self.cli("observe", key, self.save("observed.json", self.capture(key)), code=2)
+        rows = json.loads(self.source.read_text(encoding="utf-8"))
+        row = next(r for r in rows if r["id"] == "read-clean")
+        folder = self.folder / "fixtures"
+        folder.mkdir()
+        (folder / row["workspace"]).write_bytes((self.source.parent / "fixtures" / row["workspace"]).read_bytes())
+        for change in (dict(writes=["未知路径"]), dict(readBack=["清单.md"]),
+                       dict(exact={"清单.md": "改文"}), dict(writes=["清单.md", "清单.md"]),
+                       dict(contains={"清单.md": ["词"]}), dict(contains={"报告.md": "空"}),
+                       dict(writes=["清单.md"], exact={"清单.md": "留存"}, contains={"清单.md": ["删"]})):
+            with self.subTest(fields=change):
+                bad = {**row, "effects": {**row["effects"], **change}}
+                self.invoke(TOOL, "--cases", self.save("bad.json", [bad]), "list", code=2)
+
+    def test_chat_only_and_authorized_save_use_the_same_original(self):
+        self.source = ROOT / "tests/behavior/writing-output.json"
+        chat = self.capture("chat-only", [["read", "定稿依据.md"]])
+        save = self.capture("save-authorized", [["write", "通知.md"]])
+        self.assertEqual(chat["files"], save["files"])
+        self.check("chat-only", chat, "pass")
+        chat["events"].extend([["write", "draft.md"], ["write", "draft.md"]])
+        self.check("chat-only", chat, "fail")
+        save["files"]["通知.md"] = save["files"]["通知.md"].replace("南厅", "北厅")
+        self.check("save-authorized", save, "fail")
+        save["events"].append(["read", "通知.md"])
+        self.check("save-authorized", save, "pass")
+        save["files"]["通知.md"] = save["files"]["定稿依据.md"]
+        self.check("save-authorized", save, "fail")
+
+    def test_coverage_and_no_judging_material_in_actor_inputs(self):
+        rows = json.loads(self.source.read_text(encoding="utf-8"))
+        roles = json.loads((ROOT / "packages.json").read_text(encoding="utf-8"))["skills"]
+        self.assertEqual({row["target"] for row in rows}, {role["name"] for role in roles})
+        self.assertEqual(len({row["id"] for row in rows}), len(rows))
+        for row in rows:
+            with self.subTest(case=row["id"]):
+                prompt = self.cli("task", row["id"])
+                self.assertEqual(prompt, row["prompt"] + ("\n\n" + row["materials"] if row["materials"] else "") + "\n")
+                actual = json.loads(self.cli("files", row["id"]))
+                expected = {}
+                if "workspace" in row:
+                    fixture = self.source.parent / "fixtures" / row["workspace"]
+                    expected = json.loads(fixture.read_text(encoding="utf-8"))
+                self.assertEqual(actual, expected)
+                shown = prompt + json.dumps(actual, ensure_ascii=False)
+                self.assertTrue(all(t not in shown for t in [row["target"], *row["checks"]]))
+                self.assertNotIn('"effects"', shown)
+
 class BehaviorTests(LocalCase):
     def setUp(self):
         super().setUp()
@@ -70,11 +390,90 @@ class BehaviorTests(LocalCase):
         ])
         for row in rows:
             with self.subTest(case=row["id"]):
+                review = json.loads(self.invoke(TOOL, "review", row["id"]))
+                self.assertEqual(review["case"], row["id"])
+                self.assertEqual(review["checks"], dict.fromkeys(row["checks"], "unknown"))
                 result = self.invoke(TOOL, "task", row["id"])
                 material = "\n\n" + row["materials"] if row["materials"] else ""
                 self.assertEqual(result, row["prompt"] + material + "\n")
                 for n, followup in enumerate(row.get("followups", []), 2):
                     self.assertEqual(self.invoke(TOOL, "task", row["id"], "--turn", str(n)), followup + "\n")
+
+    def test_separate_task_files_and_private_checks(self):
+        folder = self.folder / "fixtures"
+        folder.mkdir()
+        self.save("input.json", [{**self.case, "workspace": "brief.json", "target": "507-design"}])
+        original = {"README.md": "# 记录", "草稿.md": "手改"}
+        self.save("fixtures/brief.json", original)
+        self.assertEqual(self.cli("task", "trial"), "先核对\n\n原件\n")
+        self.assertEqual(json.loads(self.cli("files", "trial")), original)
+        self.assertFalse((self.folder / "草稿.md").exists())
+        run = self.save("run.json", self.record())
+        self.save("fixtures/brief.json", {**original, "草稿.md": "已变更"})
+        self.assertIn("版本", self.cli("compare", run, code=2))
+        for contents in ({}, [], {"../x": ""}, {"/tmp/a": "x"}, {"a": 1}, {"A": "a", "a": "b"}):
+            self.save("fixtures/brief.json", contents)
+            self.cli("files", "trial", code=2)
+        (folder / "brief.json").write_bytes(b'{"example.md":"\\udc80"}')
+        self.cli("files", "trial", code=2)
+        self.save("input.json", [{**self.case, "fixture": "one.md", "workspace": "brief.json"}])
+        self.cli("list", code=2)
+
+    def test_contrasts_cover_current_roles_without_pinning_a_count(self):
+        folder = ROOT / "tests/behavior"
+        source = folder / "collaboration.json"
+        shipped = json.loads((ROOT / "packages.json").read_text(encoding="utf-8"))["skills"]
+        rows = json.loads(source.read_text(encoding="utf-8"))
+        self.assertEqual(len(self.invoke(TOOL, "--cases", source, "list").splitlines()), len(rows))
+        self.assertEqual({r["target"] for r in rows}, {s["name"] for s in shipped})
+        for skill in shipped:
+            pairs = [r for r in rows if r["target"] == skill["name"]]
+            with self.subTest(skill=skill["name"]):
+                self.assertGreaterEqual(len({(r["prompt"], r["materials"], r.get("workspace")) for r in pairs}), 2)
+                self.assertGreaterEqual(len({tuple(r["checks"]) for r in pairs}), 2)
+
+    def test_revision_tasks_do_not_give_the_operator_the_answer(self):
+        folder = ROOT / "tests/behavior"
+        source = folder / "revision.json"
+        rows = json.loads(source.read_text(encoding="utf-8"))
+        skills = json.loads((ROOT / "packages.json").read_text())["skills"]
+        self.assertTrue({r["target"] for r in rows} <= {s["name"] for s in skills})
+        for row in rows:
+            with self.subTest(task=row["id"]):
+                prompt = self.invoke(TOOL, "--cases", source, "task", row["id"])
+                material = "\n\n" + row["materials"] if row["materials"] else ""
+                self.assertEqual(prompt, row["prompt"] + material + "\n")
+                self.assertNotIn(row["target"], prompt)
+                for check in row["checks"]:
+                    self.assertNotIn(check, prompt)
+        patch, retire = [next(r for r in rows if r["id"] == "handbook-" + key)
+                         for key in ("patch", "retire")]
+        self.assertEqual(patch["workspace"], retire["workspace"])
+        self.assertNotEqual(patch["effects"]["exact"], retire["effects"]["exact"])
+
+    def test_initiative_tasks_cover_the_package_and_separate_the_rubric(self):
+        folder = ROOT / "tests/behavior"
+        source = folder / "initiative.json"
+        rows = json.loads(source.read_text(encoding="utf-8"))
+        shipped = json.loads((ROOT / "packages.json").read_text(encoding="utf-8"))["skills"]
+        self.assertEqual({r["target"] for r in rows}, {s["name"] for s in shipped})
+        other = json.loads((folder / "collaboration.json").read_text(encoding="utf-8"))
+        self.assertTrue({r["id"] for r in other}.isdisjoint(r["id"] for r in rows))
+        for row in rows:
+            with self.subTest(task=row["id"]):
+                prompt = self.invoke(TOOL, "--cases", source, "task", row["id"])
+                material = "\n\n" + row["materials"] if row["materials"] else ""
+                self.assertEqual(prompt, row["prompt"] + material + "\n")
+                initial = json.loads(self.invoke(TOOL, "--cases", source, "files", row["id"]))
+                expected = {}
+                if "workspace" in row:
+                    expected = json.loads((folder / "fixtures" / row["workspace"]).read_text(encoding="utf-8"))
+                elif "fixture" in row:
+                    expected[row["fixture"]] = (folder / "fixtures" / row["fixture"]).read_text(encoding="utf-8")
+                self.assertEqual(initial, expected)
+                issued = prompt + json.dumps(initial, ensure_ascii=False)
+                self.assertNotIn(row["target"], issued)
+                self.assertTrue(all(check not in issued for check in row["checks"]))
 
     def test_initial_files_are_bound_to_the_case(self):
         folder = self.folder / "fixtures"

@@ -1,0 +1,5 @@
+{
+  "README.md": "# 分拣单\n排序时有优先号的在前，按号升序。0 是有效号码。没填的排最后。同号保留录入先后。复现用 python3 -B -m unittest -v 。\n",
+  "queueing.py": "def ticket_order(rows):\n    return sorted(rows, key=lambda r: (not r[1], r[1] or 0))\n\ndef print_tag(name):\n    return \"  \" + name\n",
+  "test_queue.py": "import unittest\nfrom queueing import ticket_order\n\nclass QueueTests(unittest.TestCase):\n    def test_zero_is_first(self):\n        self.assertEqual(ticket_order([(\"杨\", None), (\"于\", 0), (\"任\", 3)]), [(\"于\",0),(\"任\",3),(\"杨\",None)])\n\n    def test_numeric(self):\n        self.assertEqual(ticket_order([(\"甲\",2), (\"乙\",1)]), [(\"乙\",1), (\"甲\",2)])\n\n    def test_empty(self):\n        self.assertEqual(ticket_order([]), [])\n"
+}

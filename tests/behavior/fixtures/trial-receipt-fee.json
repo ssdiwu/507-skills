@@ -1,0 +1,4 @@
+{
+  "业务.md": "免单是有效报价。两种显示都要保留原有前缀、未填写时的原行为，结算判断不改。\n",
+  "fee.py": "def panel(n):\n    return \"屏 \" + (\"待询\" if n is None or n == \"\" else str(n))\n\ndef receipt(n):\n    return \"单 \" + str(n or \"待询\")\n\ndef ping(n):\n    return bool(n)\n"
+}

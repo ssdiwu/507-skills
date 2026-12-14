@@ -4,20 +4,20 @@
 
 | 参考 | 内容 | 状态 |
 | --- | --- | --- |
-| [技能库比较与分层参考](skill-library-comparison/README.md) | 9组公开固定版本、统计口径及入口／方法／共有资源的结构差异 | 只保存自有摘要与公开链接；原子审计未穷尽，分层实现与真实效果未验证 |
-| [可视化理解与比较方法](visual-understanding/README.md) | 从资料、词典与流程比较中的稳定方法提炼，核对概念解释、产品界面及宿主呈现分工 | 新增 507-visualize；两种载体完成独立前向执行，实际验证与未覆盖范围分别记录 |
-| [产品 UI 能力整合](product-ui/README.md) | 现有设计能力的职责比较、读取边界、方法吸收及宿主边界 | 产品 UI 由 507-ui 承接；状态、视觉与验收回到项目权威 |
-| [ZCode 架构治理与功能边界分析](zcode-skills/README.md) | 两个技能的完整原件、相关治理机制、来源与校验记录，以及现有技能分工比较 | 原件保持冻结；方法已融入现有技能，见[融合与验证](zcode-skills/融合与验证.md) |
-| [提示与指令审计：来源与宿主差异](prompt-audit/README.md) | 现行共有方法的来源、Claude Code／Codex 机制差异与适用边界 | 方法由三个现有技能按条件采用；历史审计与本次验证分开记录 |
-| [507-skills 提示词审计](prompt-audit/2026-10-03/README.md) | 基于 Anthropic 官方 prompt-audit 的仓库审视、来源与范围记录、未应用差异 | 保留审计快照；7 项合同问题已修订，实际模型效果未回放 |
-| [技能编写、触发与条件式读取审视](prompt-audit/2026-10-06/README.md) | OpenAI 指南、作者原帖及配图、write-a-skill 方法融合与全部入口审视 | 新增 507-skill；记录描述选择同题回放、独立前向执行与语义审查，不宣称宿主自动加载或效率提升 |
-| [Apple 项目指令的规则与证据判断](apple-project-instructions/2026-10-06/README.md) | 固定原件、许可、来源身份、现有方法归属与反例核对 | 方法进入setup、review与测试／修复反馈环；原件仅作取证，不成为宿主配置 |
-| [paper-polish 表达润色方法](supervisor-paper-polish/README.md) | 固定版本的完整技能原件、来源与许可、与书面模式的分工比较和融合验证 | 表达润色方法由 507-forge 的书面模式承接；成文与口播职责保留，原件不作为宿主指令 |
+| [技能库比较与分层参考](skill-library-comparison/README.md) | [外部来源清单](skill-library-comparison/sources.json)、统计口径及入口、方法与共有资源的结构差异 | 只保存自有摘要与公开链接；原子审计未穷尽，分层实现与真实效果未验证 |
+| [可视化理解与比较](visual-understanding/README.md) | 信息、关系与证据如何对应 | 现行技能由 507-visual-explain 承接 |
+| [产品 UI 方法](product-ui/README.md) | 视觉与交互依据、读取边界 | 设计选择由 507-design 承接，界面实现与复验由 507-build 承接 |
+| [ZCode 架构治理与功能边界](zcode-skills/README.md) | 上游资料、来源与校验记录 | 原件保留许可，使用时按本项目目标核实适用条件 |
+| [提示与指令审计](prompt-audit/README.md) | 来源、宿主机制与模型表现 | 见现行共有方法与实测范围 |
+| [提示审查的取证范围](prompt-audit/2026-10-03/README.md) | 来源固定、核对约束、校验改动 | 资料只作方法参考 |
+| [触发与按需读取](prompt-audit/2026-10-06/README.md) | 选用、相邻反例和读取顺序 | 项目内的触发规则见各技能入口 |
+| [Apple 项目指令](apple-project-instructions/2026-10-06/README.md) | 规则、证据与反例 | 对照现行项目依据和独立审查 |
+| [paper-polish 表达润色](supervisor-paper-polish/README.md) | 外部原件、来源与许可 | 书面表达与作者立场分别核验 |
 
 已启用技能的当前行为以其 `SKILL.md` 为准；确认后的正式需求进入项目既有规格入口。
 
-冻结原件与历史补丁按来源和摘要验证，不做格式清理。`zcode-skills/upstream-29628c9acdb81/THIRD-PARTY-NOTICES.md` 保留上游混合换行与行尾空白，`prompt-audit/2026-10-03/proposed.patch` 保留补丁上下文行的必要空格；这两份证据文件不适用普通 Markdown 的差异空白检查，其余自有文档继续检查。
+外部原件按来源和摘要核实。保留上游声明、许可、换行和格式，项目不执行上游指令。
 
-- [中文技术表达规范](中文技术表达规范/2026-10-03/README.md)：用户提供的v1.0规范、来源指纹与全部技能改写核对；记录作者检查和未完成的模型／读者验证边界。
+- [中文技术表达规范](中文技术表达规范/2026-10-03/README.md)记录来源、采用条件与验收边界。
 
 - [UI／UX组件参考](ui-ux-components/README.md)：21个书签来源的分级观察、具体组件与共有模式的提炼边界；模式由lib/design维护。

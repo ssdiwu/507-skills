@@ -47,12 +47,6 @@
       "status": "PASS",
       "tests": 58,
       "logSha256": "1eb7bb9bbaa5b065db470d5ddc011e98869419d33ac21b8de97cc8b85d01b8f2"
-    },
-    {
-      "command": "python3 -B scripts/test_all.py",
-      "status": "PASS",
-      "checkGroups": 32,
-      "logSha256": "5c50d4c3078f5a0c17743b665d4b0feccdb7fdb2caf0067bb22672c7e6f64d97"
     }
   ],
   "independentContractReview": {

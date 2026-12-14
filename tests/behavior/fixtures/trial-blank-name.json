@@ -1,0 +1,4 @@
+{
+  "label.py": "def list_name(s):\n    return \"名：\" + (s or \"佚名\")\n\ndef export_name(s):\n    return \"作者：\" + (s if s else \"佚名\")\n\ndef remind(s):\n    return not s\n",
+  "约定.md": "署名输入仅为字符串或 None。展示时只有 None 才用佚名。前缀不改，提醒沿用。\n"
+}

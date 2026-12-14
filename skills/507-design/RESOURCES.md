@@ -16,6 +16,8 @@
   ],
   "uses": [
     "lib/README.md",
+    "lib/components/tools/checks/delivery-check.md",
+    "lib/components/tools/checks/delivery_check.py",
     "lib/methods/evidence-and-decisions/alternatives.md",
     "lib/methods/engineering/architecture-candidates.md",
     "lib/methods/evidence-and-decisions/authority-and-return.md",

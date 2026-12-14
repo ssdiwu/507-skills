@@ -8,29 +8,29 @@
 | --- | --- |  ---: | ---: | ---: | ---: | ---: | ---: |
 | [507-skill](#507-skill) | 造技能：规划、编写、重构或审计技能体系、触发描述与共有资源，核对使用场景和消费者并完成验证。 | 12 | 3 | 0 | 3 | 1 | 19 |
 | [507-what](#507-what) | 定目标：想法还没定，需判断值不值得做、先解决谁的什么问题或本次做到哪一步时，提出有依据的建议，厘清范围与成功标准。 | 9 | 0 | 0 | 1 | 0 | 10 |
-| [507-reframe](#507-reframe) | 换视角：从原话、代码或材料拆解混在一起的问题，借专业概念与邻域经验重写问题表述。 | 4 | 0 | 0 | 1 | 0 | 5 |
-| [507-track](#507-track) | 推事项：盘点已定、待定和待办，按已有约定核对交付是否齐全，或接手未完事项继续推进。 | 7 | 10 | 4 | 2 | 1 | 24 |
-| [507-explain](#507-explain) | 讲清楚：刚接手项目想了解它做什么、从哪入手，或需要查清现有机制怎样运作、为什么会这样时，只读追查并给出依据。 | 15 | 0 | 0 | 1 | 0 | 16 |
-| [507-design](#507-design) | 定方案：目标已有，想知道怎么改、哪种做法更合适时，比较可行路径、代价与验证办法。 | 17 | 0 | 0 | 1 | 0 | 18 |
-| [507-create](#507-create) | 写作品：起草文章、讲稿、交接说明或正式方案，按作者口吻改稿，交付读者能直接使用的成文。 | 26 | 6 | 0 | 1 | 0 | 33 |
-| [507-behavior-spec](#507-behavior-spec) | 行为规格：已确认需求、方案或清理时须保留的行为需要写成产品需求文档或验收标准时，交付可逐项判断成败的现行规格并返回原任务。 | 9 | 0 | 0 | 1 | 0 | 10 |
-| [507-build](#507-build) | 写代码：按需求实现功能、修改界面或修复故障，用原操作和测试验证结果。 | 13 | 5 | 3 | 2 | 1 | 24 |
-| [507-clean](#507-clean) | 清代码：清理、删掉或收敛指定模块的死代码、重复逻辑与失效规则，并保全现有行为。 | 4 | 0 | 0 | 1 | 0 | 5 |
-| [507-peer-review](#507-peer-review) | 独立审查：需要未参与实施者根据已有记录判断流程能否验收，或只读复核代码、权限、接口与成品时，核对遗漏和回归，交付逐项结论、依据与缺口，返回原任务。 | 9 | 2 | 0 | 1 | 0 | 12 |
-| [507-work-issue](#507-work-issue) | 软件工单：需要起草或更新缺陷、调查或开发工单时，交付别人可独立接手的正文、当前状态和下一步依据并返回原任务。 | 6 | 0 | 0 | 1 | 0 | 7 |
-| [507-task-dispatch](#507-task-dispatch) | 协同派工：需要协调多个执行者时，交付分工、依赖和写入边界，获准执行时整合并验证各方成果，返回原任务。 | 12 | 8 | 4 | 3 | 1 | 28 |
-| [507-version-deliver](#507-version-deliver) | 版本交付：需要准备版本说明、PR 描述或执行已授权的提交、推送、合并与发布时采用，交付可读的变更说明与读回结果并返回原任务。 | 8 | 2 | 0 | 2 | 0 | 12 |
-| [507-work-retro](#507-work-retro) | 工程复盘：一次工程尝试结束、需要解释哪里有效、哪里失败并提炼防复发措施或工具化建议时采用，交付有证据的复盘结论并返回原任务。 | 7 | 0 | 0 | 1 | 0 | 8 |
-| [507-source-material](#507-source-material) | 整理材料：需要核清一组资料的来源、身份、重复与支持范围，或组织已有知识入口时采用，交付可回查的材料清单与缺口并返回原任务。 | 7 | 0 | 0 | 1 | 0 | 8 |
-| [507-adapt](#507-adapt) | 换载体：把已有成熟内容改写并制作成适合目标受众、场景与载体的作品，保留事实与作者主张。 | 16 | 8 | 4 | 2 | 1 | 31 |
-| [507-setup](#507-setup) | 立规范：建立、配置或维护项目的 AGENTS 依据、README 与文档阅读导航，整理当前权威来源。 | 4 | 2 | 0 | 2 | 0 | 8 |
-| [507-audit](#507-audit) | 转门禁：盘点项目现行规则与已有检查缺口，把机器可可靠判断的要求落实为静态检查、测试或持续集成门禁。 | 1 | 0 | 0 | 1 | 0 | 2 |
-| [507-product-map](#507-product-map) | 功能地图：需要梳理指定产品功能的交互点及其关系，把设计、实现与运行证据对到同一节点时采用，交付可探索地图、覆盖与差距并返回原任务。 | 5 | 6 | 4 | 2 | 1 | 18 |
-| [507-step-plan](#507-step-plan) | 执行计划：方案已定，需要安排先做什么、各步依赖什么、怎样验证和回退时，交付执行者可照做的计划并返回原任务。 | 7 | 0 | 0 | 1 | 0 | 8 |
-| [507-visual-explain](#507-visual-explain) | 图解表达：复杂机制、流程或选项差异需要状态图、时序图、关系图或同条件对比表才能讲清时采用，交付图表与必要说明并返回原任务。 | 5 | 3 | 3 | 2 | 1 | 14 |
-| [507-ui-demo](#507-ui-demo) | 界面演示：需要把明确的产品与关键动作做成静态功能卡片或带光标的模拟操作短动画时采用，交付可编辑场景与目标实物并返回原任务。 | 8 | 4 | 4 | 4 | 1 | 21 |
-| [507-domain-model](#507-domain-model) | 领域建模：主任务发现同一概念有多个叫法、词义边界不清或对象关系冲突时采用，交付可用的概念、关系与约束并返回原任务。 | 5 | 0 | 0 | 1 | 0 | 6 |
-| [507-case-synthesis](#507-case-synthesis) | 归纳研判：围绕当前决定处理多份访谈、反馈或问题记录，需要去重归纳并分辨哪些差异会改变处理方式时采用，交付分组、优先级与待查项并返回原任务。 | 3 | 0 | 0 | 1 | 0 | 4 |
+| [507-reframe](#507-reframe) | 换视角：重新审视一句判断，把混在一起的原因、观察和假设改写成能接着查的问题。 | 4 | 0 | 0 | 1 | 0 | 5 |
+| [507-track](#507-track) | 推事项：接班、续办或复核一批交件，按最新定案逐件判断同事的意见，补正确有错误的实物。 | 7 | 10 | 4 | 2 | 1 | 24 |
+| [507-explain](#507-explain) | 讲清楚：刚接手项目想了解它做什么、从哪入手，或要解释现有机制、界面提示与实际结果为何有差异时，只读追查并给出依据。 | 15 | 0 | 0 | 1 | 0 | 16 |
+| [507-design](#507-design) | 定方案：目标已定，需要在约束下选择做法时，比较可行路径、代价与验证办法，给出推荐。 | 17 | 2 | 0 | 1 | 0 | 20 |
+| [507-create](#507-create) | 写作品：把口述、讨论、零散笔记或旧稿写成第一人称回顾、文章、邮件、通知或讲稿，也可按反馈修订。 | 26 | 9 | 0 | 1 | 0 | 36 |
+| [507-behavior-spec](#507-behavior-spec) | 行为规格：要把定案、例外或清理时需保留的行为写入新旧验收规格时，将产品需求文档或验收标准交回原任务。 | 9 | 0 | 0 | 1 | 0 | 10 |
+| [507-build](#507-build) | 写代码：修复显示或计算错误、补齐同一故障漏改的入口、实现功能、修改界面或只跑指定测试。 | 13 | 5 | 3 | 2 | 1 | 24 |
+| [507-clean](#507-clean) | 做清理：只读判断文件能否清理、按用途盘点去留，或实际清理目录、磁盘冗余、旧备份、重复版本、软件残留、缓存与失效工作树。 | 4 | 1 | 0 | 1 | 0 | 6 |
+| [507-peer-review](#507-peer-review) | 独立审查：由未参与实施者按约定和实物只读判断能否放行，复核成品、流程、代码与接口，核对修订前后的差异，交回能否验收、决定性证据与缺口，返回原任务。 | 9 | 8 | 0 | 1 | 0 | 18 |
+| [507-work-issue](#507-work-issue) | 软件工单：需要起草或原位更新缺陷单、调查单、开发工单，或让同事接手现有问题单时，交付别人可独立接手的正文、当前状态和下一步依据并返回原任务。 | 6 | 0 | 0 | 1 | 0 | 7 |
+| [507-task-dispatch](#507-task-dispatch) | 协同派工：协调分工，或接手多个小组已经交回的成果，沿最终入口核到成品再交回原任务。 | 12 | 8 | 4 | 3 | 1 | 28 |
+| [507-version-deliver](#507-version-deliver) | 版本交付：按约定交付新版文件或离线包，拟 PR 或发布说明，按授权提交、推送、合并或发布，交回实物或渠道结果。 | 8 | 2 | 0 | 2 | 0 | 12 |
+| [507-work-retro](#507-work-retro) | 工程复盘：复盘工程尝试或交付失败、追查为何检查通过仍不可用并提炼防复发措施时，交付有证据的复盘结论并返回原任务。 | 7 | 0 | 0 | 1 | 0 | 8 |
+| [507-source-material](#507-source-material) | 整理材料：理清多份资料各自怎么用、交给制作者，或核清来源与支持范围，交回材料及缺口。 | 7 | 0 | 0 | 1 | 0 | 8 |
+| [507-adapt](#507-adapt) | 换载体：把同一份定稿分成各自能转发的提醒、文字卡或讲义，也用于修订、重排、重设计或压缩演示稿、课件、刊物、文档和设计稿。 | 16 | 11 | 4 | 2 | 1 | 34 |
+| [507-setup](#507-setup) | 立规范：修正文档入口、链接或章节锚点，建立或维护 AGENTS、README 和项目依据，整理权威来源。 | 4 | 2 | 0 | 2 | 0 | 8 |
+| [507-audit](#507-audit) | 转门禁：判断自动检查能否拦住违规，盘点现行规则与检查缺口，按授权建立静态检查、测试或持续集成门禁。 | 1 | 0 | 0 | 1 | 0 | 2 |
+| [507-product-map](#507-product-map) | 功能地图：梳理交互关系，或按记录核对地图中入口、去向和往返覆盖时，将可探索地图或指定的核查结果交回原任务。 | 5 | 6 | 4 | 2 | 1 | 18 |
+| [507-step-plan](#507-step-plan) | 执行计划：方案已定，需要安排实施次序、独立准备、切换条件与失败恢复时，交付执行者可照做的计划并返回原任务。 | 7 | 0 | 0 | 1 | 0 | 8 |
+| [507-visual-explain](#507-visual-explain) | 图解表达：需要按记录画 Mermaid 时序图、状态图、关系图，或用同条件对比表说明选项差异时，交付图表与必要说明并返回原任务。 | 5 | 3 | 3 | 2 | 1 | 14 |
+| [507-ui-demo](#507-ui-demo) | 界面演示：需要用静态界面卡、可编辑示意图或带光标的短动画展示操作及当前状态时，交付可编辑场景与目标实物并返回原任务。 | 8 | 4 | 4 | 4 | 1 | 21 |
+| [507-domain-model](#507-domain-model) | 领域建模：需要判断两个状态能否合并、同义词是否等价或厘清对象关系时，交付可用的概念、关系与约束并返回原任务。 | 5 | 0 | 0 | 1 | 0 | 6 |
+| [507-case-synthesis](#507-case-synthesis) | 归纳研判：围绕当前决定处理多份访谈、反馈或问题记录，需要合并转发、辨认独立事件并排列处理优先级时，交付分组、优先级与待查项并返回原任务。 | 3 | 0 | 0 | 1 | 0 | 4 |
 
 ## 统一分工
 
@@ -204,6 +204,11 @@
 - 指引 · [methods/design/visual-understanding.md](../methods/design/visual-understanding.md)
 - 指引 · [methods/collaboration/work-records.md](../methods/collaboration/work-records.md)
 
+### 工具（2）
+
+- 使用说明 · [components/tools/checks/delivery-check.md](../components/tools/checks/delivery-check.md)
+- 执行文件 · [components/tools/checks/delivery_check.py](../components/tools/checks/delivery_check.py)
+
 ### 库务资料（1）
 
 - 导航 · [README.md](../README.md)
@@ -241,12 +246,15 @@
 - 指引 · [methods/design/visual-direction.md](../methods/design/visual-direction.md)
 - 指引 · [methods/collaboration/work-records.md](../methods/collaboration/work-records.md)
 
-### 工具（6）
+### 工具（9）
 
 - 使用说明 · [components/tools/export/artifact-receipt.md](../components/tools/export/artifact-receipt.md)
 - 执行文件 · [components/tools/export/artifact_receipt.py](../components/tools/export/artifact_receipt.py)
 - 执行文件 · [components/tools/checks/check_prose.py](../components/tools/checks/check_prose.py)
 - 执行文件 · [components/tools/checks/check_spoken.py](../components/tools/checks/check_spoken.py)
+- 执行文件 · [components/tools/checks/check_verbatim.py](../components/tools/checks/check_verbatim.py)
+- 使用说明 · [components/tools/checks/pptx-diff.md](../components/tools/checks/pptx-diff.md)
+- 执行文件 · [components/tools/checks/pptx_diff.py](../components/tools/checks/pptx_diff.py)
 - 使用说明 · [components/tools/export/media-adapters.md](../components/tools/export/media-adapters.md)
 - 使用说明 · [components/tools/checks/text-checks.md](../components/tools/checks/text-checks.md)
 
@@ -328,6 +336,10 @@
 - 指引 · [methods/collaboration/prompt-instruction-audit.md](../methods/collaboration/prompt-instruction-audit.md)
 - 指引 · [methods/collaboration/work-records.md](../methods/collaboration/work-records.md)
 
+### 工具（1）
+
+- 执行文件 · [components/tools/checks/workspace_inventory.py](../components/tools/checks/workspace_inventory.py)
+
 ### 库务资料（1）
 
 - 导航 · [README.md](../README.md)
@@ -348,10 +360,16 @@
 - 指引 · [methods/collaboration/prompt-instruction-audit.md](../methods/collaboration/prompt-instruction-audit.md)
 - 指引 · [methods/evidence-and-decisions/validation.md](../methods/evidence-and-decisions/validation.md)
 
-### 工具（2）
+### 工具（8）
 
 - 使用说明 · [components/tools/checks/check-run.md](../components/tools/checks/check-run.md)
 - 执行文件 · [components/tools/checks/check_run.py](../components/tools/checks/check_run.py)
+- 执行文件 · [components/tools/checks/check_verbatim.py](../components/tools/checks/check_verbatim.py)
+- 使用说明 · [components/tools/checks/pptx-diff.md](../components/tools/checks/pptx-diff.md)
+- 执行文件 · [components/tools/checks/pptx_diff.py](../components/tools/checks/pptx_diff.py)
+- 执行文件 · [components/tools/export/artifact_receipt.py](../components/tools/export/artifact_receipt.py)
+- 使用说明 · [components/tools/export/artifact-receipt.md](../components/tools/export/artifact-receipt.md)
+- 使用说明 · [components/tools/checks/text-checks.md](../components/tools/checks/text-checks.md)
 
 ### 库务资料（1）
 
@@ -505,12 +523,15 @@
 - 指引 · [methods/design/visual-understanding.md](../methods/design/visual-understanding.md)
 - 指引 · [methods/collaboration/work-records.md](../methods/collaboration/work-records.md)
 
-### 工具（8）
+### 工具（11）
 
 - 使用说明 · [components/tools/export/artifact-receipt.md](../components/tools/export/artifact-receipt.md)
 - 执行文件 · [components/tools/export/artifact_receipt.py](../components/tools/export/artifact_receipt.py)
 - 执行文件 · [components/tools/checks/check_prose.py](../components/tools/checks/check_prose.py)
 - 执行文件 · [components/tools/checks/check_spoken.py](../components/tools/checks/check_spoken.py)
+- 执行文件 · [components/tools/checks/check_verbatim.py](../components/tools/checks/check_verbatim.py)
+- 使用说明 · [components/tools/checks/pptx-diff.md](../components/tools/checks/pptx-diff.md)
+- 执行文件 · [components/tools/checks/pptx_diff.py](../components/tools/checks/pptx_diff.py)
 - 使用说明 · [components/tools/export/media-adapters.md](../components/tools/export/media-adapters.md)
 - 使用说明 · [components/tools/checks/text-checks.md](../components/tools/checks/text-checks.md)
 - 运行配置 · [components/visual/package.json](../components/visual/package.json)

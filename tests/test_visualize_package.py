@@ -22,8 +22,11 @@ class VisualizeLookupTests(unittest.TestCase):
         cards = {card['name']: card for card in data['skills']}
         entries = json.loads((ROOT / 'packages.json').read_text())['skills']
         self.assertCountEqual(cards, [entry['name'] for entry in entries])
-        self.assertEqual([entry['role'] for entry in entries].count('main'), 12)
-        self.assertEqual([entry['role'] for entry in entries].count('secondary'), 13)
+        self.assertEqual({entry['role'] for entry in entries}, {'main', 'secondary'})
+        self.assertEqual(len(entries), len(cards))
+        main = sum(entry['role'] == 'main' for entry in entries)
+        counts = f"{len(entries)} 个入口（{main} 个主要技能，{len(entries) - main} 个次要工作能力）"
+        self.assertIn(counts, (ROOT / 'skills/README.md').read_text(encoding='utf-8'))
         for entry in entries:
             name = entry['name']
             primary = entry['role'] == 'main'
@@ -49,31 +52,40 @@ class VisualizeLookupTests(unittest.TestCase):
                     self.assertCountEqual(resource['consumers'], methods[path].keys())
         historical = {row['id']: row for row in data['legacy']}
         for old, current in [('507-why', '507-explain'), ('507-do', '507-build'),
-                             ('skill-design', '507-skill'), ('507-fix', '507-build'),
-                             ('507-visualize', '507-visual-explain')]:
-            self.assertIn(current, historical[old]['consumers'])
+                             ('skill-design', '507-skill'), ('507-deliver', '507-version-deliver'),
+                             ('507-fix', '507-build'), ('507-review', '507-peer-review'),
+                             ('507-issue', '507-work-issue'), ('507-visualize', '507-visual-explain')]:
+            self.assertEqual([current], historical[old]['consumers'])
             self.assertIn(old, cards[current]['aliases'])
         self.assertEqual(historical['507-coach']['decision'], 'drop')
         self.assertEqual(historical['507-coach']['consumers'], [])
         self.assertNotIn('507-coach', cards)
 
-    def test_current_explain_wins_without_losing_legacy_or_claiming_runtime(self):
+        registry = json.loads((ROOT / 'lib/catalog/registry/skill-dispositions.json').read_text())
+        self.assertEqual(registry['schema'], 3)
+        self.assertEqual(set(historical), {row['id'] for key in ('retired', 'historicalAliases')
+                                           for row in registry.get(key, [])})
+        for row in registry['retired']:
+            if 'sourceRevision' in row:
+                self.assertRegex(row['source'], r'^skills/' + row['id'] + r'/SKILL\.md$')
+        for entry in registry['pending']:
+            self.assertTrue(set(entry['consumers']) <= cards.keys())
+
+    def test_current_names_resolve_in_an_isolated_bundle_without_phantom_origins(self):
         with tempfile.TemporaryDirectory() as directory:
             isolated = Path(directory)
             script = isolated / 'query.py'
             index = isolated / 'index.md'
             shutil.copy2(ROOT / 'lib/components/tools/projections/library_view.py', script)
             shutil.copy2(ROOT / 'lib/catalog/registry/skill-entry-index.md', index)
-            result = subprocess.run(
-                [sys.executable, str(script), '--index-file', str(index),
-                 '--lookup', '507-explain'], cwd=isolated,
-                capture_output=True, text=True, check=True)
-            value = json.loads(result.stdout)
-            self.assertEqual(value['status'], 'CURRENT_DECLARATION_FOUND')
-            self.assertEqual([(x['name'], x['role']) for x in value['currentCandidates']],
-                             [('507-explain', 'main')])
-            self.assertEqual(value['legacyOrigin']['source'], 'archive/legacy/common/507-explain/SKILL.md')
-            self.assertEqual(value['legacyOrigin']['sourceRevision'], 'a4c28d19bfea418333ff1487a958d33b797f2308')
-            self.assertEqual(value['runtimeAvailability'], 'NOT_CHECKED')
-            self.assertEqual(value['actionAuthority'], 'UNCHANGED')
+            for name in ('507-explain', '507-setup', '507-skill'):
+                result = subprocess.run(
+                    [sys.executable, str(script), '--index-file', str(index), '--lookup', name],
+                    cwd=isolated, capture_output=True, text=True, check=True)
+                value = json.loads(result.stdout)
+                self.assertEqual(value['status'], 'CURRENT_DECLARATION_FOUND')
+                self.assertEqual([(x['name'], x['role']) for x in value['currentCandidates']], [(name, 'main')])
+                self.assertIsNone(value['legacyOrigin'])
+                self.assertEqual(value['runtimeAvailability'], 'NOT_CHECKED')
+                self.assertEqual(value['actionAuthority'], 'UNCHANGED')
             self.assertEqual(set(p.name for p in isolated.iterdir()), {'query.py', 'index.md'})

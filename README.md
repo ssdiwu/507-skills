@@ -35,6 +35,7 @@
 | 你可以这样说 | 应该核对什么 |
 | --- | --- |
 | “窄屏下保存按钮又消失了。请修好，别提交。” | 用原操作复现，先让检查抓住这个反复出现的问题，再修复。回到窄屏查看按钮，也核对其他常用宽度。 |
+| “在讲过的课件里补一页数据。” | 打开更新后的课件，检查新页是否合适。重放原有的点击和动图，核备注与可编辑对象。需要查差异时可用 [PPTX 对照工具](lib/components/tools/checks/pptx-diff.md)。 |
 | “把确认稿做成培训讲义。保留原来的判断，标明操作前提。” | 打开讲义，看看读者能否判断什么时候该操作、什么时候该停下，再对照原稿查漏。 |
 | “简报和清单都交齐了吗？只查本地文件。” | 按约定逐件核对。只有简报时，明确说清单缺失，不能报告全部完成。 |
 
@@ -45,7 +46,7 @@
 ```mermaid
 flowchart LR
     think["想清楚与定方案"] --- a("定目标 · 定方案<br/>讲清楚 · 换视角") -.- aa["领域建模 · 行为规格<br/>归纳研判"]
-    build["写代码与交工程"] --- b("写代码 · 清代码") -.- bb["软件工单 · 功能地图<br/>执行计划 · 版本交付<br/>工程复盘"]
+    build["写代码与交工程"] --- b("写代码 · 做清理") -.- bb["软件工单 · 功能地图<br/>执行计划 · 版本交付<br/>工程复盘"]
     write["写作品与换载体"] --- c("写作品 · 换载体") -.- cc["整理材料 · 界面演示"]
     work["推工作、立规矩与练协作"] --- d("推事项 · 立规范<br/>转门禁 · 造技能") -.- dd["协同派工"]
     shared["各类任务按需使用"] -.- e("独立审查 · 图解表达")
@@ -71,7 +72,7 @@ flowchart LR
 **写代码与交工程**
 
 - [软件工单](skills/507-work-issue/SKILL.md) · [写代码](skills/507-build/SKILL.md) · [版本交付](skills/507-version-deliver/SKILL.md) · [工程复盘](skills/507-work-retro/SKILL.md)
-- [功能地图](skills/507-product-map/SKILL.md) · [清代码](skills/507-clean/SKILL.md) · [执行计划](skills/507-step-plan/SKILL.md)
+- [功能地图](skills/507-product-map/SKILL.md) · [做清理](skills/507-clean/SKILL.md) · [执行计划](skills/507-step-plan/SKILL.md)
 
 **写作品与换载体**
 
@@ -99,6 +100,14 @@ flowchart LR
 
 </details>
 
+### 清理与交付
+
+要盘点磁盘冗余、处理历史任务或清理模块，用[做清理](skills/507-clean/SKILL.md)。例如“先看看讲座项目里哪些导出和旧备份能删，别动文件”。如果已经指定要清理的范围和处置方式，就按原授权执行并复查。只交付本地压缩包时，[版本交付](skills/507-version-deliver/SKILL.md)从收件人的位置验证成品，不自动安装、提交或发布。
+
+复杂任务还会[从使用结果反查](spec/技能分层与共有资源.md#从执行到结果的五层检查)。例如交班通知有两个版本，制作人都说交好了，就从接班人实际打开的入口查一遍，看看链接会不会还指向上周的内容。只要调查就报告证据，获准修复就修正后重开核对。明确的小改按指定范围完成。
+
+普通任务的临时资源由原负责人[在交付前收尾](lib/README.md#交付前收尾)。有新决定且允许维护文档时，先重开写好的依据，再继续它所支持的工作。需要验证顺序的本地任务可采用[分步核对](lib/components/tools/checks/delivery-check.md#分步核对)。
+
 ### 同一个故障，三种交付
 
 ```mermaid
@@ -124,6 +133,8 @@ flowchart TD
 
 ## 获取与使用
 
+只安装技能时，可从 [GitHub Releases](https://github.com/ssdiwu/507-skills/releases) 下载完整技能包，解压后保留整个 `507-skills/` 目录，按下文配置宿主。使用校验脚本、运行测试或参与开发时，另取对应标签的源码。获取主分支源码可运行以下命令。
+
 ```sh
 git clone https://github.com/ssdiwu/507-skills.git
 cd 507-skills
@@ -142,7 +153,17 @@ python3 -B scripts/package_skills.py build --output "${TASK_DIR:?请设置任务
 
 构建器先检查资源及引用。成功后，输出的 `path` 指向以内容指纹命名的目录，里面有 `skills/`、`lib/`、`packages.json` 和 `bundle.json`。在库外工作目录通过绝对路径调用构建器时，也可省略 `--output`，默认写入当前目录的 `dist/`。
 
+在首次安装依赖或生成预览之前，用可信源码里的检查器核对干净的解包目录。把 `BUNDLE_DIR` 设为包含 `bundle.json` 的目录，`FINGERPRINT` 取构建回执或可信交付说明中的完整指纹。该命令只读，不运行待验包里的代码。
+
+```sh
+python3 -B scripts/package_skills.py verify --root "${BUNDLE_DIR:?请设置解包目录}" --expected "${FINGERPRINT:?请设置内容指纹}"
+```
+
+检查会拒绝缺失、多出、被替换或经软链接指向的文件。省略 `--expected` 只核对包内一致性，无法排除包和清单同时被替换。该命令不证明宿主已加载、技能已被选中或任务已完成。已安装依赖的目录含额外文件，请另取干净解包副本，不要删除现有安装来通过检查。
+
 将整个产物复制到宿主扫描范围之外的新安装版本目录。保留构建产物原样，依赖和预览输出写入安装版本。在新目录按 `bundle.json` 核对文件指纹、引用和必要工具，再按宿主要求注册。
+
+**只识别单层入口的宿主**　先核实宿主实际列出的技能。若整包入口无法被发现，且已获准接入、所需位置空闲，可在宿主的 `skills/` 下逐个链接到同一活动集合的 `skills/<名称>`，在 `skills/` 的上一级链接该集合的 `lib/` 和 `packages.json`。不要占用宿主自有文件或将已有目录替换成链接。切换活动集合后，从宿主列表重开一项，核实新描述、正文、嵌套参考、共有方法和清单指向同一版。使用完整集合重建或校验，不把宿主目录当成待验证的包。
 
 <details>
 <summary>可选工具与运行环境</summary>
@@ -259,7 +280,7 @@ PY
 
 | 想做什么 | 从哪里进入 |
 | --- | --- |
-| 按任务、组合示例、共有方法或旧名找技能 | [导出本地应用地图](lib/components/tools/projections/library-view.md#从源码导出本地技能应用地图) |
+| 按任务、组合示例、共有方法或已登记的改名找技能 | [导出本地应用地图](lib/components/tools/projections/library-view.md#从源码导出本地技能应用地图) |
 | 查取证、工程、协作、写作或设计方法 | [共有方法](lib/methods/README.md) |
 | 将文章、成熟材料或图解做成独立阅读页 | [阅读页方法](lib/methods/design/reading-page.md) |
 | 找时间线、步骤、比较图、版面、排队示意或界面演示 | [共有图解组件](lib/components/visual/visual-components.md) |
@@ -280,7 +301,7 @@ PY
 | 当前版本、能力范围、已知限制与待办 | [PROGRESS](PROGRESS.md) |
 | 长期依据、外部来源和历史记录 | [文档导航](doc/README.md) |
 
-`skills/` 是唯一现行技能源码，`lib/` 是共有资源维护源。旧版原件固定在 `v0.3.4`。查旧名、读原件或隔离复跑请见[历史导航](doc/历史导航.md#旧版原件与回归)。
+`skills/` 是唯一现行技能源码，`lib/` 是共有资源维护源。版本差异从 Git 查阅。当前支持的名称与职责以[技能清单](skills/README.md)为准。
 
 ## 维护与贡献
 
@@ -291,8 +312,9 @@ python3 -B scripts/behavior_eval.py list
 python3 -B scripts/behavior_eval.py task decision-inventory
 ```
 
-- 检查与构建请参阅[技能维护说明](skills/README.md#资源维护与构建)和[自动检查配置](.github/workflows/tests.yml)。自动检查覆盖当前集合、共有库、界面、布局及历史工具回归。行为试用按变化选取任务，以完整交付为标准，技能发现与读取只用于诊断。见[轻量行为测试方案](doc/40-版本实施方案/2026-11-04-核心技能轻量行为测试方案.md)。
-- 持续工作时，维护必要的本地记录，接续时读回。目标、解释和方案可按需采用 5W2H 提问法，需要安排执行时可用[执行计划](skills/507-step-plan/SKILL.md)。技能分层、会话分层与验收职责分别见[术语表](GLOSSARY.md#会话分层与验收职责)。
-- 参与项目请先看[仓内规范](AGENTS.md)、[贡献指南](CONTRIBUTING.md)和[安全说明](SECURITY.md)。[全局规则示例](templates/AGENTS.global.example.md)供按需参考。项目采用 [MIT 许可证](LICENSE)。
+- 检查与构建请参阅[技能维护说明](skills/README.md#资源维护与构建)和[自动检查配置](.github/workflows/tests.yml)。自动检查覆盖当前集合、共有库、界面和布局。行为试用按变化选取任务，以完整交付为标准，技能发现与读取只用于诊断。见[轻量行为测试方案](doc/40-版本实施方案/2026-11-04-核心技能轻量行为测试方案.md)。
+- 接手本仓工作先看[项目状态](PROGRESS.md)，按[文档先行](AGENTS.md#文档先行)核对决定及理由。想知道一项变化写在哪里，见[文档分工](doc/README.md#文档层级与归属)。技能怎样分工和执行时提供多少指导，分别见[技能分层](GLOSSARY.md#会话分层与验收职责)与[内容分层](GLOSSARY.md#分层与共有资源)。
+- 目标、解释和方案可按需采用 5W2H 提问法，需要安排执行时可用[执行计划](skills/507-step-plan/SKILL.md)。
+- 参与项目请先看[仓内规范](AGENTS.md)、[贡献指南](CONTRIBUTING.md)和[安全说明](SECURITY.md)。[全局规则示例](templates/AGENTS.global.example.md)只提供通用做法，不含个人与宿主设置，全文可在 1,500 字符内复制。项目采用 [MIT 许可证](LICENSE)。
 
 源码更新、正式发布、本机安装和行为试用分别记录。正式版本见[发布页](https://github.com/ssdiwu/507-skills/releases)与[变更日志](CHANGELOG.md)。

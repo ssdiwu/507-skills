@@ -10,6 +10,12 @@
 
 每个技能入口仍显示最低完整合同：触发、必要输入、允许修改或外部动作、产物、验收、失败与返回。共有方法说明何时读取、读取后做什么；关键权限和结束条件不能只出现在一份可能未被读取的参考中。
 
+### 从当前任务开始阅读
+
+接手者从[项目状态](PROGRESS.md)找到当前问题、已确认方向、尚未决定的取舍与下一步。需要判断能否动手时看[仓内规则](AGENTS.md#文档先行)与当前授权，核对结果看[规格](spec/技能分层与共有资源.md#内容分层的目标与验收)，重新评估选择时看[设计理由](doc/10-架构与运行/技能分层设计依据.md#为什么按需提供指导)。历史试用保留当时的前提和证据范围。
+
+呈现指导时让读者分清必守条件与可选做法。例如“只测时不得修产品”应在做决定时可见，怎样定位失败原因可在需要排障时展开。按任务提供信息，不要求读者先给自己的能力分级。
+
 ## 名称与状态表达
 
 本库主要技能用 `507-` 加一个英文词，中文展示名用 `507-` 加三个汉字；次要技能用两个英文词，词间用连字符分隔，中文展示名用四个汉字，前缀相同。 地图从任务跑道进入，技能、接力配方和历史去向都可按需查看。
@@ -27,23 +33,20 @@
 
 本库 Markdown 没有统一网页样式或跨媒介视觉参数。具体产品及独立理解网站沿其自身设计与运行合同，不因本文件出现而替换现有界面。
 
-## 历史专项产物的设计依据
+## 载体与工作入口
 
-以下链接用于对应旧版专项产物的设计追溯，保留其原范围；当前技能与工具选择以[现行入口](skills/README.md)为准。
-
-| 对象 | 独立设计与行为依据 |
+| 读者需要什么 | 设计和验证依据 |
 | --- | --- |
-| 视觉幻灯片 | [PPT 三轴设计系统](https://github.com/ssdiwu/507-skills/blob/a4c28d19bfea418333ff1487a958d33b797f2308/archive/legacy/write/507-ppt/references/design-system.md) |
-| 小红书图文与本地工作台 | [现行产品规格](spec/507-rednote.md)、[视觉表达](https://github.com/ssdiwu/507-skills/blob/a4c28d19bfea418333ff1487a958d33b797f2308/archive/legacy/write/507-rednote/references/styles.md) |
-| 产品界面交付 | [现行工程入口](skills/507-build/SKILL.md)与[旧 507-ui 合同](https://github.com/ssdiwu/507-skills/blob/a4c28d19bfea418333ff1487a958d33b797f2308/archive/legacy/code/507-ui/SKILL.md)；实际项目的 DESIGN 与规格继续作为权威 |
-| 视频制作 | [制作合同](https://github.com/ssdiwu/507-skills/blob/a4c28d19bfea418333ff1487a958d33b797f2308/archive/legacy/write/507-video/references/production-contract.md)及对应作品已确认的视觉／声音依据 |
-| 可视化理解与比较 | [507-visual-explain](skills/507-visual-explain/SKILL.md)及[旧版载体检查](https://github.com/ssdiwu/507-skills/blob/a4c28d19bfea418333ff1487a958d33b797f2308/archive/legacy/common/507-visualize/references/delivery-and-checks.md) |
+| 把成熟内容做成演示稿、图文或音视频 | [换载体](skills/507-adapt/SKILL.md) · [呈现方式](skills/507-adapt/references/presentation.md) · [文件核验](lib/components/tools/export/media-adapters.md) |
+| 确定产品界面方向、交付真实界面 | [设计选择](skills/507-design/SKILL.md) · [工程实现](skills/507-build/SKILL.md) |
+| 看懂不同选项或一条操作路径 | [图解表达](skills/507-visual-explain/SKILL.md) · [功能地图](skills/507-product-map/SKILL.md) |
+| 体验尚未接通的界面设想 | [模拟演示](skills/507-ui-demo/SKILL.md)，明确模拟范围并另验真实产品 |
 
 共用设计不把 PPT、图文、视频与产品 UI 统一成一套配色、组件或数值。修订阅读体验时同步受影响的导航和具体规格，验证真实阅读动作；文档完成不证明呈现已经实现。
 
 ## 当前体系的导航
 
-默认先展示当前实现清单、各自的采用条件与共有资源，并分别标明源码候选与实际安装版本。旧30来源、上一轮19／11提案和前期35个概念位置保留独立历史状态，不让读者误认为是当前活动入口。点击共有方法展示真实消费者、采用条件、原子与来源，不能把7个方法画成强制串行流程。
+先展示现行入口、适用条件与共有资源。源码、安装版本和本次实际使用分开标明。查看一个共有方法时可以找到它的使用者及采用条件，避免把并列的方法误读成固定流程。
 
 [首页地图](README.md#技能应用地图)把四类工作、主要技能和配合能力放在一张图里。读者可展开文字索引直接读任一技能。图中的连线表示配合，任务先后关系另用具体例子解释。
 

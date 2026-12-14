@@ -19,3 +19,7 @@ python3 <共有库>/components/tools/checks/state_diff.py --baseline baseline.js
 ```
 
 exit0为给定字段范围通过，exit1为拒绝，exit2为输入错误。身份变化、备注语义、来源关联、条件、接受及许可仍分别检查；将具体拒绝回候选修正。政策与字段PASS不替代当前授权真实性。
+
+## 制作任务页
+
+需要共同查看任务、依赖、进度或阻塞时，用[任务视图脚本](../../../lib/components/tools/projections/task_view.py)按[使用说明](../../../lib/components/tools/projections/task-view.md)校验过程记录和字段约定。新建页面按[任务页方法](../../../lib/methods/design/task-page.md)组织，原记录持有状态。已有生成页沿原入口重生成，失败时保留上一版并注明所用来源。

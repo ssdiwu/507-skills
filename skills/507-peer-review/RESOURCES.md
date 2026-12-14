@@ -10,12 +10,19 @@
   "files": [
     "RESOURCES.md",
     "SKILL.md",
-    "agents/openai.yaml"
+    "agents/openai.yaml",
+    "references/authorship-review.md"
   ],
   "uses": [
     "lib/README.md",
     "lib/components/tools/checks/check-run.md",
     "lib/components/tools/checks/check_run.py",
+    "lib/components/tools/checks/check_verbatim.py",
+    "lib/components/tools/checks/pptx-diff.md",
+    "lib/components/tools/checks/pptx_diff.py",
+    "lib/components/tools/export/artifact_receipt.py",
+    "lib/components/tools/export/artifact-receipt.md",
+    "lib/components/tools/checks/text-checks.md",
     "lib/methods/writing/artifact-contract.md",
     "lib/methods/writing/author-and-source.md",
     "lib/methods/evidence-and-decisions/authority-and-return.md",

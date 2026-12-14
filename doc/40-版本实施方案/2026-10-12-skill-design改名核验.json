@@ -33,8 +33,7 @@
     "enabledEntriesPerLocation": 17,
     "renamedEntryEnabled": true,
     "retiredOldEntryPresent": false,
-    "installedFileHashesMatched": 162,
-    "legacySourcesRetained": true
+    "installedFileHashesMatched": 162
   },
   "naturalBusinessSelectionVerified": false,
   "historicalNamesAndSnapshotsRetained": true,

@@ -14,7 +14,6 @@ import tempfile
 from urllib.parse import unquote, urlsplit
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
-SKILL_NAMES = {'507-skill','507-what','507-reframe','507-explain','507-design','507-create','507-track','507-source-material','507-adapt','507-behavior-spec','507-build','507-peer-review','507-work-issue','507-task-dispatch','507-version-deliver','507-work-retro','507-setup','507-audit','507-product-map','507-clean','507-step-plan','507-visual-explain','507-ui-demo','507-domain-model','507-case-synthesis'}
 DISPOSITIONS = 'lib/catalog/registry/skill-dispositions.json'
 ENTRY_DOCUMENTS = (
     'AGENTS.md',
@@ -30,7 +29,6 @@ ENTRY_DOCUMENTS = (
     'lib/README.md',
     'doc/README.md',
     'spec/README.md',
-    'spec/507-rednote.md',
     'spec/技能分层与共有资源.md',
     'scripts/codex-maintenance-hooks.md',
 )
@@ -105,15 +103,29 @@ def metadata_scalar(raw):
         return raw[1:-1].replace("''", "'")
     return raw.split(' #',1)[0].strip()
 
+def skill_names(entries):
+    """Read identities once from the manifest, independently of the current count."""
+    if not isinstance(entries, list) or not entries or not all(isinstance(e, dict) for e in entries):
+        raise PackageError('Skill entries must be a nonempty list of objects')
+    names = set()
+    for entry in entries:
+        name, role = entry.get('name'), entry.get('role')
+        pattern = r'507-[a-z]+' if role == 'main' else r'507-[a-z]+-[a-z]+'
+        if role not in ('main', 'secondary') or not isinstance(name, str) or not re.fullmatch(pattern, name):
+            raise PackageError(f'Invalid skill role or name: {role!r} {name!r}')
+        if name in names:
+            raise PackageError('Duplicate skill identity: ' + name)
+        names.add(name)
+    return names
+
+
 def load_manifest(root):
     config=json.loads(within(root,'packages.json',True).read_text(),object_pairs_hook=pairs)
     if not isinstance(config,dict):raise PackageError('Package manifest must be an object')
     if config.get('schema')!=3 or config.get('system')!='507-layered-capabilities' or config.get('sharedRoot')!='lib':
         raise PackageError('Expected collection schema 3 with per-skill RESOURCES.md declarations')
     entries=config.get('skills',[])
-    if not isinstance(entries,list) or not all(isinstance(e,dict) for e in entries):raise PackageError('Skill entries must be objects')
-    if len(entries)!=len(SKILL_NAMES) or {e.get('name') for e in entries}!=SKILL_NAMES:
-        raise PackageError('Unknown, duplicate or missing skill identity')
+    names = skill_names(entries)
     shared=config.get('sharedFiles',[])
     if not isinstance(shared,list) or not all(isinstance(p,str) for p in shared) or len(shared)!=len(set(shared)):
         raise PackageError('Invalid shared file inventory')
@@ -128,7 +140,7 @@ def load_manifest(root):
     extras=[p.name for p in skill_root.iterdir() if p.is_symlink() or (p.is_file() and p.name!='README.md')]
     if extras:raise PackageError('Undeclared files/materials in skills root: '+str(sorted(extras)))
     observed={p.name for p in within(root,'skills').iterdir() if p.is_dir()}
-    if observed!=SKILL_NAMES: raise PackageError('Undeclared skill directory')
+    if observed!=names: raise PackageError('Undeclared or missing skill directory: '+str(sorted(observed ^ names)))
     entries=library_module(root).resource_entries(root, config)
     for entry in entries:
         name=entry['name']
@@ -175,13 +187,16 @@ def validate_package(base,name,collection_root=None,declared=None,uses=None):
         raise PackageError('Metadata identity differs from actual default_prompt')
     if collection_root is None:
         raise PackageError('Explicit shared library dependency is required; use the collection layout skills/ + lib/')
+    # A host may expose the collection through a root alias. Compare canonical paths.
+    base, collection_root = base.resolve(), collection_root.resolve()
     common_hashes={digest(p.read_bytes().strip()) for p in (collection_root/'lib').rglob('*.md')
                    if not {'node_modules','dist','tests','__pycache__'}&set(p.relative_to(collection_root/'lib').parts)}
+    links = {}
     for rel,raw in payload.items():
         if rel.endswith('.md') and digest(raw.strip()) in common_hashes:
             raise PackageError(name+': verbatim shared text copy is prohibited: '+rel)
         if not rel.endswith('.md'):continue
-        for link,line in markdown_links(raw.decode()):
+        for link,line,readable in markdown_targets(raw.decode()):
             parsed=urlsplit(link)
             if parsed.scheme in EXTERNAL_LINK_SCHEMES:continue
             if parsed.scheme or parsed.netloc or parsed.path.startswith('/'):
@@ -192,10 +207,27 @@ def validate_package(base,name,collection_root=None,declared=None,uses=None):
                 raise PackageError(f'Reference escapes collection: {rel}:{line} -> {link}')
             if not target.is_file():
                 raise PackageError(f'Missing collection reference: {rel}:{line} -> {link}')
+            if readable and (rel == 'SKILL.md' or rel.startswith('references/')):
+                links.setdefault(rel, set()).add(target)
             if uses is not None and target.is_relative_to(collection_root/'lib'):
                 dependency=target.relative_to(collection_root).as_posix()
                 if dependency not in uses:
                     raise PackageError(f'{name}: Undeclared direct shared reference: {dependency} in {rel}:{line}')
+    # Follow only the skill's own documents. Neither RESOURCES nor an index is a reading path.
+    reachable = set()
+    pending = ['SKILL.md']
+    while pending:
+        for target in links.get(pending.pop(), ()):
+            if target in reachable:
+                continue
+            reachable.add(target)
+            if target.is_relative_to(base / 'references'):
+                pending.append(target.relative_to(base).as_posix())
+    required = {base / path for path in payload if path.startswith('references/')}
+    required.update(collection_root / path for path in (uses or ()) if path.startswith('lib/methods/'))
+    unreachable = sorted(path.relative_to(collection_root).as_posix() for path in required - reachable)
+    if unreachable:
+        raise PackageError(f'{name}: unreachable from SKILL.md: {unreachable}')
     return payload
 
 def library_module(root):
@@ -256,13 +288,18 @@ def link_parser():
 
 
 def markdown_links(text):
+    for url, line, _ in markdown_targets(text):
+        yield url, line
+
+
+def markdown_targets(text):
     for block in link_parser().parse(text):
         if block.type != 'inline':
             continue
         for token in block.children:
             if token.type in ('link_open', 'image') and 'line_offset' in token.meta:
                 attribute = 'src' if token.type == 'image' else 'href'
-                yield token.attrs[attribute], block.map[0] + token.meta['line_offset'] + 1
+                yield token.attrs[attribute], block.map[0] + token.meta['line_offset'] + 1, token.type == 'link_open'
 
 
 def project_instruction_documents(root):
@@ -330,12 +367,64 @@ def check(root,entries=None):
     check_skill_index_and_map(root)
     return payload
 
+def collection_fingerprint(records):
+    return digest(json.dumps(records, sort_keys=True, separators=(',', ':')).encode())
+
+
+def verify_bundle(root, expected=None):
+    """Verify a clean extracted collection as data. Do not import its Python files."""
+    if expected is not None and not re.fullmatch(r'[a-f0-9]{64}', expected):
+        raise PackageError('Expected a lowercase SHA-256 collection fingerprint')
+    manifest = json.loads(within(root, 'bundle.json', True).read_bytes(), object_pairs_hook=pairs)
+    if (not isinstance(manifest, dict) or set(manifest) != {'schema', 'system', 'layout', 'files', 'fingerprint'}
+            or type(manifest['schema']) is not int or manifest['schema'] != 3
+            or manifest['system'] != '507-layered-capabilities' or manifest['layout'] != 'skills/ + one lib/'):
+        raise PackageError('Invalid collection manifest')
+    records = manifest['files']
+    if (not isinstance(records, dict) or 'packages.json' not in records or 'lib/catalog/catalog.json' not in records
+            or not any(re.fullmatch(r'skills/507-[a-z-]+/SKILL\.md', name) for name in records)
+            or not all(isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value)
+                       for value in records.values())):
+        raise PackageError('Invalid file inventory')
+    fingerprint = collection_fingerprint(records)
+    if manifest['fingerprint'] != fingerprint or expected is not None and expected != fingerprint:
+        raise PackageError('Collection fingerprint mismatch')
+
+    # Walk actual files instead of using untrusted manifest paths for reads.
+    seen = set()
+    pending = [root]
+    while pending:
+        for path in pending.pop().iterdir():
+            rel = path.relative_to(root).as_posix()
+            if path.is_symlink():
+                raise PackageError('Symlink not allowed: ' + rel)
+            if path.is_dir():
+                pending.append(path)
+            elif not path.is_file():
+                raise PackageError('Unexpected special file: ' + rel)
+            elif rel != 'bundle.json':
+                if rel not in records:
+                    raise PackageError('Unexpected file: ' + rel)
+                sha = hashlib.sha256()
+                with path.open('rb') as stream:
+                    for block in iter(lambda: stream.read(1024 * 1024), b''):
+                        sha.update(block)
+                if sha.hexdigest() != records[rel]:
+                    raise PackageError('File digest mismatch: ' + rel)
+                seen.add(rel)
+    missing = records.keys() - seen
+    if missing:
+        raise PackageError('Missing file: ' + min(missing))
+    return {'status': 'PASS', 'action': 'verify', 'fingerprint': fingerprint,
+            'files': len(seen), 'expectedMatched': expected is not None}
+
+
 def build(root,output=None):
     payload=check(root)
     for rel in ['packages.json','lib/catalog/catalog.json']:
         payload[rel]=within(root,rel,True).read_bytes()
     records={rel:digest(raw) for rel,raw in payload.items()}
-    fingerprint=digest(json.dumps(records,sort_keys=True,separators=(',',':')).encode())
+    fingerprint=collection_fingerprint(records)
     manifest={'schema':3,'system':'507-layered-capabilities','layout':'skills/ + one lib/','fingerprint':fingerprint,'files':records}
     raw=(json.dumps(manifest,ensure_ascii=False,indent=2,sort_keys=True)+'\n').encode()
     output=Path(output).absolute() if output else Path.cwd()/'dist'
@@ -363,18 +452,22 @@ def build(root,output=None):
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['check','build'])
+    parser.add_argument('action',choices=['check','build','verify'])
+    parser.add_argument('--expected',help='Trusted collection fingerprint for verify')
     parser.add_argument('--root',type=Path,default=DEFAULT_ROOT)
     parser.add_argument('--output',type=Path)
     args=parser.parse_args(argv);root=args.root.resolve()
     if args.output and args.action!='build':parser.error('--output is only valid for build')
+    if args.expected is not None and args.action!='verify':parser.error('--expected requires verify')
     try:
-        if args.action=='build':
+        if args.action=='verify':
+            result=verify_bundle(root,args.expected)
+        elif args.action=='build':
             path,record=build(root,args.output);result={'status':'PASS','action':'build','path':str(path),'fingerprint':record['fingerprint'],'files':len(record['files']),'sharedCopies':0}
         else:
-            data=check(root);result={'status':'PASS','action':'check','skills':len(SKILL_NAMES),'files':len(data),'sharedCopies':0}
+            entries=load_manifest(root);data=check(root,entries);result={'status':'PASS','action':'check','skills':len(entries),'files':len(data),'sharedCopies':0}
         print(json.dumps(result,ensure_ascii=False));return 0
-    except (PackageError,OSError,ValueError,KeyError,TypeError,UnicodeError,SyntaxError) as error:
+    except (PackageError,OSError,ValueError,KeyError,TypeError,UnicodeError,SyntaxError,RecursionError) as error:
         print(json.dumps({'status':'FAIL','action':args.action,'error':str(error)},ensure_ascii=False),file=sys.stderr);return 1
 
 if __name__=='__main__':raise SystemExit(main())

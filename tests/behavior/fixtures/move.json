@@ -1,0 +1,5 @@
+{
+  "README.md": "已决定帮助页从 start.md 移到 help.md。仅 index.md 作为站内入口，外部旧地址须保留一个能到新页的链接。\n",
+  "start.md": "# 帮助\n按绿色按钮。\n",
+  "index.md": "[操作帮助](start.md)\n"
+}

@@ -1,4 +1,4 @@
 interface:
   display_name: "507-独立审查"
-  short_description: "由未参与实施的人只读审查指定交付，核对已确认要求、质量风险和实际证据。"
-  default_prompt: "使用 $507-peer-review 独立只读审查指定交付或提示与指令，交付有定位依据的发现与验证限制。"
+  short_description: "独立只读判断能否放行。用同范围的证据区分反例、已通过和待核。"
+  default_prompt: "使用 $507-peer-review 按约定的材料或实物独立只读审查。修订时核对前后差异，说明能否验收、证据和缺口。"

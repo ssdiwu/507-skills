@@ -8,6 +8,8 @@
 
 工具与方法由各技能直接引用，无技能内执行副本。来源、参数和运行见[组件合同](visual/visual-components.md)、[运行合同](visual/visual-runtime.md)、[逐技能关系](../catalog/skill-resource-map.md)。原 Python render_artifact 与 visual_blocks 已退出活动实现；上一轮示例与回执保留历史身份。
 
+[工作区计数器](tools/checks/workspace_inventory.py)在获准的本地范围只读统计文件、目录和链接，默认单层。需要把完整分组与实际目录对账时，用 [`--groups-stdin`](../../skills/507-clean/references/workspace-cleanup.md#完整清单的分组核对)。只核数量与覆盖，不判定删除。需要核已约定的输出、分步顺序或清理后的路径状态时，使用[交付检查器](tools/checks/delivery-check.md)。
+
 ## 状态比较与现有用法
 
 `state_diff.py`是`artifact.check`的一个确定性适配：按选定政策比较两份记录快照，报告实际字段变化、身份变化与拒绝原因。仅用Python标准库，只读三个输入文件，JSON写到标准输出，不访问网络、不写业务、不安装技能，也不授予平台权限。它可独立使用；`507-track` 通过清单直接引用这一份实现。
@@ -57,7 +59,7 @@ reference-date由调用方给定，可选，仅比较支持的YYYY-MM-DD日历�
 
 - `check_run.py`（见[调用说明](tools/checks/check-run.md)）接受--argv-json、--cwd、--log-dir、--timeout及可重复--source，记录一个真实检查命令、退出/超时、日志指纹及源前后。目录已存在拒绝覆盖。退出0/1/2分别是命令成功、命令失败、准备/运行输入错误；选择断言、业务判定与授权仍由消费者承担。
 - React 导出入口接受 `--input` 或 `--example` 与新的 `--out-dir`，生成离线 HTML、原输入与指纹清单。来源、有限数值和未知由同一模型校验，输出不覆盖。
-- check_prose.py、check_spoken.py从已发布forge原样提取为唯一源，接受文本路径与--json；只读提示，不自动重写或裁决接受。原算法与断言保留，旧目录继续作为来源/回退，尚未退出旧技能。
+- `check_prose.py` 和 `check_spoken.py` 接受文本路径与 `--json`，提供只读提醒。它们不自动改稿，也不能代替作者判断。
 
 Python 呈现与检查脚本使用标准库。React 场景依赖按共有图解组件和锁文件核对。共有说明 text-checks.md 和设计提示按清单直接引用。字段变更的语义与授权由调用者核对。源码仓库的组件回归命令见上文。
 
@@ -69,7 +71,9 @@ Python 呈现与检查脚本使用标准库。React 场景依赖按共有图解�
 
 ## 当前库投影与实际成品回执
 
-[library_view](tools/projections/library-view.md)按显式维护清单输出当前实现、旧30处置与待补；[artifact_receipt](tools/export/artifact-receipt.md)记录实际文件身份与所列结构，媒体制作沿[工具适配](tools/export/media-adapters.md)。前者不判业务效果，后者不判渲染、语义或接受。精确消费者以catalog与packages为准。
+[演示文稿对照](tools/checks/pptx-diff.md)用 [pptx_diff.py](tools/checks/pptx_diff.py) 核对原稿及候选的页面、使用中的版式、媒体与演示设置，定位需按委托复核的变化。独立审查只读指定文件。不能据此推断已获授权或放映通过。
+
+[library_view](tools/projections/library-view.md)按显式维护清单输出当前实现、名称迁移与待验证事项；[artifact_receipt](tools/export/artifact-receipt.md)记录实际文件身份与所列结构，媒体制作沿[工具适配](tools/export/media-adapters.md)。前者不判业务效果，后者不判渲染、语义或接受。精确消费者以catalog与packages为准。
 
 library_view另提供按名查询：`--index-file`配合`--lookup`只读一个生成声明索引，返回当前、旧来源或未知，退出分别为0／1，输入错误为2。查询可在单包外移后运行，不访问作者清单、兄弟技能、安装目录或网络。`--emit-index`是维护者的源投影模式，需要显式的四项源输入；打包检查核索引与现行声明一致，不能用旧快照冒充当前入口。两个模式与权限界限见[合同](tools/projections/library-view.md)。
 

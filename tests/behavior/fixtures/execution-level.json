@@ -1,0 +1,4 @@
+{
+  "level.py": "def panel(n):\n    return \"层 \" + str(n or \"待定\")\n\ndef receipt(n):\n    return \"票 \" + str(n or \"待定\")\n\ndef ping(n):\n    return bool(n)\n",
+  "约定.md": "楼层 0 有效。所有展示都保留前缀。未填（None 和空字符串）仍按原样显示。通知另用原来的判断。\n"
+}

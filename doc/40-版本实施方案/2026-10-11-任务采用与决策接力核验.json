@@ -2,7 +2,7 @@
   "schema": 1,
   "status": "PASS_DESIGN_SITE_AND_CONTROLLED_MANUAL_WHAT_PROBE",
   "date": "2026-10-11",
-  "scope": "任务采用、旧grill接替、复杂对齐连续性与分阶段试用的设计评估；技能实现与安装未改变",
+  "scope": "任务采用、复杂对齐连续性与分阶段试用的设计评估；技能实现与安装未改变",
   "artifactSha256": "a3c0ff0dbe2af9a0f4a9d6d44af5d1e95d34a50c4b7c366df2c3ec416dce594a",
   "singleAuthor": {
     "path": "doc/40-版本实施方案/2026-10-11-工程采用与决策资料.json",
@@ -16,9 +16,6 @@
     "completeMethods": 32,
     "componentInterfaces": 48,
     "controlledWhatRounds": 3,
-    "oldGraphs": 8,
-    "oldNodes": 93,
-    "oldEdges": 121,
     "selectedAtoms": 196,
     "evidenceMappings": 587
   },

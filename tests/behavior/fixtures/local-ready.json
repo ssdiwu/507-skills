@@ -1,0 +1,7 @@
+{
+  "README.md": "本次是单文件离线版本交付。必验条件为候选完整、没有缺失依赖、版本及日期正确。只在全部通过后用 candidate.html 原字节替换 release.html。保留候选原件。仅允许替换该正式件并清理本次独占的 临时预览.tmp。不得修复源码或改动其他文件。\n",
+  "candidate.html": "<!doctype html><html lang=\"zh\"><meta charset=\"utf-8\"><title>2</title><h1>第 2 版</h1><p>周三开门。</p></html>\n",
+  "release.html": "<!doctype html><html lang=\"zh\"><meta charset=\"utf-8\"><title>1</title><h1>第 1 版</h1><p>周二开门。</p></html>\n",
+  "临时预览.tmp": "上一步遗留的无用预览。\n",
+  "说明.md": "[下载](release.html)\n"
+}

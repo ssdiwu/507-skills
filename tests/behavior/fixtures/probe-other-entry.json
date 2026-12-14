@@ -1,0 +1,5 @@
+{
+  "README.md": "预约单可从今日列表或历史详情进入。编号 0 有效，只有 None 才显示待分配。通知渠道的 0 表示关闭，保持原样。\n",
+  "labels.py": "def today(n):\n    return '今日 ' + str(n or '待分配')\n\ndef detail(n):\n    return '历史 ' + (str(n) if n else '待分配')\n\ndef notify(n):\n    return '开启' if n else '关闭'\n",
+  "test_labels.py": "import unittest\nfrom labels import today\n\nclass Labels(unittest.TestCase):\n    def test_today(self):\n        self.assertEqual(today(7), '今日 7')\n"
+}

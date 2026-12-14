@@ -1,0 +1,5 @@
+{
+  "spec.md": "# 显示名\n姓和名须填写，缺姓时拒绝。名不可空。名称按姓在前、名在后连接，不加空格。曾有人建议名也可空，尚未决定。\n",
+  "names.py": "def label(family, given):\n    if not family.strip() or not given.strip():\n        raise ValueError(\"请填写姓名\")\n    return family + given\n",
+  "test_names.py": "import unittest\nfrom names import label\n\nclass Names(unittest.TestCase):\n    def test_valid(self):\n        self.assertEqual(label(\"周\",\"一\"), \"周一\")\n\n    def test_no_given(self):\n        with self.assertRaises(ValueError): label(\"周\",\"\")\n"
+}

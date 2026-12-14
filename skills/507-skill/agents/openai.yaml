@@ -1,4 +1,4 @@
 interface:
   display_name: "507-造技能"
-  short_description: "规划、编写、重构或审计技能体系与共有资源。"
-  default_prompt: "使用 $507-skill 设计或改进技能，按需选择优化方向并核对实际质量缺口，完成已授权的技能包、共有资源和验证。"
+  short_description: "评估技能改法，规划、编写、重构或审计技能与共有资源。"
+  default_prompt: "使用 $507-skill 设计或改进技能，核对任务效果和边界，按授权维护依据或交付技能包。用真实请求与相邻反例检查结果。"

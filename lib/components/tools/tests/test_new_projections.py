@@ -46,11 +46,11 @@ class ActualFileTests(unittest.TestCase):
 class LibraryTests(unittest.TestCase):
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)/'author';self.root.mkdir()
-  for path,body in [('skills/a/SKILL.md','---\nname: a\ndescription: A\n---\n'),('skills/a/agents/openai.yaml','interface:\n'),('archive/legacy/common/old/SKILL.md','legacy'),('lib/methods/m.md','method'),('skills/a/references/shared/m.md','copy')]:
+  for path,body in [('skills/a/SKILL.md','---\nname: a\ndescription: A\n---\n'),('skills/a/agents/openai.yaml','interface:\n'),('doc/90-归档/技能/old/SKILL.md','---\nname: old\n---\n'),('lib/methods/m.md','method'),('skills/a/references/shared/m.md','copy')]:
    p=self.root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(body)
   self.packages={'skills':[{'name':'a','role':'main','source':'skills/a','files':['SKILL.md','agents/openai.yaml'],'shared':[{'source':'lib/methods/m.md','target':'references/shared/m.md'}]}]}
   self.catalog={'methods':[{'source':'lib/methods/m.md','consumers':[{'skillId':'a'}]}],'components':[]}
-  self.disp={'date':'2026-10-13','legacy':[{'id':'old','group':'common','verification':'not business tested','dropped':[],'source':'archive/legacy/common/old/SKILL.md','decision':'merge','reason':'shared','retained':['action'],'targets':['lib/methods/m.md'],'consumers':['a']}],'pending':[],'historicalPlanning':{}}
+  self.disp={'schema':3,'date':'2026-12-13','retired':[{'id':'old','group':'retired','verification':'not business tested','dropped':[],'source':'doc/90-归档/技能/old/SKILL.md','decision':'merge','reason':'shared','retained':['action'],'targets':['lib/methods/m.md'],'consumers':['a']}],'pending':[]}
  def tearDown(self):self.temp.cleanup()
  def run_projection(self):
   for name,data in [('packages',self.packages),('catalog',self.catalog),('decisions',self.disp)]:
@@ -79,24 +79,33 @@ class LibraryTests(unittest.TestCase):
   self.catalog['methods'].append({'source':method,'consumers':['a']})
   kinds={row['source']:row['kind'] for row in self.run_projection()['resources']}
   self.assertEqual((kinds[method],kinds[guide]),('methods','references'))
- def test_legacy_missing_item_is_not_a_complete_map(self):
-  self.disp['legacy']=[]
-  with self.assertRaisesRegex(ValueError,'exact source'):self.run_projection()
- def test_frozen_inventory_works_without_git_and_rejects_missing_or_malformed_contracts(self):
-  path=self.disp['legacy'][0]['source'];digest=library.sha((self.root/path).read_bytes())
-  shutil.rmtree(self.root/'archive');snapshot={'revision':'a'*40,'contracts':{path:digest}}
-  self.disp.update(schema=2,legacySnapshot=snapshot)
-  origin=library.skill_index(self.run_projection())['legacy'][0]
-  self.assertEqual((origin['sourceRevision'],origin['sourceSha256']),(snapshot['revision'],digest))
-  snapshot['contracts'][path]='invalid'
-  with self.assertRaisesRegex(ValueError,'invalid legacy snapshot'):self.run_projection()
-  snapshot['contracts']={path:digest};self.disp['legacy']=[]
-  with self.assertRaisesRegex(ValueError,'exact source'):self.run_projection()
+ def test_empty_migrations_work_without_git_or_an_archive(self):
+  self.disp['retired']=[]
+  shutil.rmtree(self.root/'doc')
+  view=self.run_projection()
+  self.assertEqual(view['legacy'],[])
+  index=library.skill_index(view)
+  self.assertEqual(self.query('a',index).returncode,0)
+  self.assertEqual(self.query('old',index).returncode,1)
+ def test_only_explicit_disposition_fields_and_schema_are_accepted(self):
+  for update in ({'schema':2},{'schema':3.0},{'extra':{}},{'legacy':[]},{'date':''}):
+   with self.subTest(update=update):
+    original=self.disp
+    self.disp={**original,**update}
+    with self.assertRaisesRegex(ValueError,'disposition'):self.run_projection()
+    self.disp=original
+ def test_pending_capability_requires_current_unique_consumers(self):
+  row={'id':'validation','title':'actions','scope':'local','status':'pending','kind':'validation','consumers':['a']}
+  self.disp['pending']=[row]
+  self.assertEqual(self.run_projection()['pending'],[row])
+  for values in [['missing'],['a','a'],[],['old'],[None]]:
+   row['consumers']=values
+   with self.assertRaisesRegex(ValueError,'pending'):self.run_projection()
  def test_undeclared_consumer_is_refused(self):
   self.catalog['methods'][0]['consumers']=[{'skillId':'unknown'}]
   with self.assertRaisesRegex(ValueError,'consumers differ'):self.run_projection()
  def test_retained_action_requires_an_actual_source(self):
-  self.disp['legacy'][0]['targets']=['lib/methods/no.md']
+  self.disp['retired'][0]['targets']=['lib/methods/no.md']
   with self.assertRaisesRegex(ValueError,'missing source'):self.run_projection()
  def test_catalog_missing_or_duplicate_resource_is_refused(self):
   record=self.catalog['methods'][0]
@@ -104,13 +113,13 @@ class LibraryTests(unittest.TestCase):
    self.catalog['methods']=entries
    with self.assertRaisesRegex(ValueError,'catalog must exactly'):self.run_projection()
  def test_legacy_identity_and_source_must_match(self):
-  self.disp['legacy'][0]['source']='lib/methods/m.md'
-  with self.assertRaisesRegex(ValueError,'match identity'):self.run_projection()
+  self.disp['retired'][0]['source']='lib/methods/m.md'
+  with self.assertRaisesRegex(ValueError,'archived identity'):self.run_projection()
  def test_root_readme_is_not_a_consumed_capability(self):
-  (self.root/'README.md').write_text('map');self.disp['legacy'][0]['targets']=['README.md']
+  (self.root/'README.md').write_text('map');self.disp['retired'][0]['targets']=['README.md']
   with self.assertRaisesRegex(ValueError,'no declared current'):self.run_projection()
  def test_required_web_field_is_not_optional(self):
-  del self.disp['legacy'][0]['dropped']
+  del self.disp['retired'][0]['dropped']
   with self.assertRaisesRegex(ValueError,'legacy field'):self.run_projection()
  def test_duplicate_keys_are_refused(self):
   with self.assertRaisesRegex(ValueError,'duplicate JSON'):json.loads('{"x":1,"x":2}',object_pairs_hook=library.pairs)
@@ -118,9 +127,24 @@ class LibraryTests(unittest.TestCase):
  def add_retired(self):
   archive=self.root/'doc/90-归档/技能/retired/SKILL.md'
   archive.parent.mkdir(parents=True);archive.write_text('---\nname: retired\ndescription: Previous writer\n---\n')
-  row={**self.disp['legacy'][0],'id':'retired','group':'retired','source':'doc/90-归档/技能/retired/SKILL.md'}
-  self.disp['retired']=[row]
+  row={**self.disp['retired'][0],'id':'retired','group':'retired','source':'doc/90-归档/技能/retired/SKILL.md'}
+  self.disp['retired'].append(row)
   return row,archive
+ def test_migrated_release_name_uses_only_the_declared_path_and_current_target(self):
+  row=self.disp['retired'][0]
+  shutil.rmtree(self.root/'doc')
+  row.update(source='skills/old/SKILL.md',sourceRevision='d'*40,sourceSha256='c'*64)
+  run=self.query('old')
+  self.assertEqual(run.returncode,0,run.stderr)
+  self.assertEqual(json.loads(run.stdout)['legacyOrigin']['source'],row['source'])
+  for key,value in [('source','elsewhere/old/SKILL.md'),('source','next/skills/old/SKILL.md'),('source','skills/other/SKILL.md'),
+                    ('sourceRevision',''),('sourceSha256','not a digest'),('group','wrong')]:
+   with self.subTest(key=key,value=value):
+    saved=row[key];row[key]=value
+    with self.assertRaisesRegex(ValueError,'release source'):self.run_projection()
+    row[key]=saved
+  row['targets']=['lib/methods/unknown.md']
+  with self.assertRaisesRegex(ValueError,'missing source'):self.run_projection()
  def test_retired_entry_resolves_without_becoming_an_active_entry(self):
   self.add_retired();view=self.run_projection();index=library.skill_index(view)
   self.assertEqual(view['implementation']['entrypoints'],1)
@@ -140,9 +164,9 @@ class LibraryTests(unittest.TestCase):
   self.assertEqual(result['legacyOrigin']['sourceRevision'],'a'*40)
   self.disp['historicalAliases'][0]['source']='code/other/SKILL.md'
   with self.assertRaisesRegex(ValueError,'historical alias snapshot'):self.run_projection()
- def test_retirement_cannot_hide_missing_original_legacy_coverage(self):
-  self.add_retired();self.disp['legacy']=[]
-  with self.assertRaisesRegex(ValueError,'exact source'):self.run_projection()
+ def test_drop_cannot_offer_a_replacement(self):
+  self.disp['retired'][0]['decision']='drop'
+  with self.assertRaisesRegex(ValueError,'drop'):self.run_projection()
  def test_retired_identity_cannot_shadow_active_or_legacy_names(self):
   row,_=self.add_retired()
   for name in ('a','old'):
@@ -157,7 +181,7 @@ class LibraryTests(unittest.TestCase):
   archive.unlink()
   with self.assertRaisesRegex(ValueError,'missing source'):self.run_projection()
  def test_retirement_cannot_point_to_unrelated_source_or_consumer(self):
-  row,_=self.add_retired();row['source']='archive/legacy/common/old/SKILL.md'
+  row,_=self.add_retired();row['source']='doc/90-归档/技能/old/SKILL.md'
   with self.assertRaisesRegex(ValueError,'archived identity'):self.run_projection()
   row['source']='doc/90-归档/技能/retired/SKILL.md';row['consumers']=['missing']
   with self.assertRaisesRegex(ValueError,'current consumer'):self.run_projection()

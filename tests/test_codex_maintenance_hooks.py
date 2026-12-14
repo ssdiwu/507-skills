@@ -59,7 +59,7 @@ class HookTests(unittest.TestCase):
 
     def test_document_inputs_and_discovered_instructions_change_fingerprint(self):
         before = hooks.fingerprint()
-        document = self.root / 'spec/507-rednote.md'
+        document = self.root / 'spec/技能分层与共有资源.md'
         document.parent.mkdir(parents=True)
         document.write_text('changed')
         self.assertNotEqual(hooks.fingerprint(), before)
@@ -216,7 +216,7 @@ class HookTests(unittest.TestCase):
             'AGENTS.md', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'PRODUCT.md',
             'DESIGN.md', 'GLOSSARY.md', 'CHANGELOG.md', 'PROGRESS.md',
             'skills/README.md', 'lib/README.md', 'doc/README.md', 'spec/README.md',
-            'spec/507-rednote.md', 'spec/技能分层与共有资源.md',
+            'spec/技能分层与共有资源.md',
             'scripts/codex-maintenance-hooks.md',
         ):
             document = self.root / entry
@@ -224,6 +224,8 @@ class HookTests(unittest.TestCase):
             document.write_text('# Fixture entry\n')
         ledger = json.loads((self.root / 'lib/catalog/registry/skill-dispositions.json').read_text())
         for row in ledger.get('retired', []):
+            if 'sourceRevision' in row:
+                continue
             target = self.root / row['source']
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / row['source'], target)
@@ -239,11 +241,21 @@ class HookTests(unittest.TestCase):
         script.parent.mkdir(exist_ok=True)
         shutil.copyfile(ROOT / 'scripts/codex_maintenance_hooks.py', script)
         shutil.copyfile(ROOT / 'scripts/package_skills.py', self.checker)
-        result = subprocess.run([sys.executable, '-B', str(script)], input=json.dumps(self.event()), capture_output=True, text=True)
+
+        # The in-process gettempdir patch does not propagate to child interpreters.
+        def invoke_cli():
+            env = {**os.environ, 'TMPDIR': str(self.cache), 'TEMP': str(self.cache), 'TMP': str(self.cache)}
+            return subprocess.run([sys.executable, '-B', str(script)], input=json.dumps(self.event()),
+                                  env=env, capture_output=True, text=True)
+
+        result = invoke_cli()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout), {})
+        state = list(self.cache.glob('507-codex-maintenance-*/*.json'))
+        self.assertEqual(len(state), 1, 'CLI must use this test’s private temp directory')
+        self.assertTrue(state[0].with_suffix('.lock').is_file())
         self.checker.write_text('invalid syntax !')
-        result = subprocess.run([sys.executable, '-B', str(script)], input=json.dumps(self.event()), capture_output=True, text=True)
+        result = invoke_cli()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('技能维护钩子未完成检查', json.loads(result.stdout)['systemMessage'])
         config = json.loads((ROOT / 'templates/codex-maintenance-hooks.example.json').read_text())

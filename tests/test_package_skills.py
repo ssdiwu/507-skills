@@ -4,6 +4,7 @@ The user replaced per-skill self-contained copies with one explicit shared core.
 The former copy/sync rollback tests are superseded by no-copy and read-only
 collection checks; path, identity, source integrity and output protection remain.
 """
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -21,7 +22,7 @@ class CollectionTests(unittest.TestCase):
   config=json.loads((ROOT/'packages.json').read_text())
   paths={e['source']+'/'+p for e in pack.load_manifest(ROOT) for p in e['files']}|set(config['sharedFiles'])|{'packages.json','lib/catalog/catalog.json',pack.DISPOSITIONS,*pack.ENTRY_DOCUMENTS}
   paths|={path.relative_to(ROOT).as_posix() for directory in pack.MAINTAINED_DOCUMENT_ROOTS for path in (ROOT/directory).rglob('*.md')}
-  decisions=json.loads((ROOT/pack.DISPOSITIONS).read_text());paths|={r['source'] for r in decisions.get('retired',[])}
+  decisions=json.loads((ROOT/pack.DISPOSITIONS).read_text());paths|={r['source'] for r in decisions.get('retired',[]) if 'sourceRevision' not in r}
   for rel in paths:
    q=self.root/rel;q.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/rel,q)
   for rel in pack.ENTRY_DOCUMENTS:
@@ -56,6 +57,40 @@ class CollectionTests(unittest.TestCase):
   for entry in config['skills']:
    self.assertTrue((self.root/entry['source']/'RESOURCES.md').is_file(),entry['name'])
    self.assertNotIn('files',entry);self.assertNotIn('uses',entry)
+ def test_verify_clean_bundle_without_executing_its_scripts(self):
+  built=self.call('build');root=Path(built['path']);fingerprint=built['fingerprint']
+  def check(*args,ok=True):
+   return self.call('verify',ok=ok,extra=['--root',root,*args])
+  self.assertTrue(check('--expected',fingerprint)['expectedMatched'])
+  self.assertFalse(check()['expectedMatched'])
+  self.assertIn('fingerprint',check('--expected','0'*64,ok=False)['error'])
+  target=root/'lib/components/tools/projections/library_view.py'
+  original=target.read_bytes()
+  target.write_text("raise SystemExit('never run this')\n")
+  self.assertIn('digest mismatch',check(ok=False)['error'])
+  # Even when the caller trusts a self-consistent bundle, verification must never import its code.
+  meta=root/'bundle.json';raw=meta.read_bytes();manifest=json.loads(raw)
+  manifest['files'][target.relative_to(root).as_posix()]=hashlib.sha256(target.read_bytes()).hexdigest()
+  manifest['fingerprint']=pack.collection_fingerprint(manifest['files'])
+  meta.write_text(json.dumps(manifest))
+  self.assertIn('fingerprint',check('--expected',fingerprint,ok=False)['error'])
+  self.assertTrue(check('--expected',manifest['fingerprint'])['expectedMatched'])
+  meta.write_bytes(raw)
+  target.unlink()
+  self.assertIn('Missing file',check(ok=False)['error'])
+  target.symlink_to(self.root/'packages.json')
+  self.assertIn('Symlink',check(ok=False)['error'])
+  target.unlink();target.write_bytes(original)
+  extra=root/'unexpected.txt';extra.write_text('unlisted')
+  self.assertIn('Unexpected file',check(ok=False)['error'])
+  extra.unlink()
+  meta=root/'bundle.json';raw=meta.read_text()
+  for invalid in ('{}','{"schema":3,"schema":3}',raw.replace('"schema": 3','"schema": 3.0')):
+   meta.write_text(invalid)
+   self.assertEqual(check(ok=False)['status'],'FAIL')
+  meta.write_text(raw)
+  self.assertEqual(check('--expected',fingerprint)['files'],built['files'])
+
  def test_build_belongs_to_task_directory(self):
   result=self.call('build')
   self.assertTrue(Path(result['path']).parent.samefile(Path(self.tmp.name)/'dist'))
@@ -172,6 +207,48 @@ class CollectionTests(unittest.TestCase):
   for value in ['507-what','507-unknown']:
    old=json.loads((self.root/'packages.json').read_text());self.manifest(lambda d:d['skills'][0].update(name=value));self.call(ok=False)
    (self.root/'packages.json').write_text(json.dumps(old))
+ def test_roles_and_names_are_validated_independently_of_collection_size(self):
+  self.assertEqual(pack.skill_names([{'name':'507-sample','role':'main'},
+                                    {'name':'507-sample-plan','role':'secondary'}]),
+                   {'507-sample','507-sample-plan'})
+  for entries in ([],[{'name':'507-sample-plan','role':'main'}],
+                  [{'name':'507-sample','role':'secondary'}],
+                  [{'name':'507-sample-plan-draft','role':'secondary'}],
+                  [{'name':['507-sample'],'role':'main'}],
+                  [{'name':'507-sample','role':[]}],
+                  [{'name':'507-sample','role':'main'}]*2):
+   with self.subTest(entries=entries),self.assertRaises(pack.PackageError):
+    pack.skill_names(entries)
+  actual=self.call()
+  self.assertEqual(actual['skills'],len(list((self.root/'skills').glob('*/SKILL.md'))))
+  self.manifest(lambda d:d['skills'].pop())
+  self.assertIn('skill directory',self.call(ok=False)['error'])
+
+ def test_role_mismatch_does_not_reach_the_renderer(self):
+  self.manifest(lambda d:d['skills'][0].update(role='secondary'))
+  self.assertIn('role or name',self.call(ok=False)['error'])
+
+ def test_reference_cycle_without_a_reading_path_is_rejected(self):
+  name='507-track'
+  base=self.root/'skills'/name
+  for here,there in [('a','b'),('b','a')]:
+   (base/'references'/(here+'.md')).write_text(f'[next]({there}.md)\n')
+  self.resource(name,lambda d:d['files'].extend(['references/a.md','references/b.md']))
+  self.assertIn('unreachable from SKILL.md',self.call(ok=False)['error'])
+  p=base/'SKILL.md';p.write_text(p.read_text()+'\n[when needed](references/a.md)\n')
+  pack.load_manifest(self.root)
+
+ def test_a_declared_method_alone_is_not_a_reading_path(self):
+  p=self.root/'skills/507-build/references/component-reuse.md'
+  original=p.read_text()
+  self.assertIn('[平台交互]',original)
+  p.write_text(original.replace('[平台交互]', '![平台交互]'))
+  self.assertIn('unreachable from SKILL.md',self.call(ok=False)['error'])
+  p.write_text('\n'.join(line for line in original.splitlines() if 'apple-interaction.md' not in line))
+  error=self.call(ok=False)['error']
+  self.assertIn('unreachable from SKILL.md',error)
+  self.assertIn('apple-interaction.md',error)
+
  def test_unregistered_skill_or_file_rejected(self):
   p=self.root/'skills/507-ui-demo/private.js';p.write_text('bad');self.call(ok=False);p.unlink()
   q=self.root/'skills/507-extra';q.mkdir();self.call(ok=False)
@@ -338,10 +415,10 @@ class CollectionTests(unittest.TestCase):
   progress.write_text(original)
  def test_current_specs_and_nested_agent_instructions_are_link_checked(self):
   self.assertIn('spec/README.md',pack.ENTRY_DOCUMENTS)
-  self.assertIn('spec/507-rednote.md',pack.ENTRY_DOCUMENTS)
-  spec_document=self.root/'spec/507-rednote.md'
+  self.assertIn('spec/技能分层与共有资源.md',pack.ENTRY_DOCUMENTS)
+  spec_document=self.root/'spec/技能分层与共有资源.md'
   spec_document.write_text('# Spec\n\n[missing](missing.md)\n')
-  with self.assertRaisesRegex(pack.PackageError,r'Missing entry document link: spec/507-rednote\.md:3'):
+  with self.assertRaisesRegex(pack.PackageError,r'Missing entry document link: spec/技能分层与共有资源\.md:3'):
    pack.check_entry_links(self.root)
   spec_document.write_text('# Spec\n')
   instruction=self.root/'.claude/CLAUDE.md'

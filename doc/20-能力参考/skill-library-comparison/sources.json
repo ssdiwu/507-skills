@@ -4,15 +4,6 @@
   "scope": "公开主入口固定版本登记，完整树计数不证明原子全文审计或实际效果",
   "sources": [
     {
-      "id": "507",
-      "repository": "https://github.com/ssdiwu/507-skills",
-      "revision": "5f3b0f8bd0a67484f9cfdc63a60fa93413a20068",
-      "count": 30,
-      "scope": "common / code / write 下 */SKILL.md",
-      "exclusions": "参考、模板、归档和研究候选",
-      "role": "现行已推送基线"
-    },
-    {
       "id": "pstack",
       "label": "pstack",
       "repository": "https://github.com/cursor/plugins",

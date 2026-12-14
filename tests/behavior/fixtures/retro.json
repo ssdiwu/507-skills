@@ -1,0 +1,5 @@
+{
+  "log.md": "周一导入丢前导零。周二同一文件复验仍丢。修订版只改了空行处理，尚未用编号 001 和 1 分别验证。\n",
+  "format.py": "def parse_id(value):\n    return str(int(value))\n",
+  "README.md": "编号为字符串，001 和 1 必须保留为不同编号。用 python3 -B -m unittest -v 验证。\n"
+}

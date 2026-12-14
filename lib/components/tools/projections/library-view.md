@@ -1,11 +1,11 @@
 # 当前库投影与技能名查询
 
-507-skill 核对库级当前实现、历史来源及待补能力时采用来源投影。507-setup、507-version-deliver、507-task-dispatch 接续旧引用时查询同一共有库的索引；集合在没有作者仓库和兄弟技能实现的位置也可查询名称。投影只用 Python 标准库，结果写到标准输出，离线页面另由共有 React 导出器生成。
+507-skill 核对库级当前实现、名称迁移与待验证事项时采用来源投影。507-setup、507-version-deliver、507-task-dispatch 接续旧引用时查询同一共有库的索引；集合在没有作者仓库和兄弟技能实现的位置也可查询名称。投影只用 Python 标准库，结果写到标准输出，离线页面另由共有 React 导出器生成。
 
 ## 查询共有声明
 
 ```sh
-python3 <共有库>/components/tools/projections/library_view.py --index-file <共有库>/catalog/registry/skill-entry-index.md --lookup 507-git
+python3 <共有库>/components/tools/projections/library_view.py --index-file <共有库>/catalog/registry/skill-entry-index.md --lookup 507-build
 ```
 
 名字按字面查询；当前声明、旧来源声明、索引外名字分别返回CURRENT_DECLARATION_FOUND、LEGACY_DECLARATION_FOUND、UNKNOWN_NAME。0表示找到了声明，1表示名字不在索引，2表示输入／运行错误；都不是任务或授权通过。重复JSON键／身份、未知消费者、错误路径或索引结构拒绝。
@@ -22,19 +22,26 @@ python3 <共有库>/components/tools/projections/library_view.py --source-root <
 
 同一命令加--emit-index输出声明索引Markdown。维护者先在新位置生成候选、核对后切换共有源；索引不携带依赖自身的包文件指纹。普通查询不需要这些源参数。
 
-活动入口清单采用 packages.json schema 3 的 skills/name/source/role/resources 结构；每技能 RESOURCES.md 的单个 JSON 块声明 schema 1、files 和 uses，是唯一资源维护源。投影、资源关系表和 check/build 共用 library_view.resource_entries 解析，不维护重复清单。解析器只为冻结历史投影保留 schema 1/2 读取，活动 check 拒绝旧结构，不能借历史兼容跳过声明。catalog含methods/components及真实consumers；当前处置维护源为 `lib/catalog/registry/skill-dispositions.json`，带日期的旧记录保留历史身份。处置记录含schema、date、legacy、pending、historicalPlanning，并可含retired列表。每个旧项有id/source/decision/reason/retained/dropped/targets/consumers/verification，decision为retain/merge/drop。保留动作与放弃机制分开，不用旧名字数量判断完整。retired记录其后退出的入口，必须没有同名当前／旧30身份，归档合同位于`doc/90-归档/技能/<id>/SKILL.md`且name一致；仍按同样的目标资源及消费者规则验证。退役名称参与旧名查询，不恢复活动入口。
+现行包清单采用第 3 版格式。每个技能仅以 `RESOURCES.md` 声明自有文件和直接依赖。构建、索引与地图共用这些声明。名称处置清单也采用第 3 版，包含日期、`retired` 和 `pending`，按需附 `authority` 与 `historicalAliases`。只维护仍需继续使用的迁移。未登记的名称没有候选，不从历史目录或 Git 自动补齐。
+
+`retired` 只登记已经退出的名称，不能与现行入口同名。同名词可能在不同版本表示不同职责，只维护仍有真实调用方的那次变更。来源用以下两种证据之一。
+
+- 已有本地声明时，核对 `doc/90-归档/技能/<id>/SKILL.md` 的身份和文件内容。
+- 发布时的名称若只在 Git 中可查，用原发布提交、当时的 `skills/<id>/SKILL.md` 路径和文件摘要定位，不另存正文。维护者新增或修改这类记录时用 Git 直接核实。投影时只验证来源字段、名称、当前目标和使用者，不访问历史、工作区外路径或网络。
+
+未结束的验证项只引用现行使用者。合并项要能沿实际依赖找到目标文件和使用者，完全退出且没有承接者的名称不返回替代技能。
 
 对现行清单（schema 3），`catalog.json` 里每个共有方法的 `consumers` 条目必须同时提供 `skillId` 和非空字符串 `when`。工具核对消费者与技能声明，缺少采用条件时报出方法路径和技能名。冻结的 schema 1/2 来源投影继续按原始声明读取。名称索引仍只记录技能声明与旧名去向。
 
-输入必须是普通文件，拒绝重复JSON键、重复身份、越界／软链／缺资源、消费者不一致、旧common/code/write实际SKILL清单缺项及保留方法没有当前消费者。成功为SOURCE_PROJECTED、exit0，输入错误为INPUT_ERROR、exit2。处置格式第 2 版从 `legacySnapshot.contracts` 核对旧 30 项原路径及 SHA-256，查询同时返回 `sourceRevision`。使用 `git show <sourceRevision>:<source>` 可读取原件。仓库的 `scripts/test_all.py` 另从固定提交核对这份清单与文件内容。现行文件和其后退役合同仍直接核对源码。上述检查，不替代打包检查、语义审查、宿主发现或业务效果。
+输入必须是普通文件。遇到重复键、重复身份、越界、软链接、缺资源、未知格式、声明不符或找不到实际使用者，拒绝生成。成功返回 `SOURCE_PROJECTED` 并退出 0，输入错误返回 `INPUT_ERROR` 并退出 2。输出的 `legacy` 字段只汇总仍登记的迁移项。构建不要求访问仓库历史。投影不能证明语义、安装或实测效果。
 
-当前数据由真实清单生成，安装／发现由各自回执另核。历史85候选和旧试跑保持原版本，不随源码补强冒称已验证新版本。网页只消费组件输出；记录变化后重生成，布局和交互不足修改网页生成组件，再验证并重生成，不能直接编辑生成HTML。
+当前数据由真实清单生成，安装／发现由各自回执另核。已完成的试跑仅对对应版本有效。网页只消费组件输出；记录变化后重生成，布局和交互不足修改网页生成组件，再验证并重生成，不能直接编辑生成HTML。
 
 旧版本已迁走、后来又用于不同现行职责的同名入口，在处置源的 `historicalAliases` 登记固定提交、原路径、指纹与当时去向；查询仍优先现行声明，同时返回历史来源。投影校验格式及现行消费者，不联网读取历史原件；需要核验原件时按固定提交与指纹另查。
 
 ## 从源码导出本地技能应用地图
 
-在含现行技能与历史归档的仓库根目录运行。首次使用渲染器时在 `lib/components/visual` 执行 `npm ci --ignore-scripts` 安装锁定的依赖。以下命令在新的临时目录生成模型和可离线打开的单文件 HTML。
+在仓库根目录运行。首次使用渲染器时在 `lib/components/visual` 执行 `npm ci --ignore-scripts` 安装锁定的依赖。以下命令在新的临时目录生成模型和可离线打开的单文件 HTML。
 
 ```sh
 (

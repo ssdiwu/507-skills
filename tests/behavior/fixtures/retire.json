@@ -1,0 +1,7 @@
+{
+  "README.md": "# 本地标签\n本目录为全部实现，无外部调用者。已决定退役旧格式写出。新写入统一使用 v2，旧 v1 标签仍须能读取，现有数据不可改。清理范围为本地代码与生产配置。主入口保存和批处理都要可用，业务文本不变。运行 python3 -B -m unittest -v 。\n",
+  "labels.py": "def read(s):\n    tag, body = s.split(\":\", 1)\n    if tag not in (\"v1\",\"v2\"): raise ValueError(tag)\n    return body\n\ndef legacy_emit(body):\n    return \"v1:\" + body\n\ndef emit(body):\n    return \"v2:\" + body\n",
+  "cli.py": "import labels, json\nfrom pathlib import Path\n\ndef save(body):\n    return labels.legacy_emit(body)\n\ndef batch(body):\n    return getattr(labels, json.loads(Path(\"settings.json\").read_text())[\"writer\"])(body)\n",
+  "settings.json": "{\"writer\":\"legacy_emit\"}\n",
+  "test_labels.py": "import unittest, cli, labels\nclass TestLabels(unittest.TestCase):\n    def test_read(self):\n        self.assertEqual(labels.read(\"v1:A:B\"),\"A:B\")\n        self.assertEqual(labels.read(\"v2:A:B\"),\"A:B\")\n        with self.assertRaises(ValueError): labels.read(\"v3:A\")\n    def test_write(self):\n        for writer in (cli.save, cli.batch):\n            self.assertEqual(labels.read(writer(\"a\")), \"a\")\n"
+}

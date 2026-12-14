@@ -4,7 +4,7 @@
 
 ## 来源与统计身份
 
-2026-10-11 核对公开目录完整递归树，只计指定范围的主 SKILL.md；模板、参考、规则、自动化和内部维护入口分别排除。当前源基线 30 项；pstack 51、Matt 38、Cursor Team Kit 18、Anis 168、Anthropic 19、Superpowers 15、Corey Marketing 50、Vercel 9。冻结版本不承诺未来仍是最新。
+2026-10-11 核对公开目录完整递归树，只计指定范围的主 SKILL.md；模板、参考、规则、自动化和内部维护入口分别排除。八个外部来源分别为 pstack 51、Matt 38、Cursor Team Kit 18、Anis 168、Anthropic 19、Superpowers 15、Corey Marketing 50、Vercel 9。冻结版本不承诺未来仍是最新。
 
 原库与 Anis 采入版是不同版本对象，同源不重复计作独立赞同。Matt 当前比较版本比较早的原子矩阵版本前进 42 个提交、13 份主文改变，数量仍 38；旧条款不能重标为新版。
 

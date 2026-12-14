@@ -1,4 +1,4 @@
 interface:
   display_name: "507-执行计划"
-  short_description: "为当前任务的执行者安排实施步骤、依赖、验证点和恢复办法。"
+  short_description: "安排实施与恢复。受阻时保留独立准备，守住整体验收与切换条件。"
   default_prompt: "使用 $507-step-plan 沿已有目标和方案组织执行步骤、依赖、验证与恢复安排。"

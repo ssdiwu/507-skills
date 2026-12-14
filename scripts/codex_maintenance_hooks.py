@@ -44,7 +44,7 @@ def local_path(value, base=None):
 
 
 def fingerprint():
-    """Names and bytes of package/check inputs, including legacy index declarations."""
+    """Names and bytes of package/check inputs, including registered migration sources."""
     paths = set()
     for relative in ('lib', 'skills', 'tests'):
         directory = ROOT / relative
@@ -72,7 +72,9 @@ def fingerprint():
     if dispositions.is_file() and not dispositions.is_symlink():
         try:
             data = json.loads(dispositions.read_text())
-            for row in data.get('legacy', []) + data.get('retired', []):
+            for row in data.get('retired', []):
+                if 'sourceRevision' in row:
+                    continue
                 pair = local_path(row['source'])
                 if pair is None:
                     raise ValueError('Disposition path leaves repository')

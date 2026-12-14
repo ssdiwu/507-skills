@@ -1,4 +1,4 @@
 interface:
   display_name: "507-立规范"
-  short_description: "建立或维护项目工作依据、README 和文档阅读导航。"
+  short_description: "修正文档导航与锚点，按改后入口核到当前章节，维护项目工作依据。"
   default_prompt: "使用 $507-setup 处理本次项目依据、工作指令审计或导航任务，先核当前版本和范围，完成相应文档与验证。"

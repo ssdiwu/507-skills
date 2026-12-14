@@ -32,7 +32,11 @@ class LayoutTests(unittest.TestCase):
         self.assertLess(workflow.index('pip install -r requirements-package.txt'),
                         workflow.index('python scripts/package_skills.py check'))
         self.assertIn('unittest discover -s tests -v', workflow)
-        self.assertIn('python scripts/test_all.py', workflow)
+        self.assertIn('unittest discover -s lib/components/tools/tests -v', workflow)
+        self.assertIn('python scripts/resource_map.py --check', workflow)
+        self.assertIn('npm run test:ui', workflow)
+        self.assertIn('npm run test:layout', workflow)
+        self.assertNotRegex(workflow, r'(?m)^\s*(?:run: )?git (?:show|fetch|checkout) ')
         self.assertNotIn('next/', workflow)
 
 
@@ -44,6 +48,24 @@ class ResourceMapTests(unittest.TestCase):
             for relative in re.findall(r'<共有库>/([\w./-]+\.(?:py|mjs|md|tsx|json))\b', document.read_text()):
                 with self.subTest(document=document, relative=relative):
                     self.assertTrue((ROOT / 'lib' / relative).is_file())
+
+    def test_secondary_handoff_is_not_truncated_in_resource_map(self):
+        import json
+        import re
+
+        table = (ROOT / 'lib/catalog/skill-resource-map.md').read_text()
+        purposes = dict(re.findall(r'^\| \[(507-[a-z-]+)\]\(#[^)]+\) \| ([^|]+) \|', table, re.M))
+        for entry in json.loads((ROOT / 'packages.json').read_text())['skills']:
+            if entry['role'] != 'secondary':
+                continue
+            with self.subTest(skill=entry['name']):
+                # Only detect truncation of an existing handoff, not its meaning.
+                source = (ROOT / entry['source'] / 'SKILL.md').read_text()
+                description = re.search(r'^description: (.+)$', source, re.M).group(1)
+                purpose = purposes[entry['name']]
+                for cue in ('原任务', '原负责人', '交回'):
+                    if cue in description:
+                        self.assertIn(cue, purpose)
 
     def test_all_skill_resource_map_matches_current_contracts_and_manifest(self):
         import subprocess

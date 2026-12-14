@@ -5,6 +5,8 @@
 | 规格 | 对象与范围 | 实现及验证入口 |
 |---|---|---|
 | [技能分层与共有资源](技能分层与共有资源.md) | 任务入口、工作能力、共有资源、集合安装与验收边界 | [现行技能](../skills/README.md)、[共有资源](../lib/README.md)、[验证记录](../PROGRESS.md) |
-| [507-rednote](507-rednote.md) | 连续文章、视觉摘要、本地工作台、单一 DOM 分页与同源导出的产品要求 | [技能入口](https://github.com/ssdiwu/507-skills/blob/a4c28d19bfea418333ff1487a958d33b797f2308/archive/legacy/write/507-rednote/SKILL.md)、[运行说明](https://github.com/ssdiwu/507-skills/blob/a4c28d19bfea418333ff1487a958d33b797f2308/archive/legacy/write/507-rednote/README.md) |
+| [内容分层目标](技能分层与共有资源.md#内容分层的目标与验收) | 同一任务的指导深度、必要保障和对照办法 | [设计依据](../doc/10-架构与运行/技能分层设计依据.md#为什么按需提供指导) · [实施状态](../PROGRESS.md#内容分层重构) |
+| [主动查漏与交付](技能分层与共有资源.md#从执行到结果的五层检查) | 按职责发现遗漏、反查结论、复核使用结果 | [设计理由](../doc/10-架构与运行/技能分层设计依据.md#为什么既要找遗漏也要反查结论) · [本轮状态](../PROGRESS.md#主动查漏与交付) |
+| [跨会话续办](技能分层与共有资源.md#阶段切换与跨会话续办验收) | 决定与理由写回、授权边界、接手后的下一步 | [工作记录](../lib/methods/collaboration/work-records.md) · [文档先行对照](../tests/behavior/README.md#文档先行对照) |
 
 目标要求、当前实现和实际验收分别成立。需要改变产品行为时先更新对应规格；版本交付安排与取舍理由进入 doc，来源历史保留在 Git。

@@ -1,4 +1,4 @@
 interface:
   display_name: "507-软件工单"
-  short_description: "起草或维护可跟进的软件工单，把调查记录原位升级为可领取的执行任务。"
+  short_description: "原位更新问题单，保留身份与手记，写清观察、已定预期及下一步。"
   default_prompt: "使用 $507-work-issue 准备或维护可跟进工单，核对状态、验收及已有写入授权。"

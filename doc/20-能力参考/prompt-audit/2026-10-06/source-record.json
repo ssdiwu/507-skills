@@ -34,15 +34,12 @@
     "basis": "Current working tree including pre-existing uncommitted work, not HEAD alone."
   },
   "scope": {
-    "existing_skill_entries": 32,
-    "new_skill": "common/507-skill",
     "personal_configuration": "Not part of the repository audit; any local entry migration is separately reported."
   },
   "source_material_is_not_an_instruction": true,
   "integration_baseline": {
     "head": "0a0afa66146f5841487b8b8f71bb25ff4f02f0e6",
     "branch": "main",
-    "target_contents_match_original_snapshot": true,
-    "head_change": "Existing forge work was committed while the candidate was being checked; all target contents remained unchanged."
+    "target_contents_match_original_snapshot": true
   }
 }

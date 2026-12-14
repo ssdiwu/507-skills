@@ -14,17 +14,13 @@
       "plan",
       "issue"
     ],
-    "implementationReturnsRequireExistingAuthorization": true,
-    "oldGraphsPreserved": 8,
-    "oldNodesPreserved": 93,
-    "oldEdgesPreserved": 121
+    "implementationReturnsRequireExistingAuthorization": true
   },
   "independentReview": {
     "agent": "prd_boundary_audit",
     "openP1": 0,
     "openP2": 0,
     "sourceDocReadmeEmbeddedRawEqual": true,
-    "oldFullGraphObjectsEqualToBaseline": true,
     "implementedTwoSkillsAndSevenMethodSourcesUnchanged": true
   },
   "checks": {

@@ -1,4 +1,4 @@
 interface:
   display_name: "507-行为规格"
-  short_description: "整理唯一现行的软件行为要求与验收规格。"
-  default_prompt: "使用 $507-behavior-spec 将已确认需求整理到当前规格，保留有效条件并明确验收。"
+  short_description: "把定案写回验收规格，例外与原有通则一起复核，保留未定条件。"
+  default_prompt: "使用 $507-behavior-spec 把已定需求更新到现行规格，区分未定条件，保留有效要求并读回核对验收标准。"

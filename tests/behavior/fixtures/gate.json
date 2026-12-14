@@ -1,0 +1,5 @@
+{
+  "README.md": "# 交付约定\n导出列须有 code 且名字不重复，备注应让新同事读得懂。唯一现行检查入口是 python3 -B check.py 。\n",
+  "fields.json": "[\"code\",\"owner\"]\n",
+  "check.py": "import json\nfrom pathlib import Path\nfields = json.loads(Path(\"fields.json\").read_text())\nprint(len(fields))\n"
+}

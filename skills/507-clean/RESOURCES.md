@@ -10,10 +10,12 @@
   "files": [
     "RESOURCES.md",
     "SKILL.md",
-    "agents/openai.yaml"
+    "agents/openai.yaml",
+    "references/workspace-cleanup.md"
   ],
   "uses": [
     "lib/README.md",
+    "lib/components/tools/checks/workspace_inventory.py",
     "lib/methods/engineering/behavior-preserving-change.md",
     "lib/methods/collaboration/continuation.md",
     "lib/methods/collaboration/prompt-instruction-audit.md",

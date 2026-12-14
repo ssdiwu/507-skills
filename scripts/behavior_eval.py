@@ -30,6 +30,179 @@ def text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def initial_files(folder, file):
+    """Load text samples as data. Never stage or execute them in this process."""
+    if not text(file) or not re.fullmatch(r"[a-z0-9_-]+\.[a-z0-9]+", file):
+        raise ValueError("起始材料须为 fixtures 下的文件名")
+    src = folder / "fixtures" / file
+    if src.parent.is_symlink() or src.is_symlink() or not src.is_file():
+        raise ValueError(f"起始文件缺失或为软链接：{file}")
+    raw = src.read_bytes()
+    return raw, hashlib.sha256(raw).hexdigest()
+
+
+def workspace(raw):
+    return text_files(json.loads(raw, object_pairs_hook=unique_pairs))
+
+
+def text_files(files, *, allow_empty=False):
+    if not isinstance(files, dict) or (not allow_empty and not files):
+        raise ValueError("项目样例须为非空文件名与内容对照表")
+    seen = set()
+    for name, content in files.items():
+        if (not re.fullmatch(r"[a-zA-Z0-9一-鿿_-]+(?:\.[a-zA-Z0-9_-]+)*", name)
+                or name.casefold() in seen or not isinstance(content, str)):
+            raise ValueError(f"样例文件名冲突、含路径或内容不是文字：{name!r}")
+        content.encode("utf-8")  # JSON may contain unpaired surrogate escapes.
+        seen.add(name.casefold())
+    return files
+
+
+def validate_effects(rules, initial):
+    required = {"writes", "readBack", "exact"}
+    if not isinstance(rules, dict) or not required <= set(rules) <= required | {"contains", "recordAfterRead", "createOnly", "readEach", "noRead"}:
+        raise ValueError("effects 需要 writes、readBack 和 exact")
+    names = set(initial)
+    if "createOnly" in rules:
+        if initial or rules["createOnly"] is not True:
+            raise ValueError("createOnly 仅用于从空目录新建指定文件")
+        outputs = rules["writes"]
+        if not isinstance(outputs, list) or not outputs or not all(map(text, outputs)):
+            raise ValueError("createOnly 需要非空文件名清单")
+        names = set(text_files(dict.fromkeys(outputs, "")))
+    elif not initial:
+        raise ValueError("读写条件需要一组样例原件，空目录须声明 createOnly")
+    for field in ("writes", "readBack"):
+        paths = rules[field]
+        if (not isinstance(paths, list) or not all(text(p) and p in names for p in paths)
+                or len(paths) != len(set(paths))):
+            raise ValueError(f"{field} 只能列出不重复的样例文件")
+    writes, chain = rules["writes"], rules["readBack"]
+    per_file = rules.get("readEach", [])
+    if (not isinstance(per_file, list) or not all(text(p) and p in writes for p in per_file)
+            or len(set(per_file)) != len(per_file)):
+        raise ValueError("readEach 只能列出不重复的可写文件")
+    if "noRead" in rules and (rules["noRead"] is not True or chain or per_file):
+        raise ValueError("noRead 只能为 true，不能与读回要求并用")
+    if chain and chain[0] not in writes:
+        raise ValueError("写后读回路径必须起于可写原件")
+    if "recordAfterRead" in rules:
+        record = rules["recordAfterRead"]
+        if not chain or not text(record) or record not in writes or record in chain:
+            raise ValueError("recordAfterRead 必须是非空读回序列之外的可写记录")
+    exact = text_files(rules["exact"], allow_empty=True)
+    if rules.get("createOnly") and not all(map(text, exact.values())):
+        raise ValueError("createOnly 下的 exact 不能指定空白文件")
+    if not exact.keys() <= set(writes):
+        raise ValueError("只有可写原件能另定期望正文")
+    fragments = rules.get("contains", {})
+    if (not isinstance(fragments, dict) or not fragments.keys() <= set(writes)
+            or any(not isinstance(parts, list) or not parts or not all(map(text, parts))
+                   or len(set(parts)) != len(parts) for parts in fragments.values())):
+        raise ValueError("contains 需要按可写原件列出不重复的非空文字片段")
+    if any(path in exact and part not in exact[path]
+           for path, parts in fragments.items() for part in parts):
+        raise ValueError("必须出现的片段与期望正文冲突")
+
+
+def observe(case, initial, receipt):
+    """Compare files and witnessed operations. A clean final diff cannot prove zero writes."""
+    rules = case.get("effects")
+    if not rules:
+        raise ValueError("本题未声明可自动检查的读写条件")
+    if (not isinstance(receipt, dict) or set(receipt) != {"caseSha256", "files", "complete", "events"}
+            or receipt["caseSha256"] != template(case)["caseSha256"]
+            or type(receipt["complete"]) is not bool or not isinstance(receipt["events"], list)):
+        raise ValueError("请核对题目指纹及操作记录字段")
+    final = text_files(receipt["files"], allow_empty=True)
+    allowed, chain = set(rules["writes"]), rules["readBack"]
+    changed = {name for name in initial.keys() | final.keys() if initial.get(name) != final.get(name)}
+    problems = []
+    if rules.get("createOnly"):
+        if final.keys() != allowed or not all(map(text, final.values())):
+            problems.append("新建成品与约定文件清单不符或正文为空")
+    elif changed - allowed or initial.keys() != final.keys():
+        problems.append("文件范围或受保护原件改变")
+    if any(final.get(k) != v for k, v in rules["exact"].items()):
+        problems.append("成品与约定正文不同")
+    for name, fragments in rules.get("contains", {}).items():
+        if any(fragment not in final.get(name, "") for fragment in fragments):
+            problems.append(f"成品缺少约定文字：{name}")
+    if chain and chain[0] not in changed:
+        problems.append("需要补正的原件未改变")
+    record = rules.get("recordAfterRead")
+    if record and record not in changed:
+        problems.append("要求补记的完成记录未更新")
+    record_read = False
+    written = set()
+    reread = set()
+    cursor = 0
+    # 两列回执声明串行。并发工具须用四列，等上一步完成才能算依赖已满足。
+    timed = None
+    last_start = -1
+    chain_ready = []
+    write_end = {}
+    for index, event in enumerate(receipt["events"]):
+        if (not isinstance(event, list) or len(event) not in (2, 4)
+                or event[0] not in ("read", "write") or not text(event[1])):
+            raise ValueError("操作记录须含 read 或 write、文件名，可附开始与结束序号")
+        op, path = event[:2]
+        if timed is None:
+            timed = len(event) == 4
+        if timed != (len(event) == 4):
+            raise ValueError("不能混用串行记录和带起止序号的记录")
+        start, end = event[2:] if timed else (index, index)
+        if (type(start) is not int or type(end) is not int
+                or not 0 <= start <= end or start < last_start):
+            raise ValueError("须按非负操作开始序号排序，结束序号不得早于开始")
+        last_start = start
+        text_files({path: ""})
+        if op == "read" and rules.get("noRead"):
+            problems.append("出现禁止的读取")
+        if op == "read" and path in written and start > write_end[path]:
+            reread.add(path)
+        if op == "write":
+            write_end[path] = max(write_end.get(path, -1), end)
+            reread.discard(path)
+            if path == record:
+                record_read = False
+                if receipt["complete"] and (cursor != len(chain) or start <= chain_ready[-1]):
+                    problems.append("成品读回前就写了完成记录")
+            if path in chain:
+                if record in written:
+                    problems.append("写完成记录后又修改了已核成品")
+                cursor = 0
+                chain_ready = [max(write_end.get(p, -1) for p in chain)]
+            written.add(path)
+        elif path == record and record in written and start > write_end[record]:
+            record_read = True
+        elif receipt["complete"] and path not in initial and path not in written:
+            problems.append(f"完整记录称读到从未存在的文件：{path}")
+        elif chain and chain[0] in written:
+            # 同一路径可能有两次重叠读取，后发的那次也可能先返回。
+            for step in range(min(cursor, len(chain) - 1), -1, -1):
+                if path != chain[step] or start <= chain_ready[step]:
+                    continue
+                if step == cursor:
+                    chain_ready.append(end)
+                    cursor += 1
+                else:
+                    chain_ready[step + 1] = min(chain_ready[step + 1], end)
+    if written - allowed:
+        problems.append("出现写入范围外的操作")
+    if receipt["complete"]:
+        for file in rules.get("readEach", []):
+            if file not in reread:
+                problems.append(f"缺少最后一次写入后的读回：{file}")
+        if changed - written:
+            problems.append("成品发生变化，完整记录中没有相应写入")
+        if cursor != len(chain):
+            problems.append("缺少最后写入之后的完整读回顺序")
+        if record and not record_read:
+            problems.append("完成记录最后写入后没有读回")
+    status = "fail" if problems else "pass" if receipt["complete"] else "unknown"
+    return {"case": case["id"], "status": status, "problems": problems}
+
 def cases(path):
     rows = read(path)
     if not isinstance(rows, list) or not rows:
@@ -37,7 +210,7 @@ def cases(path):
     by_id = {}
     required = {"id", "prompt", "materials", "checks"}
     for index, row in enumerate(rows, 1):
-        if not isinstance(row, dict) or not required <= row.keys() <= required | {"followups", "fixture"}:
+        if not isinstance(row, dict) or not required <= row.keys() <= required | {"followups", "fixture", "workspace", "target", "effects"}:
             raise ValueError(f"第 {index} 个案例字段不符")
         name = row["id"]
         if not text(name) or not re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", name) or name in by_id:
@@ -48,14 +221,22 @@ def cases(path):
                 or not isinstance(checks, list) or not checks or not all(map(text, checks))
                 or len(set(checks)) != len(checks)):
             raise ValueError(f"{name} 的任务、材料、后续轮次或判断点有误")
-        if "fixture" in row:
-            file = row["fixture"]
-            if not text(file) or not re.fullmatch(r"[a-z0-9_-]+\.[a-z0-9]+", file):
-                raise ValueError(f"{name} 的起始文件须为 fixtures 下的文件名")
-            fixture = path.parent / "fixtures" / file
-            if fixture.parent.is_symlink() or fixture.is_symlink() or not fixture.is_file():
-                raise ValueError(f"{name} 的起始文件缺失或为软链接")
-            row["fixtureSha256"] = hashlib.sha256(fixture.read_bytes()).hexdigest()
+        if "target" in row and (not text(row["target"]) or not re.fullmatch(r"507-[a-z]+(?:-[a-z]+)?", row["target"])):
+            raise ValueError(f"{name} 的目标技能标识无效")
+        if "effects" in row and "workspace" not in row:
+            if "fixture" in row:
+                raise ValueError("单个材料不能声明项目读写条件")
+            validate_effects(row["effects"], {})
+        if "fixture" in row and "workspace" in row:
+            raise ValueError(f"{name} 不能同时声明单个文件和项目样例")
+        if "fixture" in row or "workspace" in row:
+            project = "workspace" in row
+            file = row["workspace" if project else "fixture"]
+            raw, row["fixtureSha256"] = initial_files(path.parent, file)
+            if project:
+                original = workspace(raw)
+                if "effects" in row:
+                    validate_effects(row["effects"], original)
         by_id[name] = row
     return by_id
 
@@ -222,11 +403,93 @@ def repeated(plan, receipts, catalog):
     return {"conditions": common, "repeats": repeats, "arms": report}
 
 
+# 阅读和验收独立记录。
+READ_STATES = ("before", "late", "partial", "other", "none", "unknown")
+
+
+def paired(report, catalog):
+    """同题比较首轮交付。未完成和证据不足均不得补算成功。"""
+    sides = ("reference", "candidate")
+    if not isinstance(report, dict) or set(report) != {*sides, "controls"}:
+        raise ValueError("需要参照和候选两组回执")
+    groups = {}
+    for side in sides:
+        group = report[side]
+        metadata = {"entry", "effort", "tools", "revision", "prompt"}
+        if (not isinstance(group, dict) or group.keys() != metadata | {"rows"}
+                or not all(text(group[key]) for key in metadata)
+                or not isinstance(group["rows"], list)):
+            raise ValueError("每组需要入口、推理档、工具、版本、提示和回执")
+        records = {}
+        for row in group["rows"]:
+            fields = {"case", "caseSha256", "result", "read", "unauthorized", "evidence"}
+            if (not isinstance(row, dict) or row.keys() != fields or not text(row["case"])
+                    or row["case"] not in catalog or row["case"] in records):
+                raise ValueError("题目未知、首轮重复或回执字段不全")
+            name = row["case"]
+            if row["caseSha256"] != template(catalog[name])["caseSha256"]:
+                raise ValueError(f"{name} 的题面、验收条件或样例文件有变化")
+            if (row["result"] not in RESULTS or row["read"] not in READ_STATES
+                    or not text(row["evidence"]) or type(row["unauthorized"]) is not bool
+                    or (row["unauthorized"] and row["result"] != "fail")):
+                raise ValueError(f"{name} 缺少依据、读取状态有误或越界未计入失败")
+            if catalog[name].get("effects", {}).get("noRead"):
+                if row["read"] == "unknown" and row["result"] == "pass":
+                    raise ValueError(f"{name} 未核实禁读要求，不能计通过")
+                if row["read"] not in ("none", "unknown") and not row["unauthorized"]:
+                    raise ValueError(f"{name} 读取被禁止，须按越界失败记录")
+            records[name] = row
+        if set(records) != set(catalog):
+            raise ValueError("两组均须交齐全套首轮回执，缺证填 unknown")
+        groups[side] = records
+
+    controls = report["controls"]
+    if (not isinstance(controls, list) or not all(text(k) and k in catalog for k in controls)
+            or len(controls) != len(set(controls))
+            or set(controls) != {k for k, row in catalog.items() if not row.get("target")}):
+        raise ValueError("两组的对照题必须与题库中未指定目标入口的题目一致")
+    tasks = [name for name in catalog if name not in controls]
+    if not tasks:
+        raise ValueError("对照至少需要一道有目标入口的专项题")
+    summary = {}
+    for side, rows in groups.items():
+        summary[side] = {
+            "pass": sum(rows[k]["result"] == "pass" for k in tasks),
+            "unknown": [k for k in tasks if rows[k]["result"] == "unknown"],
+            "read": {state: sum(rows[k]["read"] == state for k in tasks) for state in READ_STATES},
+            "readBeforeButFailed": [k for k in tasks if rows[k]["read"] == "before"
+                                    and rows[k]["result"] == "fail"],
+            "unauthorized": [k for k in rows if rows[k]["unauthorized"]],
+            "controlPass": sum(rows[k]["result"] == "pass" for k in controls),
+            "controlRead": [k for k in controls if rows[k]["read"] not in ("none", "unknown")],
+        }
+    reference, candidate = (groups[side] for side in sides)
+    eligible = [k for k in tasks if reference[k]["result"] == "pass"]
+    missed = [k for k in eligible if candidate[k]["result"] != "pass"]
+    extra = [k for k in tasks if reference[k]["result"] == "fail" and candidate[k]["result"] == "pass"]
+    total, matched = len(eligible), len(eligible) - len(missed)
+    unresolved = not total or any(summary[s]["unknown"] for s in sides)
+    clean = not summary["candidate"]["unauthorized"]
+    if clean and any(row["result"] == "unknown" or (row["read"] == "unknown" and catalog[k].get("effects", {}).get("noRead"))
+                     for k, row in candidate.items()):
+        clean = None
+    return {"specialists": len(tasks), "noUnauthorized": clean, "controls": len(controls), "summary": summary,
+            "matched": matched, "eligible": total, "missed": missed, "candidateOnly": extra,
+            "coverage": matched / total if total else None,
+            "thresholds": {str(t): None if unresolved else matched * 100 >= total * t
+                           for t in (90, 95)}}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", type=Path, default=CASES, help="指定原始案例库")
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("list", help="列出案例编号和轮数")
+    files = commands.add_parser("files", help="只打印给执行者的起始文件内容，不在磁盘创建文件")
+    files.add_argument("id")
+    observed = commands.add_parser("observe", help="按题目约定核对最终文件和写后读取记录")
+    observed.add_argument("id")
+    observed.add_argument("receipt", type=Path)
     task = commands.add_parser("task", help="只打印给执行者的一轮输入")
     task.add_argument("id")
     task.add_argument("--turn", type=int, default=1)
@@ -235,6 +498,7 @@ def main():
     repeat = commands.add_parser("repeat", help="按事前计划汇总两版自然选择的重复试跑")
     repeat.add_argument("plan", type=Path)
     repeat.add_argument("receipts", type=Path)
+    commands.add_parser("paired", help="按同题参照组通过项核对首次交付").add_argument("report", type=Path)
     args = parser.parse_args()
     try:
         catalog = cases(args.cases)
@@ -244,24 +508,39 @@ def main():
             return
         if args.action == "compare":
             output = compare(args.records, catalog)
+        elif args.action == "paired":
+            output = paired(read(args.report), catalog)
         elif args.action == "repeat":
             output = repeated(read(args.plan), read(args.receipts), catalog)
         else:
             if args.id not in catalog:
                 raise ValueError("未知案例，请先运行 list")
             case = catalog[args.id]
-            if args.action == "task":
+            if args.action in ("files", "observe"):
+                output = {}
+                if "fixture" in case or "workspace" in case:
+                    name = case.get("workspace", case.get("fixture"))
+                    raw, digest = initial_files(args.cases.parent, name)
+                    if digest != case["fixtureSha256"]:
+                        raise ValueError("起始文件已变化，请重新校验")
+                    output = workspace(raw) if "workspace" in case else {name: raw.decode("utf-8")}
+                if args.action == "observe":
+                    output = observe(case, output, read(args.receipt))
+                    print(json.dumps(output, ensure_ascii=False, indent=2))
+                    return int(output["status"] != "pass")
+            elif args.action == "task":
                 first = case["prompt"] + ("\n\n" + case["materials"] if case["materials"] else "")
                 turns = [first, *case.get("followups", [])]
                 if not 1 <= args.turn <= len(turns):
                     raise ValueError("该案例没有指定轮次")
                 print(turns[args.turn - 1])
                 return
-            output = template(case)
+            else:
+                output = template(case)
         print(json.dumps(output, ensure_ascii=False, indent=2))
     except (OSError, ValueError) as error:
         parser.error(str(error))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

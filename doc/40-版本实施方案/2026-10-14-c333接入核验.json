@@ -56,13 +56,7 @@
     ]
   },
   "smoke": {
-    "packageCheck": "PASS_19_262_206",
-    "installedLookup": {
-      "query": "507-git",
-      "status": "LEGACY_DECLARATION_FOUND",
-      "runtimeAvailability": "NOT_CHECKED",
-      "actionAuthority": "UNCHANGED"
-    }
+    "packageCheck": "PASS_19_262_206"
   },
   "sharedSource": {
     "root": "lib",

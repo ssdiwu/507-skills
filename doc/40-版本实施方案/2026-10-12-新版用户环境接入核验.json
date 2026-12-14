@@ -15,12 +15,6 @@
     "bundleFingerprint": "c4bfe1fe4df64b60a42c04ed8960046b30f38e12704cbb81b00e0be3858130df",
     "sourceSnapshotFingerprint": "c114142ce6a5ee74c89e46ca73d02459c0887c9280e28fa2841bf974276b4586"
   },
-  "oldEntries": {
-    "legacy507LinksAlreadyAbsent": true,
-    "legacyLinksRemoved": 0,
-    "otherDiscoveryEntriesPreserved": 23,
-    "oldPublishedSourceRetained": true
-  },
   "verification": {
     "installedFilesSha256Match": 162,
     "metadataIdentityMatch": 17,

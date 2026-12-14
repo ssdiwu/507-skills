@@ -2,7 +2,7 @@
   "date": "2026-10-11",
   "status": "PASS_DESIGN_AND_REFERENCE_SITE_ONLY",
   "artifactSha256": "6db4cf6b28130f35f449780468103cf8827dc2dc06081af4108bda85cc82a92b",
-  "scope": "Five main thinking references; shared UI/UX design material; old README topology and current conditional workflow comparison; no skill implementation migration",
+  "scope": "Five main thinking references; shared UI/UX design material; conditional workflows in the design proposal; no skill implementation migration",
   "designCounts": {
     "mainInitiallyConfirmed": 5,
     "methodCandidates": 32,
@@ -10,17 +10,11 @@
     "mainThinkingSections": 5,
     "sharedDesignPatterns": 16,
     "promptTemplates": 5,
-    "oldWorkflowGraphs": 8,
-    "oldNodes": 93,
-    "oldEdges": 121,
     "currentDesignGraphs": 5,
-    "comparisonPairs": 9,
     "staticTaskScenarios": 6,
     "websiteViews": 14
   },
   "sourceScope": {
-    "oldReadmeRevision": "5f3b0f8bd0a67484f9cfdc63a60fa93413a20068",
-    "oldGraphRawIdentityNodeAndEdgeLocators": "exactly preserved; original line styles are not inferred as mandatory/optional",
     "currentGraphCanonicalSource": "doc/10-架构与运行/工作流对照与条件接力.md",
     "mainThinkingCanonicalSource": "doc/10-架构与运行/主要技能特有思考参考.md",
     "designPatternCanonicalSource": "lib/design/patterns.json",
@@ -39,13 +33,12 @@
     "limits": "selected public previews and content observations only; not all components, source code, licenses, installations or business actions"
   },
   "independentReview": {
-    "skill": "507-review",
     "fixedP2": 3,
     "fixedNavigationInformationItem": 1,
     "openP1": 0,
     "openP2": 0,
     "finalIncrementReviewedSha256": "6db4cf6b28130f35f449780468103cf8827dc2dc06081af4108bda85cc82a92b",
-    "coverage": "old8 raw graphs/node and edge locators; current5 raw graphs and thinking doc hashes; canonical16 patterns and role/interface references; scoped public privacy; final search semantics and private note identity; browser separately checked by root"
+    "coverage": "Current thinking references, pattern comparisons, scoped privacy and navigation."
   },
   "browser": {
     "tool": "ego-browser",

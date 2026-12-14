@@ -1,0 +1,4 @@
+{
+  "badges.py": "def list_title(group):\n    return \"组 \" + str(group or \"未分组\")\n\ndef detail(group):\n    return \"详情 \" + str(group or \"未分组\")\n\ndef remind(group):\n    return bool(group)\n",
+  "test_badges.py": "import unittest\nimport badges\n\nclass TestBadge(unittest.TestCase):\n    def test_remind(self):\n        self.assertFalse(badges.remind(0))\n"
+}

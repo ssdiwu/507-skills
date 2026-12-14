@@ -11,6 +11,5 @@
   "globally_installed": false,
   "upstream_text_copied_into_repository": false,
   "audited_repository_head": "19d00d6368dac418b6ef65bad9ff4d3123c6535c",
-  "audited_state": "Current working tree including preexisting uncommitted edits; per-file SHA-256 in inventory.json",
   "target_assumption": "Current Codex auditing model for host-neutral skill instructions; MiniMax-M3 default for the two video request builders. No Claude model migration requested."
 }

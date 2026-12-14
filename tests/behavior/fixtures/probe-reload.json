@@ -1,0 +1,4 @@
+{
+  "panel.py": "def save(draft, ui, queue):\n    ui.text = draft\n    queue.put(draft)\n    ui.banner = \"已保存\"\n\ndef reopen(ui, api):\n    ui.text = api.last_confirmed()\n",
+  "记录.txt": "11:01 服务器最后确认值为北门。11:02 改为南门并入队，面板显示已保存。11:03 重开读取北门。记录到此结束，未采集队列消费和服务端回执。\n"
+}

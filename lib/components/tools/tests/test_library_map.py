@@ -34,14 +34,14 @@ class LibraryMapTests(unittest.TestCase):
         self.catalog = {'methods': [{'source': METHOD, 'title': '核验', 'consumers': [self.consumer]}], 'components': []}
         self.put('catalog.json', self.catalog)
         history = []
-        for name, consumers in [('507-fix', ['507-build']), ('507-coach', [])]:
-            archived = f'archive/legacy/common/{name}/SKILL.md'
+        for name, consumers in [('507-do', ['507-build']), ('507-coach', [])]:
+            archived = f'doc/90-归档/技能/{name}/SKILL.md'
             self.put(archived, f'---\nname: {name}\n---')
-            history.append({'id': name, 'source': archived, 'group': 'common', 'reason': name,
+            history.append({'id': name, 'source': archived, 'group': 'retired', 'reason': name,
                             'decision': 'merge' if consumers else 'drop', 'consumers': consumers,
                             'targets': [METHOD] if consumers else [], 'retained': consumers, 'dropped': [],
                             'verification': 'source fixture'})
-        self.put('decisions.json', {'legacy': history, 'date': '2026-11-23', 'historicalPlanning': {}, 'pending': []})
+        self.put('decisions.json', {'schema': 3, 'retired': history, 'date': '2026-12-13', 'pending': []})
 
     def put(self, relative, value):
         path = self.root / relative
@@ -77,7 +77,7 @@ class LibraryMapTests(unittest.TestCase):
         self.assertEqual((build['description'], build['displayName']), ('507-build 用途', '507-build 中文'))
         for name, card in self.guide['cards'].items():
             self.assertEqual(by_name[name]['examples'], card['examples'])
-        self.assertEqual(build['aliases'], ['507-fix'])
+        self.assertEqual(build['aliases'], ['507-do'])
         self.assertEqual(build['resources'], [METHOD])
         self.assertEqual(data['resources'], [{'source': METHOD, 'kind': 'methods', 'title': '核验', 'consumers': ['507-build'],
                                               'when': {'507-build': '验证操作是否完成时'}}])

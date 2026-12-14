@@ -20,10 +20,6 @@
     "method": "局部方法借鉴",
     "support": "通用配套与保障"
   },
-  "knowledgeCore": [
-    "507-mine",
-    "507-cast"
-  ],
   "independentReview": {
     "status": "PASS_WITHIN_REVIEWED_SCOPE",
     "receiptSha256": "a7cf2e41d61ec3c4d282d82365b2bb7f92a379f5b2d13dca81985be3f9569ce8"

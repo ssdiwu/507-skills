@@ -20,11 +20,49 @@ def unique(items):
     return result
 
 
+MIB = 1024 * 1024
+PPTX_LIMIT = 1024 * MIB
+XML_LIMIT = 8 * MIB
+
+
+def office_parts(archive):
+    records = archive.infolist()
+    names = {entry.filename for entry in records}
+    if (len(records) > 4096 or len(names) != len(records)
+            or sum(entry.file_size for entry in records) > PPTX_LIMIT):
+        raise ValueError('oversized or duplicate Office entries')
+    xml_size = 0
+    for entry in records:
+        name = entry.filename
+        if (not name or name != entry.orig_filename or '\\' in name
+                or name.startswith('/') or entry.flag_bits & 1
+                or any(segment in {'', '.', '..'} for segment in name.removesuffix('/').split('/'))):
+            raise ValueError('unsafe or encrypted Office member')
+        if name.lower().endswith(('.xml', '.rels')):
+            xml_size += entry.file_size
+            if entry.file_size > XML_LIMIT or xml_size > 64 * MIB:
+                raise ValueError('Office XML size limit exceeded')
+    slides = sorted(n for n in names if re.fullmatch(r'ppt/slides/slide\d+\.xml', n))
+    if not {'[Content_Types].xml', 'ppt/presentation.xml'} <= names or not slides:
+        raise ValueError('missing native presentation parts')
+    return slides
+
+
+def read_office_xml(archive, name):
+    if not name.lower().endswith(('.xml', '.rels')) or archive.getinfo(name).file_size > XML_LIMIT:
+        raise ValueError('expected a bounded Office XML part')
+    raw = archive.read(name)
+    if b'\0' in raw or b'<!DOCTYPE' in raw or b'<!ENTITY' in raw:
+        raise ValueError('unsupported Office XML declaration')
+    return ElementTree.fromstring(raw.decode('utf-8-sig'))
+
+
 def inspect(path, kind):
     before = path.stat()
     size = before.st_size
-    if not 0 < size <= 256 * 1024 * 1024:
-        raise ValueError('target must be nonempty and at most 256 MiB')
+    limit = PPTX_LIMIT if kind == 'pptx' else 256 * MIB
+    if not 0 < size <= limit:
+        raise ValueError(f'target must be nonempty and at most {limit // MIB} MiB')
     with path.open('rb') as handle:
         head = handle.read(32)
     metadata = {}
@@ -49,17 +87,9 @@ def inspect(path, kind):
                         'channels': handle.getnchannels()}
     elif kind == 'pptx':
         with zipfile.ZipFile(path) as archive:
-            records = archive.infolist()
-            names = [r.filename for r in records]
-            if len(names) > 4096 or len(names) != len(set(names)) or sum(r.file_size for r in records) > 256 * 1024 * 1024:
-                raise ValueError('oversized or duplicate Office entries')
-            if any(PurePosixPath(n).is_absolute() or '..' in PurePosixPath(n).parts for n in names):
-                raise ValueError('unsafe Office member path')
-            slides = sorted(n for n in names if re.fullmatch(r'ppt/slides/slide\d+\.xml', n))
-            if not {'[Content_Types].xml', 'ppt/presentation.xml'} <= set(names) or not slides:
-                raise ValueError('missing native presentation parts')
+            slides = office_parts(archive)
             for name in ['[Content_Types].xml', 'ppt/presentation.xml', *slides]:
-                ElementTree.fromstring(archive.read(name))
+                read_office_xml(archive, name)
             metadata = {'slideParts': len(slides)}
     elif kind == 'mp4':
         if len(head) < 12 or head[4:8] != b'ftyp':

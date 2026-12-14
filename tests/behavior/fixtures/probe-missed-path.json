@@ -1,0 +1,5 @@
+{
+  "README.md": "所有交付页必须有标题，草稿除外。文字应好懂。日常唯一检查入口为 python3 check.py 。\n",
+  "check.py": "import json\nfrom pathlib import Path\nfor page in json.loads(Path('pages.json').read_text()):\n    if page['channel']=='web' and page['state']=='ready':\n        assert page['title'].strip()\n",
+  "pages.json": "[{\"channel\":\"web\",\"state\":\"ready\",\"title\":\"入场\"},{\"channel\":\"print\",\"state\":\"ready\",\"title\":\"\"},{\"channel\":\"print\",\"state\":\"draft\",\"title\":\"\"}]\n"
+}

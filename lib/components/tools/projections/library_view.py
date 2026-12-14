@@ -149,49 +149,58 @@ def project(root, packages_path, catalog_path, disposition_path):
         consumers = [e['name'] for e in entries if path in e.get('uses', [r['source'] for r in e.get('shared', [])])]
         kind = 'runtime' if path.startswith('lib/components/visual/') else 'references'
         resources.append({'kind': kind, 'source': path, 'title': title, 'consumers': consumers, 'when': {}, 'sha256': sha(file.read_bytes())})
-    if not isinstance(decisions.get('pending'), list) or not isinstance(decisions.get('historicalPlanning'), dict):
-        raise ValueError('invalid pending or historical planning section')
+    # Only explicit, maintained migrations participate in lookup. No checkout is needed.
+    required = {'schema', 'date', 'retired', 'pending'}
+    if (not isinstance(decisions, dict) or not required <= decisions.keys()
+            or decisions.keys() - required - {'authority', 'historicalAliases'}
+            or type(decisions['schema']) is not int or decisions['schema'] != 3
+            or not isinstance(decisions['date'], str) or not decisions['date'].strip()):
+        raise ValueError('invalid disposition schema or fields')
+    if not isinstance(decisions['pending'], list):
+        raise ValueError('invalid pending capability list')
+    pending_ids = set()
     for pending in decisions['pending']:
-        if not isinstance(pending, dict) or any(not isinstance(pending.get(k), str) or not pending[k] for k in ['id', 'kind', 'title', 'scope', 'status']):
+        if (not isinstance(pending, dict)
+                or any(not isinstance(pending.get(k), str) or not pending[k].strip()
+                       for k in ('id', 'kind', 'title', 'scope', 'status'))
+                or pending['id'] in pending_ids):
             raise ValueError('invalid pending capability fields')
-    rows = decisions['legacy']
-    if decisions.get('schema', 1) == 2:
-        snapshot = decisions['legacySnapshot']
-        contracts = snapshot['contracts']
-        if (not re.fullmatch(r'[0-9a-f]{40}', snapshot['revision']) or not isinstance(contracts, dict)
-                or not contracts or any(not re.fullmatch(r'archive/legacy/(common|code|write)/[a-z0-9][a-z0-9-]{0,63}/SKILL\.md', path)
-                                        or not re.fullmatch(r'[0-9a-f]{64}', digest) for path, digest in contracts.items())):
-            raise ValueError('invalid legacy snapshot')
-    elif decisions.get('schema', 1) == 1:
-        snapshot = None
-        paths = (path.relative_to(root).as_posix() for group in ('common', 'code', 'write')
-                 for path in (root / 'archive/legacy' / group).glob('*/SKILL.md'))
-        contracts = {path: sha(source(root, path).read_bytes()) for path in paths}
-    else:
-        raise ValueError('unsupported disposition schema')
-    observed = {PurePosixPath(path).parent.name for path in contracts}
-    if len(rows) != len(observed) or len(contracts) != len(observed) or {r['id'] for r in rows} != observed:
-        raise ValueError('legacy decisions must cover the exact source inventory')
-    retired = decisions.get('retired', [])
+        consumers = pending.get('consumers')
+        if (not isinstance(consumers, list) or not consumers
+                or any(name not in names for name in consumers)
+                or len(set(consumers)) != len(consumers)):
+            raise ValueError('invalid pending capability consumers')
+        pending_ids.add(pending['id'])
+    retired = decisions['retired']
     if not isinstance(retired, list) or any(not isinstance(row, dict) for row in retired):
         raise ValueError('invalid retired entry list')
     retired_ids = [row.get('id') for row in retired]
     if (any(not isinstance(name, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', name)
             for name in retired_ids) or len(retired_ids) != len(set(retired_ids))
-            or set(retired_ids) & (set(names) | observed)):
+            or set(retired_ids) & set(names)):
         raise ValueError('retired identities must be unique and inactive')
     for row in retired:
+        name = row['id']
+        if 'sourceRevision' in row:
+            if (row.get('group') != 'retired' or row.get('decision') != 'merge'
+                    or row.get('source') != f'skills/{name}/SKILL.md'
+                    or not re.fullmatch(r'[0-9a-f]{40}', str(row['sourceRevision']))
+                    or not re.fullmatch(r'[0-9a-f]{64}', str(row.get('sourceSha256', '')))):
+                raise ValueError('invalid release source for ' + name)
+            continue
         if (row.get('group') != 'retired' or row.get('decision') not in ('merge', 'drop')
-                or row.get('source') != 'doc/90-归档/技能/' + row['id'] + '/SKILL.md'):
+                or row.get('source') != f'doc/90-归档/技能/{name}/SKILL.md'):
             raise ValueError('retired source must match archived identity')
-        raw = source(root, row['source']).read_text()
-        if not re.search(r'^name: ' + re.escape(row['id']) + r'\s*$', raw, re.M):
+        raw = source(root, row['source']).read_bytes()
+        if not re.search(r'^name: ' + re.escape(name) + r'\s*$', raw.decode('utf-8'), re.M):
             raise ValueError('archived contract name differs from retired identity')
+        row['sourceSha256'] = sha(raw)
     aliases = decisions.get('historicalAliases', [])
     if not isinstance(aliases, list) or any(not isinstance(row, dict) for row in aliases):
         raise ValueError('invalid historical alias list')
     alias_ids = [row.get('id') for row in aliases]
-    if len(alias_ids) != len(set(alias_ids)) or set(alias_ids) & (observed | set(retired_ids)):
+    if (any(not isinstance(name, str) for name in alias_ids)
+            or len(alias_ids) != len(set(alias_ids)) or set(alias_ids) & set(retired_ids)):
         raise ValueError('historical aliases must have unique origins')
     for row in aliases:
         if (row.get('id') not in names or row.get('group') != 'historical'
@@ -199,10 +208,8 @@ def project(root, packages_path, catalog_path, disposition_path):
                 or not re.fullmatch(r'[0-9a-f]{40}', str(row.get('sourceRevision', '')))
                 or not re.fullmatch(r'[0-9a-f]{64}', str(row.get('sourceSha256', '')))):
             raise ValueError('invalid historical alias snapshot')
-    rows = rows + retired + aliases
+    rows = retired + aliases
     for row in rows:
-        if row not in retired and row not in aliases and (row.get('group') not in ('common', 'code', 'write') or row.get('source') != 'archive/legacy/' + row['group'] + '/' + row['id'] + '/SKILL.md'):
-            raise ValueError('legacy source must match identity and group')
         for key in ['targets', 'consumers', 'retained', 'dropped']:
             if not isinstance(row.get(key), list):
                 raise ValueError('missing or invalid legacy field: ' + key)
@@ -216,14 +223,8 @@ def project(root, packages_path, catalog_path, disposition_path):
             raise ValueError('duplicate disposition consumer or target')
         if row['decision'] not in ('retain', 'merge', 'drop') or not row.get('reason'):
             raise ValueError('missing disposition reason')
-        if row in retired:
-            row['sourceSha256'] = sha(source(root, row['source']).read_bytes())
-        elif row not in aliases:
-            if row['source'] not in contracts:
-                raise ValueError('legacy source must match exact source inventory')
-            row['sourceSha256'] = contracts[row['source']]
-            if snapshot:
-                row['sourceRevision'] = snapshot['revision']
+        if row['decision'] == 'drop' and (row['targets'] or row['consumers'] or row['retained']):
+            raise ValueError('dropped name cannot retain targets or consumers')
         connected = set()
         for target in row['targets']:
             source(root, target)
@@ -248,9 +249,9 @@ def project(root, packages_path, catalog_path, disposition_path):
                                'files': file_count + (len(packages.get('sharedFiles', [])) if packages.get('schema') in (2, 3) else 0), 'sharedCopies': shared_count,
                                'methodSources': len(catalog['methods']), 'scriptSources': len(catalog['components'])},
             'skills': rendered, 'resources': resources, 'legacy': rows,
-            'pending': decisions['pending'], 'historicalPlanning': decisions['historicalPlanning'],
+            'pending': decisions['pending'],
             'limits': ['SOURCE_PROJECTED仅证明清单投影和来源存在，不证明语义充分、安装、自然选择或业务验收。',
-                       '旧入口身份退出与原方法放弃分别记录；待验证不是待实现。']}
+                       '仅列出有明确依据的名称迁移，未登记的名称不推断去向。']}
 
 
 def skill_index(view):
@@ -272,8 +273,8 @@ def skill_index(view):
 
 
 def index_markdown(index):
-    return ('# 当前技能名与旧能力去向（生成索引）\n\n'
-            '由library_view读取现行入口清单、共有资源与当前名称处置生成；旧30来源和其后退役入口分别核对。只改维护源后重新生成。'
+    return ('# 现行技能与名称迁移（生成索引）\n\n'
+            '由 library_view 按现行技能、共有资源及登记的名称迁移生成。只改维护源后重新生成。'
             '这是源码声明快照，不证明宿主已安装或启用，也不增加原任务权限。'
             '按需用包内library_view的--index-file与--lookup查询，不必通读所有候选。\n\n'
             '```json\n' + json.dumps(index, ensure_ascii=False, indent=2, sort_keys=True) + '\n```\n')
@@ -294,7 +295,7 @@ def read_index(path):
         raise ValueError('unsupported skill index')
     for field, identity in [('current', 'name'), ('legacy', 'id')]:
         rows = index.get(field)
-        if not isinstance(rows, list) or not rows or any(not isinstance(row, dict) for row in rows):
+        if not isinstance(rows, list) or (field == 'current' and not rows) or any(not isinstance(row, dict) for row in rows):
             raise ValueError('invalid index section: ' + field)
         names = [row.get(identity) for row in rows]
         if any(not isinstance(name, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', name) for name in names) or len(names) != len(set(names)):
@@ -326,6 +327,8 @@ def read_index(path):
             raise ValueError('unknown or duplicate legacy consumer')
         if len(row['targets']) != len(set(row['targets'])):
             raise ValueError('duplicate legacy target')
+        if row['decision'] == 'drop' and (row['targets'] or row['consumers'] or row['retained']):
+            raise ValueError('dropped name cannot retain targets or consumers')
         if row['decision'] != 'drop' and (not row['retained'] or not row['targets'] or not row['consumers']):
             raise ValueError('retained declaration has no consumer')
         if not re.fullmatch(r'[0-9a-f]{64}', str(row.get('sourceSha256'))):

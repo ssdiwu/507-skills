@@ -1,4 +1,4 @@
 interface:
   display_name: "507-讲清楚"
-  short_description: "只读调查现有项目、机制或产物，解释怎样运作与为何如此。"
+  short_description: "解释现有项目或机制。把提示、实际结果和缺失证据分开讲。"
   default_prompt: "使用 $507-explain 帮我理解当前项目或问题；陌生项目主动调查必要维度和代表路径，具体问题直接解释，保留证据边界。"

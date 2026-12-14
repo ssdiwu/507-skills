@@ -1,4 +1,5 @@
 """Read shared references directly via relative paths under the side-by-side collection layout."""
+import os
 from pathlib import Path
 import re
 import shutil
@@ -52,6 +53,32 @@ class SharedResourcePathsTests(unittest.TestCase):
         target = self.read_reference(self.alias / 'skills/507-design/SKILL.md')
         self.assertEqual(target, self.expected)
         self.assertEqual(target.read_bytes(), (ROOT / RESOURCE).read_bytes())
+
+    def test_flat_discovery_links_follow_the_same_active_collection(self):
+        active = self.base / 'active'
+        active.symlink_to(self.collection, target_is_directory=True)
+        host = self.base / 'single-level'
+        (host / 'skills').mkdir(parents=True)
+        shutil.copy2(ROOT / 'packages.json', self.collection / 'packages.json')
+        (host / 'skills/507-design').symlink_to(active / 'skills/507-design', target_is_directory=True)
+        (host / 'lib').symlink_to(active / 'lib', target_is_directory=True)
+        (host / 'packages.json').symlink_to(active / 'packages.json')
+        successor = self.base / 'successor'
+        shutil.copytree(self.collection, successor)
+        for bundle in [self.collection, successor]:
+            if bundle == successor:
+                candidate = self.base / 'candidate'
+                candidate.symlink_to(bundle, target_is_directory=True)
+                candidate.replace(active)
+            for relative in (DESIGN, NESTED):
+                document = host / relative
+                raw = re.search(r'\[候选与反证\]\(([^)]+)\)', document.read_text()).group(1)
+                lexical = Path(os.path.normpath(document.parent / raw))
+                self.assertTrue(lexical.samefile(bundle / RESOURCE))
+                self.assertTrue(self.read_reference(document).samefile(bundle / RESOURCE))
+            ref = (host / CONTRACT).parent / '../packages.json'
+            self.assertTrue(Path(os.path.normpath(ref)).samefile(bundle / 'packages.json'))
+            self.assertTrue(ref.samefile(bundle / 'packages.json'))
 
     def test_nested_reference_uses_its_own_document_directory(self):
         for doc in (self.collection / NESTED, self.alias / NESTED):

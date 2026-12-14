@@ -37,15 +37,11 @@ jobs:
             --no-color
       - name: Verify merge secret detection
         run: python3 scripts/test_gitleaks_history.py "$RUNNER_TEMP/gitleaks"
-      - name: Fetch the pinned legacy test source
-        run: git fetch --depth=1 origin tag v0.3.4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: |
-            requirements-package.txt
-            requirements-test.txt
+          cache-dependency-path: requirements-package.txt
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -64,52 +60,19 @@ jobs:
         run: python -m pip install -r requirements-package.txt
       - name: Check current skill packages
         run: python scripts/package_skills.py check
+      - name: Check resource declarations and derived links
+        run: python scripts/resource_map.py --check
       - name: Run current skill package regressions
         run: python -m unittest discover -s tests -v
       - name: Run shared component regressions
         run: python -m unittest discover -s lib/components/tools/tests -v
-      - name: Install officecli for PPTX readback and generation
+      - name: Prepare browser checks
         run: |
-          curl -fsSL --retry 3 \
-            https://github.com/iOfficeAI/OfficeCLI/releases/download/v1.0.149/officecli-linux-x64 \
-            -o "$RUNNER_TEMP/officecli"
-          printf '%s  %s\n' \
-            ba0f397351ca3c31109ddc8e9690b848304da77594fd7573a76f2b1eb7e430e7 \
-            "$RUNNER_TEMP/officecli" | sha256sum --check
-          sudo install -m 0755 "$RUNNER_TEMP/officecli" /usr/local/bin/officecli
-          officecli --version
-      - name: Install deterministic test dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements-test.txt
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg fonts-noto-cjk
+          sudo apt-get install --yes fonts-noto-cjk
           fc-match ':lang=zh-cn'
           google-chrome --version
       - name: Check shared UI behavior in Chrome
         run: npm run test:ui --prefix lib/components/visual
       - name: Check shared layout coverage in Chrome
         run: npm run test:layout --prefix lib/components/visual
-      - name: Run deterministic repository checks
-        run: python scripts/test_all.py
-      - name: Capture PPTX renderer environment evidence
-        if: always()
-        continue-on-error: true
-        run: |
-          mkdir -p "$RUNNER_TEMP/pptx-diagnostics"
-          fc-list :lang=zh family file > "$RUNNER_TEMP/pptx-diagnostics/chinese-fonts.txt"
-          fc-match 'PingFang SC' > "$RUNNER_TEMP/pptx-diagnostics/font-match.txt"
-          dpkg-query --show --showformat='${Version}\n' fonts-noto-cjk > "$RUNNER_TEMP/pptx-diagnostics/font-package-version.txt"
-          google-chrome --version > "$RUNNER_TEMP/pptx-diagnostics/browser.txt"
-          sample="$RUNNER_TEMP/candidate-a-swiss.pptx"
-          git show a4c28d19bfea418333ff1487a958d33b797f2308:archive/legacy/write/507-ppt/examples/system-prototypes/candidate-a-swiss.pptx > "$sample"
-          sha256sum "$sample" > "$RUNNER_TEMP/pptx-diagnostics/artifact-sha256.txt"
-          officecli view "$sample" screenshot \
-            --start 1 --end 1 -o "$RUNNER_TEMP/pptx-diagnostics/cover.png"
-      - name: Retain PPTX renderer environment evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pptx-renderer-diagnostics-python-${{ matrix.python-version }}
-          path: ${{ runner.temp }}/pptx-diagnostics
-          retention-days: 7

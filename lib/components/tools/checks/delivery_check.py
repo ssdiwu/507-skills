@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check due deliveries declared in one fenced delivery-json record (read-only)."""
 import argparse
+import hashlib
 from contextlib import ExitStack
 import json
 import os
@@ -29,17 +30,22 @@ def relative_parts(path):
     return parts
 
 
-def read_artifact(root_fd, path, *, size_only=False):
+def read_artifact(root_fd, path, *, size_only=False, hash_only=False, absence=False, raw=False):
     parts = relative_parts(path)
     with ExitStack() as opened:
         directory = root_fd
         try:
             for index, part in enumerate(parts):
                 mode = os.stat(part, dir_fd=directory, follow_symlinks=False).st_mode
+                if absence and index == len(parts) - 1:
+                    # A directory, a dangling link, a FIFO and a zero-byte file all remain.
+                    return False
                 if stat.S_ISLNK(mode):
                     raise ValueError(f"symlink in path: {path!r}")
                 if index < len(parts) - 1:
                     if not stat.S_ISDIR(mode):
+                        if absence:
+                            raise ValueError(f"expected directory in path: {path!r}")
                         return None
                     directory = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
                     opened.callback(os.close, directory)
@@ -53,9 +59,20 @@ def read_artifact(root_fd, path, *, size_only=False):
                     info = os.fstat(handle)
                     if not stat.S_ISREG(info.st_mode):
                         raise ValueError(f"expected regular file: {path!r}")
-                    return (info.st_dev, info.st_ino), (info.st_size if size_only else stream.read().decode("utf-8-sig"))
+                    identity = (info.st_dev, info.st_ino)
+                    if size_only:
+                        return identity, info.st_size
+                    if hash_only:
+                        digest = hashlib.sha256()
+                        size = 0
+                        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                            size += len(chunk)
+                            digest.update(chunk)
+                        return identity, (size, digest.hexdigest())
+                    data = stream.read()
+                    return identity, data if raw else data.decode("utf-8-sig")
         except FileNotFoundError:
-            return None
+            return True if absence else None
 
 
 def markdown_lines(text):
@@ -144,9 +161,15 @@ def validate(record):
         raise ValueError("expected nonempty items array")
     identities = set()
     for item in record["items"]:
-        fields(item, ("id", "title", "scope", "checks"), ("when",))
+        fields(item, ("id", "title", "scope", "checks"), ("when", "after"))
         if not nonblank(item["id"]) or item["id"] in identities or not nonblank(item["title"]):
             raise ValueError("expected unique item id and nonempty title")
+        if "after" in item:
+            after = item["after"]
+            if (not isinstance(after, list) or not after
+                    or any(not nonblank(k) or k not in identities for k in after)
+                    or len(after) != len(set(after))):
+                raise ValueError("after must reference distinct earlier items")
         identities.add(item["id"])
         if item["scope"] not in ("authorized", "deferred", "cancelled", "needs_decision"):
             raise ValueError("invalid scope")
@@ -160,29 +183,65 @@ def validate(record):
                 fields(check, ("type", "path", "level", "equals"))
                 if type(check["level"]) is not int or not 1 <= check["level"] <= 6 or not nonblank(check["equals"]):
                     raise ValueError("heading needs level 1..6 and nonempty equals")
-            elif kind == "text_contains":
+            elif kind in ("text_contains", "text_absent"):
                 fields(check, ("type", "path", "value"))
                 if not nonblank(check["value"]):
-                    raise ValueError("text_contains needs a nonempty value")
-            elif kind == "nonempty_file":
+                    raise ValueError(f"{kind} needs a nonempty value")
+            elif kind in ("file_sha256", "file_changed"):
+                fields(check, ("type", "path", "sha256"))
+                if not isinstance(check["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", check["sha256"]):
+                    raise ValueError(f"{kind} needs a lowercase SHA-256 digest")
+            elif kind in ("nonempty_file", "path_absent", "file_created"):
+                if kind == "file_created" and "after" not in item:
+                    raise ValueError("file_created requires a staged item")
                 fields(check, ("type", "path"))
             else:
                 raise ValueError(f"unknown check type: {kind!r}")
             relative_parts(check["path"])
+        if "after" in item:
+            paths = {tuple(relative_parts(c["path"])) for c in item["checks"]}
+            guards = [tuple(relative_parts(c["path"])) for c in item["checks"]
+                      if c["type"] in ("file_changed", "file_created")]
+            if not guards or len(guards) != len(paths) or set(guards) != paths:
+                raise ValueError("each staged output needs exactly one baseline guard")
+            if any(c["type"] in ("path_absent", "file_sha256") for c in item["checks"]):
+                raise ValueError("check protected or absent paths in a separate item")
 
 
-def matches(root_fd, check, record_id, record_regions):
-    size_only = check["type"] == "nonempty_file"
-    artifact = read_artifact(root_fd, check["path"], size_only=size_only)
+def matches(root_fd, check, record_id, record_regions, versions=None):
+    kind, path = check["type"], check["path"]
+    if kind == "path_absent":
+        return read_artifact(root_fd, path, absence=True)
+
+    length_only = kind in ("nonempty_file", "file_created")
+    hash_only = kind in ("file_sha256", "file_changed") or (length_only and versions is not None)
+    artifact = read_artifact(root_fd, path, size_only=length_only and not hash_only,
+                             hash_only=hash_only, raw=True)
     if artifact is None:
         return False
     identity, content = artifact
-    if size_only:
-        return identity != record_id and content > 0
-    if check["type"] == "text_contains":
+    if versions is not None:
+        digest = content[1] if hash_only else hashlib.sha256(content).hexdigest()
+        key = tuple(relative_parts(path))
+        if versions.setdefault(key, digest) != digest:
+            raise ValueError(f"file changed during checks: {path!r}")
+    if length_only:
+        size = content[0] if hash_only else content
+        return identity != record_id and size > 0
+    if hash_only:
         if identity == record_id:
-            return any(check["value"] in region for region in record_regions)
-        return check["value"] in content
+            return False
+        size, digest = content
+        if kind == "file_changed":
+            return size > 0 and digest != check["sha256"]
+        return digest == check["sha256"]
+    content = content.decode("utf-8-sig")
+    if kind in ("text_contains", "text_absent"):
+        regions = record_regions if identity == record_id else (content,)
+        found = any(check["value"] in region for region in regions)
+        if kind == "text_absent":
+            return not found and any(nonblank(region) for region in regions)
+        return found
     for kind, _, line, _, _ in markdown_lines(content):
         if kind == "line":
             match = re.fullmatch(r" {0,3}(#{1,6})[ \t]+(.*)", line)
@@ -193,45 +252,118 @@ def matches(root_fd, check, record_id, record_regions):
     return False
 
 
-def run(root_fd, path):
+def at_baseline(root_fd, item, record_id):
+    """Observe the downstream paths before returning a checkpoint."""
+    for check in item["checks"]:
+        if check["type"] == "file_created":
+            if not read_artifact(root_fd, check["path"], absence=True):
+                return False
+        elif check["type"] == "file_changed":
+            file = read_artifact(root_fd, check["path"], hash_only=True)
+            if file is None or file[0] == record_id or file[1][1] != check["sha256"]:
+                return False
+    return True
+
+
+def fingerprint(*parts):
+    data = json.dumps(parts, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(data).hexdigest()
+
+
+def evaluate(root_fd, path, prepare=None, receipts=()):
+    """Bind a staged delivery to its observed prerequisites, never to an mtime."""
     artifact = read_artifact(root_fd, path)
     if artifact is None:
         raise ValueError("missing progress record")
     record_id, text = artifact
     record, record_regions = record_data(text)
     validate(record)
+    if any(not re.fullmatch("[0-9a-f]{64}", value) for value in receipts):
+        raise ValueError("expected a SHA-256 checkpoint")
+    items = record["items"]
+    by_id = {item["id"]: item for item in items}
+    if prepare is not None:
+        if prepare not in by_id or "after" not in by_id[prepare]:
+            raise ValueError("prepare requires the id of a staged item")
+        # Scope preparation to this target and its transitive prerequisites.
+        needed = {prepare}
+        for item in reversed(items):
+            if item["id"] in needed:
+                needed.update(item.get("after", []))
+        items = [item for item in items if item["id"] in needed]
+
+    sources = {key for item in items for key in item.get("after", [])}
+    task = os.fstat(root_fd)
+    location = (task.st_dev, task.st_ino, relative_parts(path))
+    unused = set(receipts)
+    proofs = {}
     results = []
-    for item in record["items"]:
-        status = item["scope"]
-        checks = []
-        if status == "authorized":
-            if "when" in item and not record["decisions"][item["when"]]:
-                status = "waiting"
+    for item in items:
+        key, status = item["id"], item["scope"]
+        result = {"id": key, "title": item["title"], "checks": []}
+        if status == "authorized" and "when" in item and not record["decisions"][item["when"]]:
+            status = "waiting"
+        after = item.get("after", [])
+        if status == "authorized" and after:
+            missing = [dep for dep in after if dep not in proofs]
+            if missing:
+                status = "blocked"
+                result["prerequisites"] = missing
             else:
-                for check in item["checks"]:
-                    passed = matches(root_fd, check, record_id, record_regions)
-                    checks.append({**check, "status": "satisfied" if passed else "missing"})
-                status = "missing" if any(check["status"] == "missing" for check in checks) else "satisfied"
-        results.append({"id": item["id"], "title": item["title"], "status": status, "checks": checks})
-    return results
+                token = fingerprint("delivery-v1", location, item, [proofs[k] for k in after])
+                if key == prepare:
+                    if at_baseline(root_fd, item, record_id):
+                        return {"schema": 1, "id": key, "status": "ready", "receipt": token}
+                    status = "blocked"
+                    result["reason"] = "output_not_at_baseline"
+                elif token not in receipts:
+                    status = "blocked"
+                    result["reason"] = "checkpoint_missing_or_stale"
+                else:
+                    unused.discard(token)
+        if key == prepare:
+            return {"schema": 1, **result, "status": status}
+        if status == "authorized":
+            versions = {} if key in sources else None
+            for check in item["checks"]:
+                passed = matches(root_fd, check, record_id, record_regions, versions)
+                result["checks"].append({**check, "status": "satisfied" if passed else "missing"})
+            status = "missing" if any(c["status"] == "missing" for c in result["checks"]) else "satisfied"
+            if status == "satisfied" and versions is not None:
+                proofs[key] = fingerprint(item, sorted(versions.items()), [proofs[k] for k in after])
+        results.append({**result, "status": status})
+    response = {"schema": 1, "items": results}
+    if unused:
+        # Removing an item or its dependency must not silently invalidate a supplied receipt.
+        response["unmatchedReceipts"] = len(unused)
+    return response
+
+
+def run(root_fd, path):
+    return evaluate(root_fd, path)["items"]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task-root", required=True)
     parser.add_argument("--record", required=True)
+    parser.add_argument("--prepare", metavar="ITEM", help="Check prerequisites and observe untouched outputs")
+    parser.add_argument("--receipt", action="append", default=[], help="Checkpoint from an earlier --prepare")
     args = parser.parse_args()
     try:
         root_fd = os.open(args.task_root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
-            items = run(root_fd, args.record)
+            result = evaluate(root_fd, args.record, args.prepare, args.receipt)
         finally:
             os.close(root_fd)
     except (ValueError, OSError, RecursionError) as error:
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         return 2
-    print(json.dumps({"schema": 1, "items": items}, ensure_ascii=True))
-    return int(any(item["status"] == "missing" for item in items))
+    print(json.dumps(result, ensure_ascii=True))
+    if args.prepare is not None:
+        return int(result["status"] != "ready")
+    return int("unmatchedReceipts" in result or any(
+        item["status"] in ("blocked", "missing") for item in result["items"]))
 
 
 if __name__ == "__main__":
