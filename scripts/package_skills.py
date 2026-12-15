@@ -11,6 +11,7 @@ import re
 import shutil
 import sys
 import tempfile
+import unicodedata
 from urllib.parse import unquote, urlsplit
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +36,7 @@ ENTRY_DOCUMENTS = (
 EXTERNAL_LINK_SCHEMES = {'http','https','mailto'}
 MAINTAINED_DOCUMENT_ROOTS = (
     'doc/10-架构与运行',
+    'doc/20-能力参考',
     'doc/30-独立审计',
     'doc/决策档案',
 )
@@ -201,12 +203,13 @@ def validate_package(base,name,collection_root=None,declared=None,uses=None):
             if parsed.scheme in EXTERNAL_LINK_SCHEMES:continue
             if parsed.scheme or parsed.netloc or parsed.path.startswith('/'):
                 raise PackageError(f'Unsupported absolute reference: {rel}:{line} -> {link}')
-            if not parsed.path:continue
-            target=((base/rel).parent/unquote(parsed.path)).resolve()
+            target=((base/rel).parent/unquote(parsed.path)).resolve() if parsed.path else base/rel
             if not target.is_relative_to(collection_root.resolve()):
                 raise PackageError(f'Reference escapes collection: {rel}:{line} -> {link}')
             if not target.is_file():
                 raise PackageError(f'Missing collection reference: {rel}:{line} -> {link}')
+            check_section(target, parsed, f'{name}/{rel}', line)
+            if not parsed.path:continue
             if readable and (rel == 'SKILL.md' or rel.startswith('references/')):
                 links.setdefault(rel, set()).add(target)
             if uses is not None and target.is_relative_to(collection_root/'lib'):
@@ -253,10 +256,11 @@ def check_shared_links(root, paths):
         text=(root/rel).read_text()
         for link,line in markdown_links(text):
             parsed=urlsplit(link)
-            if parsed.scheme or parsed.netloc or not parsed.path:continue
-            target=((root/rel).parent/unquote(parsed.path)).resolve()
+            if parsed.scheme or parsed.netloc:continue
+            target=((root/rel).parent/unquote(parsed.path)).resolve() if parsed.path else (root/rel).resolve()
             if not target.is_relative_to(root.resolve()) or not target.is_file():
                 raise PackageError(f'Missing shared collection reference: {rel}:{line} -> {link}')
+            check_section(target, parsed, rel, line)
 
 
 def record_link_line(rule, token_type):
@@ -287,6 +291,34 @@ def link_parser():
     return parser
 
 
+@cache
+def markdown_sections(text):
+    """Section IDs for the repository's Markdown headings, including duplicates."""
+    tokens = link_parser().parse(text)
+    sections = set()
+    for index, token in enumerate(tokens):
+        if token.type != 'heading_open':
+            continue
+        heading = ''.join(child.content for child in tokens[index + 1].children
+                          if child.type in ('text', 'code_inline')).strip().lower()
+        base = ''.join(char for char in heading if char in '-_ ' or
+                       unicodedata.category(char)[0] in 'LMN').replace(' ', '-')
+        name = base
+        suffix = 0
+        while name in sections:
+            suffix += 1
+            name = f'{base}-{suffix}'
+        sections.add(name)
+    return frozenset(sections)
+
+
+def check_section(target, parsed, source, line):
+    if not parsed.fragment or target.suffix.lower() != '.md':
+        return
+    if unquote(parsed.fragment) not in markdown_sections(target.read_text(encoding='utf-8')):
+        raise PackageError(f'Missing Markdown section: {source}:{line} -> {unquote(parsed.geturl())}')
+
+
 def markdown_links(text):
     for url, line, _ in markdown_targets(text):
         yield url, line
@@ -302,6 +334,12 @@ def markdown_targets(text):
                 yield token.attrs[attribute], block.map[0] + token.meta['line_offset'] + 1, token.type == 'link_open'
 
 
+def is_upstream(relative):
+    parts=relative.parts
+    return (parts[:2]==('doc','20-能力参考')
+            and any(name.startswith('upstream-') for name in parts[2:]))
+
+
 def project_instruction_documents(root):
     ignored_directories={'.git','.venv','__pycache__','dist','node_modules'}
     documents=[]
@@ -312,7 +350,7 @@ def project_instruction_documents(root):
             if name not in ignored_directories
             and not (not current_parts and name=='archive')
             and not (current_parts==('doc',) and name=='90-归档')
-            and not (current_parts[:2]==('doc','20-能力参考') and name.startswith('upstream-'))
+            and not is_upstream(Path(*current_parts,name))
         ]
         for name in ('AGENTS.md','CLAUDE.md'):
             if name in files:
@@ -327,7 +365,7 @@ def entry_documents(root):
         documents.extend(
             path.relative_to(root).as_posix()
             for path in directory.rglob('*.md')
-            if path.is_file()
+            if path.is_file() and not is_upstream(path.parent.relative_to(root))
         )
     return sorted(set(documents))
 
@@ -342,13 +380,16 @@ def check_entry_links(root):
             raise PackageError('Cannot read entry document '+rel+': '+str(error)) from error
         for raw,line in markdown_links(text):
             parsed=urlsplit(raw)
-            if parsed.scheme or parsed.netloc or parsed.path.startswith('/') or not parsed.path:
+            if parsed.scheme or parsed.netloc or parsed.path.startswith('/'):
                 continue
-            target=(document.parent/unquote(parsed.path)).resolve()
+            target=(document.parent/unquote(parsed.path)).resolve() if parsed.path else document.resolve()
             if not target.is_relative_to(collection_root):
                 raise PackageError(f'Entry document link escapes collection: {rel}:{line} -> {raw}')
+            if target.is_dir() and parsed.path.endswith('/') and not parsed.fragment:
+                continue
             if not target.is_file():
                 raise PackageError(f'Missing entry document link: {rel}:{line} -> {raw}')
+            check_section(target, parsed, rel, line)
 
 
 def check(root,entries=None):

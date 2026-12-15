@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,7 +23,13 @@ class ReadmeMapTests(unittest.TestCase):
         skills = {s["name"]: s for s in data["skills"]}
         names = {k: s["displayName"].removeprefix("507-") for k, s in skills.items()}
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("[技能应用地图](#技能应用地图)", readme)
+        sys.path.insert(0, str(ROOT / "scripts"))
+        try:
+            import package_skills as pack
+        finally:
+            sys.path.pop(0)
+        intro = readme.partition("## 技能应用地图\n")[0]
+        self.assertIn("#技能应用地图", [unquote(url) for url, _, link in pack.markdown_targets(intro) if link])
         self.assertIn("## 技能应用地图", readme)
         section = readme.split("## 技能应用地图\n", 1)[1].split("\n## ", 1)[0]
         graph = section.split("```mermaid\n", 1)[1].split("```", 1)[0]

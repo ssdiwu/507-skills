@@ -1,13 +1,16 @@
 """Read shared references directly via relative paths under the side-by-side collection layout."""
 import os
 from pathlib import Path
-import re
+import sys
 import shutil
 import tempfile
 import unittest
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+import package_skills as pack
+sys.path.pop(0)
 DESIGN = Path('skills/507-design/SKILL.md')
 NESTED = Path('skills/507-design/references/solution-design.md')
 RESOURCE = Path('lib/methods/evidence-and-decisions/alternatives.md')
@@ -40,9 +43,17 @@ class SharedResourcePathsTests(unittest.TestCase):
         self.alias.symlink_to(self.collection, target_is_directory=True)
         self.expected = (self.collection / RESOURCE).resolve()
 
+    def link_to(self, document, target, section=''):
+        for url, _, readable in pack.markdown_targets(document.read_text()):
+            parsed = urlsplit(url)
+            if (readable and not parsed.scheme and not parsed.netloc
+                    and unquote(parsed.path).endswith('/'+target.as_posix())
+                    and unquote(parsed.fragment) == section):
+                return url
+        self.fail(f'{document} has no readable link to {target}#{section}')
+
     def read_reference(self, document: Path) -> Path:
-        link = re.search(r'\[候选与反证\]\(([^)]+)\)', document.read_text()).group(1)
-        return resolve_relative_link(document, link)
+        return resolve_relative_link(document, self.link_to(document, RESOURCE))
 
     def test_real_document_in_relocated_collection(self):
         target = self.read_reference(self.collection / DESIGN)
@@ -72,7 +83,7 @@ class SharedResourcePathsTests(unittest.TestCase):
                 candidate.replace(active)
             for relative in (DESIGN, NESTED):
                 document = host / relative
-                raw = re.search(r'\[候选与反证\]\(([^)]+)\)', document.read_text()).group(1)
+                raw = self.link_to(document, RESOURCE)
                 lexical = Path(os.path.normpath(document.parent / raw))
                 self.assertTrue(lexical.samefile(bundle / RESOURCE))
                 self.assertTrue(self.read_reference(document).samefile(bundle / RESOURCE))
@@ -96,8 +107,10 @@ class SharedResourcePathsTests(unittest.TestCase):
                 text = entry.read_text()
                 self.assertNotIn('realpath', text)
                 self.assertNotIn('<本文件路径>', text)
-                contract_link = re.search(r'\[共有资源合同\]\(([^)]+)\)', text).group(1)
-                return_link = re.search(r'\[阶段返回\]\(([^)]+)\)', text).group(1)
+                contract_link = self.link_to(entry, CONTRACT)
+                return_link = self.link_to(entry, CONTRACT, '阶段返回')
+                self.assertIn('阶段返回', pack.markdown_sections((self.collection / CONTRACT).read_text()))
+
                 for link in (contract_link, return_link):
                     resolved = resolve_relative_link(self.alias / 'skills' / entry.parent.name / 'SKILL.md', link)
                     self.assertTrue(resolved.samefile(self.collection / CONTRACT))

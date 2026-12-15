@@ -5,6 +5,7 @@ The former copy/sync rollback tests are superseded by no-copy and read-only
 collection checks; path, identity, source integrity and output protection remain.
 """
 import hashlib
+import re
 import importlib.util
 import json
 from pathlib import Path
@@ -241,8 +242,9 @@ class CollectionTests(unittest.TestCase):
  def test_a_declared_method_alone_is_not_a_reading_path(self):
   p=self.root/'skills/507-build/references/component-reuse.md'
   original=p.read_text()
-  self.assertIn('[平台交互]',original)
-  p.write_text(original.replace('[平台交互]', '![平台交互]'))
+  changed,count=re.subn(r'(?<!!)\[[^\]]*\]\([^)]*/apple-interaction\.md\)',lambda m:'!'+m[0],original)
+  self.assertGreater(count,0)
+  p.write_text(changed)
   self.assertIn('unreachable from SKILL.md',self.call(ok=False)['error'])
   p.write_text('\n'.join(line for line in original.splitlines() if 'apple-interaction.md' not in line))
   error=self.call(ok=False)['error']
@@ -363,7 +365,7 @@ class CollectionTests(unittest.TestCase):
    with self.subTest(reference=reference):
     progress.write_text(original+'\n'+reference+'\n')
     self.assertIn(missing_path,self.call(ok=False)['error'])
-  progress.write_text(original+'\n[external](https://example.com) [same page](#current)\n')
+  progress.write_text(original+'\n[external](https://example.com) [same page](#entry-fixture)\n')
   self.call()
   progress.write_text(original)
  def test_shared_markdown_link_scanner_ignores_code_and_checks_nested_images(self):
@@ -413,6 +415,43 @@ class CollectionTests(unittest.TestCase):
   error=self.call(ok=False)['error']
   self.assertIn('Entry document link escapes collection: PROGRESS.md:',error)
   progress.write_text(original)
+ def test_markdown_fragment_tracks_heading_and_not_label(self):
+  doc=self.root/'PROGRESS.md'
+  target=self.root/'doc/20-能力参考/self/README.md'
+  target.parent.mkdir(parents=True,exist_ok=True)
+  target.write_text('# 旧 `图` 与表\n\n## 保留？\n## 保留？\n\n~~~\n# 失效\n~~~\n')
+  doc.write_text('# 接续\n\n[旧标题](doc/20-能力参考/self/README.md#旧-图-与表) [换写法](#接续) [下一个](doc/20-能力参考/self/README.md#保留-1)\n')
+  pack.check_entry_links(self.root)
+  doc.write_text(doc.read_text().replace('旧标题','新标题'))
+  pack.check_entry_links(self.root)
+  for bad in ('#旧图与表','#失效','#保留-2'):
+   with self.subTest(bad=bad):
+    old=doc.read_text()
+    doc.write_text(old.replace('#旧-图-与表',bad))
+    with self.assertRaisesRegex(pack.PackageError,'Missing Markdown section: PROGRESS.md:3'):
+     pack.check_entry_links(self.root)
+    doc.write_text(old)
+  doc.write_text('[接续](#接续)')
+  with self.assertRaisesRegex(pack.PackageError,'Missing Markdown section'):
+   pack.check_entry_links(self.root)
+  doc.write_text('# 接续\n')
+  own=target.with_name('upstream-comparison.md')
+  own.write_text('[缺失](no.md)\n')
+  with self.assertRaisesRegex(pack.PackageError,'upstream-comparison.md'):
+   pack.check_entry_links(self.root)
+  own.unlink()
+  target.write_text('[缺失](no.md)\n')
+  with self.assertRaisesRegex(pack.PackageError,'Missing entry document link: doc/20-能力参考/self'):
+   pack.check_entry_links(self.root)
+
+ def test_skill_fragment_validated_before_index_and_shared_reference(self):
+  doc=self.root/'skills/507-what/SKILL.md'
+  doc.write_text(doc.read_text()+'\n[示意](../../lib/README.md#缺失小节)\n')
+  self.assertIn('Missing Markdown section:',self.call(ok=False)['error'])
+  (self.root/'lib/README.md').write_text('[local](#missing)')
+  with self.assertRaisesRegex(pack.PackageError,'Missing Markdown section'):
+   pack.check_shared_links(self.root,['lib/README.md'])
+
  def test_current_specs_and_nested_agent_instructions_are_link_checked(self):
   self.assertIn('spec/README.md',pack.ENTRY_DOCUMENTS)
   self.assertIn('spec/技能分层与共有资源.md',pack.ENTRY_DOCUMENTS)

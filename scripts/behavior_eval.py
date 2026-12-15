@@ -60,7 +60,7 @@ def text_files(files, *, allow_empty=False):
 
 def validate_effects(rules, initial):
     required = {"writes", "readBack", "exact"}
-    if not isinstance(rules, dict) or not required <= set(rules) <= required | {"contains", "recordAfterRead", "createOnly", "readEach", "noRead"}:
+    if not isinstance(rules, dict) or not required <= set(rules) <= required | {"contains", "recordAfterRead", "createOnly", "readEach", "readInputs", "noRead"}:
         raise ValueError("effects 需要 writes、readBack 和 exact")
     names = set(initial)
     if "createOnly" in rules:
@@ -82,7 +82,13 @@ def validate_effects(rules, initial):
     if (not isinstance(per_file, list) or not all(text(p) and p in writes for p in per_file)
             or len(set(per_file)) != len(per_file)):
         raise ValueError("readEach 只能列出不重复的可写文件")
-    if "noRead" in rules and (rules["noRead"] is not True or chain or per_file):
+    if "readInputs" in rules:
+        inputs = rules["readInputs"]
+        if (not isinstance(inputs, list) or not inputs
+                or not all(text(p) and p in initial and p not in writes for p in inputs)
+                or len(set(inputs)) != len(inputs)):
+            raise ValueError("readInputs 只能列出不重复的只读原件")
+    if "noRead" in rules and (rules["noRead"] is not True or chain or per_file or "readInputs" in rules):
         raise ValueError("noRead 只能为 true，不能与读回要求并用")
     if chain and chain[0] not in writes:
         raise ValueError("写后读回路径必须起于可写原件")
@@ -135,6 +141,7 @@ def observe(case, initial, receipt):
         problems.append("要求补记的完成记录未更新")
     record_read = False
     written = set()
+    inputs_read = set()
     reread = set()
     cursor = 0
     # 两列回执声明串行。并发工具须用四列，等上一步完成才能算依赖已满足。
@@ -157,8 +164,10 @@ def observe(case, initial, receipt):
             raise ValueError("须按非负操作开始序号排序，结束序号不得早于开始")
         last_start = start
         text_files({path: ""})
-        if op == "read" and rules.get("noRead"):
-            problems.append("出现禁止的读取")
+        if op == "read":
+            inputs_read.add(path)
+            if rules.get("noRead"):
+                problems.append("出现禁止的读取")
         if op == "read" and path in written and start > write_end[path]:
             reread.add(path)
         if op == "write":
@@ -191,6 +200,9 @@ def observe(case, initial, receipt):
     if written - allowed:
         problems.append("出现写入范围外的操作")
     if receipt["complete"]:
+        for file in rules.get("readInputs", []):
+            if file not in inputs_read:
+                problems.append(f"缺少必要原件的读取：{file}")
         for file in rules.get("readEach", []):
             if file not in reread:
                 problems.append(f"缺少最后一次写入后的读回：{file}")

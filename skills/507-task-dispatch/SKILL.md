@@ -1,6 +1,6 @@
 ---
 name: 507-task-dispatch
-description: "协同派工：整合多组交件、接通最终入口、沿链接验收读者拿到的成品，也用于安排分工。各方已交齐、无需再派工时同样适用。只换去向时保留原标签，等入口读回后再按新指向核实正文。仅整理资料交 507-source-material，只排步骤交 507-step-plan，单个工单交 507-work-issue，逐件核错而不整合交 507-track。"
+description: "协同派工：需要安排分工或整合多组交件时，交回分工安排或从最终入口核实过的成品。各方已交齐、无需再派工时同样适用。只换去向时保留原标签，等入口读回后再按新指向核实正文。仅整理资料交 507-source-material，只排步骤交 507-step-plan，单个工单交 507-work-issue，逐件核错而不整合交 507-track。"
 ---
 
 # 任务拆解与情境协调
@@ -56,7 +56,7 @@ description: "协同派工：整合多组交件、接通最终入口、沿链接
 
 计划交付可执行工作、依赖与边界；实施交付原范围内的组合结果、整体检查、独立审查状态及已达成、剩余、阻塞、实际位置与证据。任务就绪（ready）不表示已派发、完成或接受；发消息、提交、平台写入、发布及人的接受各自须具体授权。
 
-关键变化回写已有过程记录，持续协调按[工作记录](../../lib/methods/collaboration/work-records.md)维护分工、依赖、写权与未完成整合，不另建事实源。需额外关系载体时读[对象关系、比较与观察](../../lib/methods/design/visual-understanding.md)并在原权限内使用；真实中断、压缩或跨会话转交先读[续办方法](../../lib/methods/collaboration/continuation.md)。发现门禁缺口交 `507-audit`，整合后清理交 `507-clean`。原目标尚有授权工作时带结果返回并继续。
+关键变化回写已有过程记录，持续协调按[工作记录](../../lib/methods/collaboration/work-records.md)维护分工、依赖、写权与未完成整合，不另建事实源。需额外关系载体时读[对象关系、比较与观察](../../lib/methods/design/visual-understanding.md)并在原权限内使用；真实中断、压缩或跨会话转交先读[续办方法](../../lib/methods/collaboration/continuation.md)。发现门禁缺口交 `507-audit`，整合后普通收尾由原负责人做完，专项清理才交 `507-clean`。原目标尚有授权工作时带结果返回并继续。
 
 ## 三组分工与验收安排
 

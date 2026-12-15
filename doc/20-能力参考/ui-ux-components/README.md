@@ -1,6 +1,6 @@
 # UI／UX组件参考
 
-本轮按浏览器书签“04 界面设计与组件”登记21个原网站，并结合已保存灵感笔记提炼16条模式。具体原站与读取边界统一维护在[共有资料来源](../../../lib/design/references.md)，模式唯一维护在[patterns.json](../../../lib/design/patterns.json)，提示模板见[prompts](../../../lib/design/prompts.md)。不在此复制一套模式正文。
+本轮按浏览器书签“04 界面设计与组件”登记21个原网站，并结合已保存灵感笔记提炼16条模式。具体原站与读取边界统一维护在[共有资料来源](../../../lib/methods/design/references/references.md)，模式唯一维护在[patterns.json](../../../lib/methods/design/references/patterns.json)，提示模板见[prompts](../../../lib/methods/design/references/prompts.md)。不在此复制一套模式正文。
 
 提炼区分页面、使用流程、交互模式、控件、风格和实现机制；同名跨框架对象不当同一实现，来源多个版本不重复计赞同。公开文档只保留原网站，不复制私人库正文或具体项目要求。私有站保留原笔记版本、入口取得、组件页和少量实操证据。
 

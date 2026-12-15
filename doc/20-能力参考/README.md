@@ -7,7 +7,7 @@
 | [技能库比较与分层参考](skill-library-comparison/README.md) | [外部来源清单](skill-library-comparison/sources.json)、统计口径及入口、方法与共有资源的结构差异 | 只保存自有摘要与公开链接；原子审计未穷尽，分层实现与真实效果未验证 |
 | [可视化理解与比较](visual-understanding/README.md) | 信息、关系与证据如何对应 | 现行技能由 507-visual-explain 承接 |
 | [产品 UI 方法](product-ui/README.md) | 视觉与交互依据、读取边界 | 设计选择由 507-design 承接，界面实现与复验由 507-build 承接 |
-| [ZCode 架构治理与功能边界](zcode-skills/README.md) | 上游资料、来源与校验记录 | 原件保留许可，使用时按本项目目标核实适用条件 |
+| [ZCode 架构治理与功能边界](zcode-skills/README.md) | 研究结论与固定来源 | 核对工程约束实际覆盖哪些模块和入口 |
 | [提示与指令审计](prompt-audit/README.md) | 来源、宿主机制与模型表现 | 见现行共有方法与实测范围 |
 | [提示审查的取证范围](prompt-audit/2026-10-03/README.md) | 来源固定、核对约束、校验改动 | 资料只作方法参考 |
 | [触发与按需读取](prompt-audit/2026-10-06/README.md) | 选用、相邻反例和读取顺序 | 项目内的触发规则见各技能入口 |
@@ -20,4 +20,4 @@
 
 - [中文技术表达规范](中文技术表达规范/2026-10-03/README.md)记录来源、采用条件与验收边界。
 
-- [UI／UX组件参考](ui-ux-components/README.md)：21个书签来源的分级观察、具体组件与共有模式的提炼边界；模式由lib/design维护。
+- [UI／UX组件参考](ui-ux-components/README.md)：21个书签来源的分级观察、具体组件与共有模式的提炼边界；模式由 `lib/methods/design/references/` 维护。

@@ -207,7 +207,7 @@ class HookTests(unittest.TestCase):
         shutil.copyfile(ROOT / 'packages.json', self.root / 'packages.json')
         shutil.copyfile(ROOT / 'scripts/package_skills.py', self.checker)
         shutil.copytree(ROOT / 'lib', self.root / 'lib', ignore=shutil.ignore_patterns('__pycache__','node_modules','dist'))
-        for directory in ('doc/10-架构与运行', 'doc/30-独立审计', 'doc/决策档案'):
+        for directory in ('doc/10-架构与运行', 'doc/20-能力参考', 'doc/30-独立审计', 'doc/决策档案'):
             for source in (ROOT / directory).rglob('*.md'):
                 target = self.root / source.relative_to(ROOT)
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -215,7 +215,7 @@ class HookTests(unittest.TestCase):
         for entry in (
             'AGENTS.md', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'PRODUCT.md',
             'DESIGN.md', 'GLOSSARY.md', 'CHANGELOG.md', 'PROGRESS.md',
-            'skills/README.md', 'lib/README.md', 'doc/README.md', 'spec/README.md',
+            'skills/README.md', 'doc/README.md', 'spec/README.md',
             'spec/技能分层与共有资源.md',
             'scripts/codex-maintenance-hooks.md',
         ):

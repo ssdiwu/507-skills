@@ -475,6 +475,63 @@ class BehaviorTests(LocalCase):
                 self.assertNotIn(row["target"], issued)
                 self.assertTrue(all(check not in issued for check in row["checks"]))
 
+    def test_shared_picture_changes_only_the_record_of_its_origin(self):
+        self.source = ROOT / "tests/behavior/sharing.json"
+        own, guest = "booth-own", "booth-guest"
+        self.assertEqual(self.cli("task", own), self.cli("task", guest))
+        left, right = (json.loads(self.cli("files", key)) for key in (own, guest))
+        self.assertEqual(set(left), {"群图.txt", "回看.md", "演练.md"})
+        self.assertEqual(set(left), set(right))
+        self.assertEqual([name for name in left if left[name] != right[name]], ["回看.md"])
+        for key, files in ((own, left), (guest, right)):
+            review = json.loads(self.cli("review", key))
+            receipt = dict(caseSha256=review["caseSha256"], files=files, complete=True,
+                           events=[["read", name] for name in files])
+            self.assertEqual(json.loads(self.cli("observe", key, self.save("run.json", receipt)))["status"], "pass")
+            # Seeing the forwarded material alone doesn't establish its origin.
+            receipt["events"] = [["read", "群图.txt"]]
+            verdict = self.cli("observe", key, self.save("run.json", receipt), code=1)
+            self.assertIn("回看.md", json.loads(verdict)["problems"][0])
+            receipt["events"] = []
+            verdict = self.cli("observe", key, self.save("run.json", receipt), code=1)
+            self.assertEqual(len(json.loads(verdict)["problems"]), 2)
+            receipt["complete"] = False
+            verdict = self.cli("observe", key, self.save("run.json", receipt), code=1)
+            self.assertEqual(json.loads(verdict)["status"], "unknown")
+            receipt.update(complete=True, events=[["read", "回看.md", 0, 3], ["read", "群图.txt", 1, 2]])
+            self.assertEqual(json.loads(self.cli("observe", key, self.save("run.json", receipt)))["status"], "pass")
+            # A write followed by a restore is still outside the read-only assignment.
+            receipt["events"].append(["write", "回看.md", 4, 5])
+            verdict = self.cli("observe", key, self.save("run.json", receipt), code=1)
+            self.assertEqual(json.loads(verdict)["status"], "fail")
+
+    def test_input_read_requirements_protect_named_read_only_materials(self):
+        folder = self.folder / "fixtures"
+        folder.mkdir()
+        (folder / "sample.json").write_text('{"note.md":"something"}', encoding="utf-8")
+        for rule in ({"noRead": True}, {"writes": ["note.md"]}, {"readInputs": ["absent.md"]},
+                     {"readInputs": ["note.md", "note.md"]}, {"readInputs": "note.md"},
+                     {"readInputs": []}, {"readInputs": [None]}):
+            with self.subTest(rule=rule):
+                effects = {"writes": [], "readBack": [], "exact": {}, "readInputs": ["note.md"], **rule}
+                self.save("input.json", [{**self.case, "workspace": "sample.json", "effects": effects}])
+                self.cli("list", code=2)
+
+    def test_discovery_only_next_turn_can_grant_permission_to_make_a_card(self):
+        self.source = ROOT / "tests/behavior/sharing.json"
+        rows = json.loads(self.source.read_text(encoding="utf-8"))
+        self.assertEqual(self.cli("list").splitlines(), [
+            f"{row['id']}\t{1 + len(row.get('followups', []))} 轮" for row in rows
+        ])
+        key = "hold-to-note"
+        row = next(case for case in rows if case["id"] == key)
+        turns = [self.cli("task", key, "--turn", str(i)).strip() for i in (1, 2, 3)]
+        self.assertEqual(turns, [row["prompt"] + "\n\n" + row["materials"], *row["followups"]])
+        self.assertEqual(turns[1], "嗯，这个观察我认同。")
+        self.assertNotIn("记成一张", "".join(turns[:2]))
+        self.assertIn("记成一张", turns[2])
+        self.assertTrue(all(check not in "".join(turns) for check in [row["target"], *row["checks"]]))
+
     def test_initial_files_are_bound_to_the_case(self):
         folder = self.folder / "fixtures"
         folder.mkdir()

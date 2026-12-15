@@ -1,4 +1,4 @@
 interface:
   display_name: "507-整理材料"
-  short_description: "分清各份材料的用途、来源与支持范围，交给制作者或按需组织知识入口。"
-  default_prompt: "使用 $507-source-material 整理指定材料，保留来源、身份、支持范围和待核验缺口。"
+  short_description: "回查实践与材料的来历，按委托提醒、整理素材或交接给下一位作者。"
+  default_prompt: "使用 $507-source-material 从指定材料核清先后和分工，带回用途、依据和待核点。只提醒时不建卡。独立创作交接时保留作者的更正和排除意图，遵守原稿使用范围。"
