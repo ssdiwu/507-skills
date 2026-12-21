@@ -15,6 +15,7 @@
   ],
   "uses": [
     "lib/README.md",
+    "lib/components/tools/checks/branch_inventory.py",
     "lib/components/tools/checks/workspace_inventory.py",
     "lib/methods/engineering/behavior-preserving-change.md",
     "lib/methods/collaboration/continuation.md",

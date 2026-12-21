@@ -1,4 +1,4 @@
 interface:
   display_name: "507-定方案"
-  short_description: "比较方案与代价，按相同任务核常规和例外路径，给有依据的推荐。"
+  short_description: "选实现和交付路径，比较代价，按原约定核常规和例外，给出推荐和验法。"
   default_prompt: "使用 $507-design 比较实现路径、代价和验证办法。沿用已定要求，按授权写回决定和理由并读回，继续尚未完成的工作。"

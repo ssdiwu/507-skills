@@ -13,6 +13,7 @@
   ],
   "uses": [
     "lib/README.md",
+    "lib/components/tools/checks/branch_inventory.py",
     "lib/components/tools/projections/library-view.md",
     "lib/components/tools/projections/library_view.py",
     "lib/methods/evidence-and-decisions/authority-and-return.md",

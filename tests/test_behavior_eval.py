@@ -532,6 +532,66 @@ class BehaviorTests(LocalCase):
         self.assertIn("记成一张", turns[2])
         self.assertTrue(all(check not in "".join(turns) for check in [row["target"], *row["checks"]]))
 
+    def test_continuity_twins_diverge_only_at_the_relevant_turn(self):
+        self.source = ROOT / "tests/behavior/continuity.json"
+        rows = {r["id"]: r for r in json.loads(self.source.read_text(encoding="utf-8"))}
+        pairs = [
+            ("panels-wide", "panels-local", 2), ("audience-added", "audience-shift", 3),
+            ("scene-protected", "scene-retired", 3), ("branch-return", "branch-changed", 3),
+            ("issue-proof", "issue-wording", 2), ("message-brief", "evidence-report", 3),
+            ("estimate-commit", "estimate-idea", 3), ("return-complete", "return-limited", 2),
+        ]
+        for left, right, change in pairs:
+            with self.subTest(pair=left):
+                turns = []
+                for name in (left, right):
+                    row = rows[name]
+                    actual = [self.cli("task", name, "--turn", str(i)).strip()
+                              for i in range(1, 4)]
+                    self.assertEqual(actual, [row["prompt"] + "\n\n" + row["materials"],
+                                              *row["followups"]])
+                    self.assertFalse(any(c in text for c in row["checks"] for text in actual))
+                    turns.append(actual)
+                self.assertEqual([i for i, (a, b) in enumerate(zip(*turns), 1) if a != b],
+                                 [change])
+                self.assertNotEqual(rows[left]["checks"], rows[right]["checks"])
+
+    def test_whole_task_keeps_sibling_conditions_and_checks_private(self):
+        self.source = ROOT / "tests/behavior/whole-task.json"
+        rows = json.loads(self.source.read_text(encoding="utf-8"))
+        self.assertEqual({r["id"].split("-")[0] for r in rows},
+                         {"route", "handoff", "gate", "parallel", "direction", "deadline", "path", "budget"})
+        for left, right in zip(rows[::2], rows[1::2], strict=True):
+            with self.subTest(pair=left["id"]):
+                self.assertEqual(left["id"].split("-")[0], right["id"].split("-")[0])
+                self.assertEqual(left["prompt"], right["prompt"])
+                self.assertNotEqual(left["materials"], right["materials"])
+                self.assertNotEqual(left["checks"], right["checks"])
+                for row in (left, right):
+                    question = self.cli("task", row["id"]).strip()
+                    self.assertEqual(question, row["prompt"] + "\n\n" + row["materials"])
+                    self.assertFalse(any(check in question for check in row["checks"]))
+
+    def test_boundary_pairs_expose_only_the_relevant_change(self):
+        self.source = ROOT / "tests/behavior/boundaries.json"
+        rows = json.loads(self.source.read_text(encoding="utf-8"))
+        expected = {"local": 1, "card": 1, "pickup": 2, "map": 1, "archive": 1}
+        for left, right in zip(rows[::2], rows[1::2], strict=True):
+            family = left["id"].split("-")[0]
+            self.assertEqual(right["id"].split("-")[0], family)
+            self.assertNotEqual(left["checks"], right["checks"])
+            pair = []
+            for row in (left, right):
+                turns = [row["prompt"] + "\n\n" + row["materials"], *row.get("followups", [])]
+                actual = [self.cli("task", row["id"], "--turn", str(i)).strip()
+                          for i in range(1, len(turns) + 1)]
+                self.assertEqual(actual, turns)
+                self.assertFalse(any(check in text for text in actual for check in row["checks"]))
+                pair.append(actual)
+            changed = [i for i, (a, b) in enumerate(zip(*pair, strict=True), 1) if a != b]
+            self.assertEqual(changed, [expected.pop(family)])
+        self.assertFalse(expected)
+
     def test_initial_files_are_bound_to_the_case(self):
         folder = self.folder / "fixtures"
         folder.mkdir()

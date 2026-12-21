@@ -1,4 +1,4 @@
 interface:
   display_name: "507-版本交付"
   short_description: "按约定交付版本。替换前核独立可用性，退回候选时说明依据。"
-  default_prompt: "使用 $507-version-deliver 按授权交付。只要说明就拟稿，本地版本包从交付位置验证，渠道动作分别读回。收尾后把实物和缺口交回原任务。"
+  default_prompt: "使用 $507-version-deliver 按授权交付。只要说明就拟稿，本地版本包从交付位置验证，渠道动作分别读回，合入看指定目标。收尾后把实物和缺口交回原任务。"

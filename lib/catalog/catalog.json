@@ -1025,6 +1025,13 @@
   ],
   "components": [
     {
+      "source": "lib/components/tools/checks/branch_inventory.py",
+      "consumers": [
+        "507-clean",
+        "507-version-deliver"
+      ]
+    },
+    {
       "source": "lib/components/tools/checks/workspace_inventory.py",
       "consumers": [
         "507-clean"
