@@ -23,6 +23,16 @@ class BranchInventoryTests(unittest.TestCase):
         self.repo.mkdir()
         self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         self.env.update(HOME=str(self.home), XDG_CONFIG_HOME=str(self.home), GIT_CONFIG_NOSYSTEM="1")
+        if os.name == "posix":
+            # The CLI drops inherited GIT_* variables before invoking Git. Apply
+            # isolation at the Git process boundary, including on hosts with LFS.
+            tools = self.home / "bin"
+            tools.mkdir()
+            launcher = tools / "git"
+            launcher.write_text('#!/bin/sh\nexport GIT_CONFIG_NOSYSTEM=1\nexec "$TEST_REAL_GIT" "$@"\n')
+            launcher.chmod(0o700)
+            self.env["TEST_REAL_GIT"] = str(Path(shutil.which("git")).absolute())
+            self.env["PATH"] = os.pathsep.join((str(tools), self.env["PATH"]))
         self.git("init", "-q", "-b", "goal")
         self.commit("base")
         self.git("branch", "old")
@@ -107,6 +117,13 @@ class BranchInventoryTests(unittest.TestCase):
         self.assertIs(report["currentWorktree"]["changes"], True)
         self.git("config", "filter.external.clean", "false")
         self.assertIsNone(self.run_cli("old", status=True)["currentWorktree"]["changes"])
+
+    def test_external_process_filter_keeps_status_unknown(self):
+        self.assertIs(self.run_cli("old", status=True)["currentWorktree"]["changes"], False)
+        self.git("config", "--global", "filter.example.process", "false")
+        state = self.run_cli("old", status=True)["currentWorktree"]
+        self.assertIsNone(state["changes"])
+        self.assertTrue(state["reason"])
 
     def test_ref_changed_while_inspecting(self):
         spec = importlib.util.spec_from_file_location("branch_inventory", SCRIPT)
