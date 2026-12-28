@@ -4,6 +4,32 @@
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-29
+
+已有本地交付清单时，现在可以直接看到哪份文件没有满足哪一项要求。需要确认验收约定没有被改动时，也可以保留修改前的指纹，在交付时重新比对。25 个技能入口沿用 v0.7.3，无需更改个人提示词或启用扩展。
+
+### 交付核对
+
+- 给原检查命令加 `--brief`，按交付项查看状态。条件未满足时，回执标出文件、原检查序号及核对提示。等待、延期、待决定和取消仍分别显示，退出码为 0 也可能有待办。
+- 需要保留原约定时，修改前单独保存短回执中的 `contract`，复验时用 `--expect-contract` 传入原值。更改登记的检查项、顺序或决定会被发现。普通正文更新不影响比对。默认 JSON 和分步回执继续可用。
+- 这两项能力按需使用。未保留改前值，无法据此证明原约定没变。文字命中也不能证明业务含义正确。详见[检查器用法与限制](https://github.com/ssdiwu/507-skills/blob/v0.7.4/lib/components/tools/checks/delivery-check.md#只在有缺口时展开)。
+
+### 项目维护与验证
+
+- 补充项目指引和设计依据，区分执行授权与决定归属。新增跨任务对照、[换场景复验](https://github.com/ssdiwu/507-skills/blob/v0.7.4/doc/30-独立审计/2026-12-28-换场景与交接.md)和[交付证据三题](https://github.com/ssdiwu/507-skills/blob/v0.7.4/tests/behavior/delivery-evidence.json)，检查交付物、原件保护与未决事项。行为验证工具增加原件读取顺序和固定提纲检查。
+- 方案设计入口的试改未能稳定保住用户尚未作出的决定，已撤回。重要交接仍需对照原始委托核实。
+
+### 下载与校验
+
+下载 [507-skills-v0.7.4.zip](https://github.com/ssdiwu/507-skills/releases/download/v0.7.4/507-skills-v0.7.4.zip)，解压后保持 `skills/`、`lib/`、`packages.json` 和 `bundle.json` 同级。升级时替换完整集合，保留上一版到新入口验证通过。先核对干净的解包目录，再按需安装可选依赖。
+
+| 校验对象 | SHA-256 |
+| --- | --- |
+| `507-skills-v0.7.4.zip` | `6018196bfe3fbdbfbb655db4de2551f1bcc68b727fd570e1797eceb0a657d0d0` |
+| `bundle.json` 中 347 个文件对应的集合指纹 | `f17e4e98ea352e44b4f55bbedde41bc76058b785f0115becba911992d585e517` |
+
+按[安装说明](https://github.com/ssdiwu/507-skills/blob/v0.7.4/README.md#获取与使用)使用同版源码中的 `scripts/package_skills.py verify`。将 `--root` 指向解压后含 `bundle.json` 的目录，`--expected` 填上表的集合指纹。
+
 ## [0.7.3] - 2026-12-22
 
 这次更新保留 25 个技能和现有名称。重点改进多轮协作中容易遗漏的三件事。收到纠正后检查同类问题，接手时保留仍有效的决定，交付前从使用者的实际入口核对结果。

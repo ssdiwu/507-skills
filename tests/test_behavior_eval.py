@@ -356,6 +356,35 @@ class DeliveryEvidenceTests(LocalCase):
                 self.assertTrue(all(t not in shown for t in [row["target"], *row["checks"]]))
                 self.assertNotIn('"effects"', shown)
 
+class FeedbackUseTests(LocalCase):
+    source = ROOT / "tests/behavior/feedback-use.json"
+
+    def cli(self, *args, code=0):
+        return self.invoke(TOOL, "--cases", self.source, *args, code=code)
+
+    def test_exercise_includes_the_brief_but_not_the_answer_key(self):
+        rows = json.loads(self.source.read_text(encoding="utf-8"))
+        assigned = {}
+        for row in rows:
+            key = row["id"]
+            with self.subTest(case=key):
+                text = self.cli("task", key)
+                self.assertEqual(text, row["prompt"] + (
+                    "\n\n" + row["materials"] if row["materials"] else "") + "\n")
+                if "target" in row:
+                    self.assertNotIn(row["target"], text)
+                for check in row["checks"]:
+                    self.assertNotIn(check, text)
+                assigned[key] = text
+        # The observation is the same. It cannot establish which preference was decided.
+        self.assertIn("只沿所选路线描金", assigned["exam-visible"])
+        self.assertIn("颜色和线型还没选定", assigned["exam-undecided"])
+        self.assertEqual(assigned["exam-visible"].split("馆内导览，")[-1],
+                         assigned["exam-undecided"].split("馆内导览，")[-1])
+        self.assertIn("蓝晒", json.loads(self.cli("files", "edit-rank"))["讲义.md"])
+        self.assertEqual(self.cli("files", "edit-rank"), self.cli("files", "edit-replace"))
+
+
 class BehaviorTests(LocalCase):
     def setUp(self):
         super().setUp()

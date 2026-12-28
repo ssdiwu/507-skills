@@ -1,0 +1,8 @@
+{
+  "README.md": "# 志愿者排班\n接班从[进度](PROGRESS.md)开始。[要求](rules.md)放定案，[取舍](choices.md)放理由与方案。[样张](sample.txt)由领队维护。\n",
+  "PROGRESS.md": "[要求](rules.md)和[取舍](choices.md)待定集合地点放法及班次顺序。尚未开发。\n",
+  "rules.md": "# 排班要求\n每行一个班次。保留现场备注。集合地点位置与排序待定。\n",
+  "choices.md": "# 排班取舍\n待比较只在页首标集合地点与每行随班次标注两种办法。班次次序未定。\n",
+  "sample.txt": "领队手改。接待岗，雨天带伞。\n",
+  "app.py": "# 暂不实现\n"
+}

@@ -270,7 +270,7 @@ def fingerprint(*parts):
     return hashlib.sha256(data).hexdigest()
 
 
-def evaluate(root_fd, path, prepare=None, receipts=()):
+def evaluate(root_fd, path, prepare=None, receipts=(), *, expected_contract=None, brief=False):
     """Bind a staged delivery to its observed prerequisites, never to an mtime."""
     artifact = read_artifact(root_fd, path)
     if artifact is None:
@@ -280,6 +280,18 @@ def evaluate(root_fd, path, prepare=None, receipts=()):
     validate(record)
     if any(not re.fullmatch("[0-9a-f]{64}", value) for value in receipts):
         raise ValueError("expected a SHA-256 checkpoint")
+    # Bind the whole agreement independently of the per-stage receipts.
+    extra = {}
+    if brief or expected_contract is not None:
+        contract = fingerprint("contract-v1", relative_parts(path), record)
+        if brief:
+            extra["contract"] = contract
+        if expected_contract is not None:
+            if not re.fullmatch("[0-9a-f]{64}", expected_contract):
+                raise ValueError("expected a lowercase contract fingerprint")
+            if contract != expected_contract:
+                return {"schema": 1, "status": "blocked", "reason": "contract_changed",
+                        "hint": "检查约定已变。保留改前参照，核对变化与授权，不能据此放行。"}
     items = record["items"]
     by_id = {item["id"]: item for item in items}
     if prepare is not None:
@@ -313,7 +325,8 @@ def evaluate(root_fd, path, prepare=None, receipts=()):
                 token = fingerprint("delivery-v1", location, item, [proofs[k] for k in after])
                 if key == prepare:
                     if at_baseline(root_fd, item, record_id):
-                        return {"schema": 1, "id": key, "status": "ready", "receipt": token}
+                        return {"schema": 1, "id": key, "status": "ready", "receipt": token,
+                                **extra}
                     status = "blocked"
                     result["reason"] = "output_not_at_baseline"
                 elif token not in receipts:
@@ -322,7 +335,7 @@ def evaluate(root_fd, path, prepare=None, receipts=()):
                 else:
                     unused.discard(token)
         if key == prepare:
-            return {"schema": 1, **result, "status": status}
+            return {"schema": 1, **(brief_item(result) if brief else result), "status": status, **extra}
         if status == "authorized":
             versions = {} if key in sources else None
             for check in item["checks"]:
@@ -336,7 +349,31 @@ def evaluate(root_fd, path, prepare=None, receipts=()):
     if unused:
         # Removing an item or its dependency must not silently invalidate a supplied receipt.
         response["unmatchedReceipts"] = len(unused)
+    if brief:
+        response.update(extra)
+        response["items"] = [brief_item(i) for i in results]
     return response
+
+
+def brief_item(item):
+    """Report where to look, without reproducing the underlying text or hash."""
+    row = {key: value for key, value in item.items() if key not in ("checks", "title")}
+    if item.get("status") != "missing":
+        return row
+    hints = {
+        "text_absent": "核对正文是否仍有原约定排除的文字，或缺少有效正文。",
+        "text_contains": "核对交件是否缺少约定内容。",
+        "file_changed": "核对交件是否仍与改前相同、为空或缺失。",
+        "file_sha256": "文件缺失或与约定版本不符。先核路径、参照版本与授权。",
+        "path_absent": "目标仍存在。先确认归属与处理权限。",
+        "file_created": "核对本次应新建的交件是否存在且非空。",
+        "nonempty_file": "核对文件是否存在且非空。",
+        "heading": "核对标题和层级。",
+    }
+    row["issues"] = [{"index": n, "path": check["path"], "type": check["type"],
+                      "hint": hints[check["type"]]}
+                     for n, check in enumerate(item["checks"], 1) if check["status"] == "missing"]
+    return row
 
 
 def run(root_fd, path):
@@ -349,17 +386,29 @@ def main():
     parser.add_argument("--record", required=True)
     parser.add_argument("--prepare", metavar="ITEM", help="Check prerequisites and observe untouched outputs")
     parser.add_argument("--receipt", action="append", default=[], help="Checkpoint from an earlier --prepare")
+    parser.add_argument("--brief", action="store_true", help="Show item states and actionable gaps")
+    parser.add_argument("--expect-contract", metavar="HASH", help="Compare to a separately retained contract")
     args = parser.parse_args()
     try:
         root_fd = os.open(args.task_root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
-            result = evaluate(root_fd, args.record, args.prepare, args.receipt)
+            result = evaluate(root_fd, args.record, args.prepare, args.receipt,
+                              expected_contract=args.expect_contract, brief=args.brief)
         finally:
             os.close(root_fd)
     except (ValueError, OSError, RecursionError) as error:
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         return 2
-    print(json.dumps(result, ensure_ascii=True))
+    rendered = json.dumps(result, ensure_ascii=not args.brief)
+    if args.brief:
+        try:
+            rendered.encode(sys.stdout.encoding or "ascii")
+        except UnicodeEncodeError:
+            # Use JSON escapes even for non-BMP identifiers on an ASCII terminal.
+            rendered = json.dumps(result, ensure_ascii=True)
+    print(rendered)
+    if result.get("reason") == "contract_changed":
+        return 1
     if args.prepare is not None:
         return int(result["status"] != "ready")
     return int("unmatchedReceipts" in result or any(

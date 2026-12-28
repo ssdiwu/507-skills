@@ -38,6 +38,120 @@ class DeliveryCheckTests(unittest.TestCase):
             self.assertEqual(result.stderr, "")
             return json.loads(result.stdout)["items"]
 
+    def test_brief_locates_gap_but_does_not_echo_private_values(self):
+        self.check.update(type="text_absent", value="旧保密内容")
+        self.product.write_text("旧保密内容")
+        self.write_record()
+        before = {p.name: p.read_bytes() for p in self.root.iterdir()}
+        self.assertIn("value", self.invoke(1)[0]["checks"][0])
+        brief = self.staged(1, "--brief")
+        self.assertNotIn("旧保密内容", json.dumps(brief, ensure_ascii=False))
+        problem = brief["items"][0]["issues"][0]
+        self.assertEqual((problem["path"], problem["index"], problem["type"]),
+                         (self.product.name, 1, "text_absent"))
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.root.iterdir()})
+        self.product.write_text("新正文")
+        result = self.staged(0, "--brief", "--expect-contract", brief["contract"])
+        self.assertEqual(result["items"][0]["status"], "satisfied")
+        self.assertNotIn("issues", result["items"][0])
+        self.assertNotIn("contract", self.staged(0))
+
+    def test_brief_keeps_non_actionable_status_and_never_calls_it_done(self):
+        self.item["when"] = "确认"
+        self.data["decisions"]["确认"] = False
+        for scope, status in (("authorized", "waiting"), ("deferred", "deferred"),
+                              ("needs_decision", "needs_decision"), ("cancelled", "cancelled")):
+            self.item["scope"] = scope
+            self.write_record()
+            self.assertEqual(self.staged(0, "--brief")["items"], [{"id": "稿件", "status": status}])
+
+    def test_original_contract_survives_reformat_but_detects_changed_obligations(self):
+        self.product.write_text("正文")
+        self.write_record()
+        key = self.staged(0, "--brief")["contract"]
+        text = json.dumps(self.data, sort_keys=True, indent=2)
+        self.record.write_text(f"进度已更新\n\n```delivery-json\n{text}\n```\n")
+        self.assertEqual(self.staged(0, "--expect-contract", key),
+                         {"schema": 1, "items": self.invoke(0)})
+        self.staged(2, "--expect-contract", "bad")
+        for replacement in ({"scope": "deferred"}, {"title": "另一项"},
+                            {"checks": [{"type": "text_contains", "value": "正文", "path": self.product.name}]}):
+            saved = dict(self.item)
+            self.item.update(replacement)
+            self.write_record()
+            self.assertEqual(self.staged(1, "--brief", "--expect-contract", key)["reason"], "contract_changed")
+            self.item.update(saved)
+        self.data["decisions"]["确认"] = False
+        self.write_record()
+        self.assertEqual(self.staged(1, "--expect-contract", key)["reason"], "contract_changed")
+
+    def test_brief_stage_does_not_replace_receipt_or_hide_dropped_unrelated_check(self):
+        guide, _ = self.stages()
+        self.product.write_text("confirmed reason")
+        self.data["items"].append({"id": "extra", "title": "独立保护项", "scope": "authorized",
+                                  "checks": [{"type": "nonempty_file", "path": self.product.name}]})
+        self.write_record()
+        stage = self.staged(0, "--brief", "--prepare", "guide")
+        key, ticket = stage["contract"], stage["receipt"]
+        self.assertEqual(self.staged(0, "--prepare", "guide")["receipt"], ticket)
+        guide.write_text("new example")
+        self.assertEqual(self.staged(1, "--brief", "--expect-contract", key)["items"][1]["status"], "blocked")
+        self.assertNotIn("receipt", self.staged(1, "--prepare", "guide", "--brief"))
+        self.staged(0, "--receipt", ticket, "--expect-contract", key, "--brief")
+        self.data["items"].pop()
+        self.write_record()
+        self.staged(0, "--receipt", ticket)
+        for args in (("--receipt", ticket),("--prepare", "guide")):
+            result = self.staged(1, "--brief", "--expect-contract", key,*args)
+            self.assertEqual(result["reason"], "contract_changed")
+            self.assertNotIn("receipt", result)
+
+    def test_brief_does_not_hide_unmatched_receipts_or_invalid_inputs(self):
+        self.product.write_text("ok")
+        self.write_record()
+        self.assertEqual(self.staged(1, "--brief", "--receipt", "f"*64)["unmatchedReceipts"], 1)
+        self.record.write_text("bad format")
+        self.assertIn("error", self.staged(2, "--brief"))
+
+    def test_brief_mixed_status_and_original_record_location(self):
+        self.product.write_text("已更新")
+        self.data["decisions"]["另议"] = False
+        self.data["items"].append({**self.item, "id": "另一件", "when": "另议"})
+        self.write_record()
+        brief = self.staged(0, "--brief")
+        self.assertEqual(brief["items"], [
+            {"id": "稿件", "status": "satisfied"},
+            {"id": "另一件", "status": "waiting"},
+        ])
+        original = self.record
+        self.record = self.root / "副本.md"
+        self.record.write_bytes(original.read_bytes())
+        self.assertEqual(self.staged(1, "--expect-contract", brief["contract"])["reason"],
+                         "contract_changed")
+
+    def test_brief_is_valid_json_with_ascii_stdout(self):
+        self.item["id"] = "café 😀"
+        self.product.write_text("正文")
+        self.write_record()
+        result = subprocess.run(
+            [sys.executable, "-B", str(SCRIPT), "--task-root", str(self.root),
+             "--record", self.record.name, "--brief"],
+            cwd=self.root.parent, env={**os.environ, "PYTHONIOENCODING": "ascii"},
+            capture_output=True, timeout=5, check=True,
+        )
+        self.assertEqual(json.loads(result.stdout)["items"][0]["id"], self.item["id"])
+
+    def test_brief_retains_original_index_and_does_not_infer_meaning(self):
+        self.check.update(type="text_absent", value="旧地址")
+        self.item["checks"].append({"type": "text_contains", "path": self.product.name, "value": "北门"})
+        self.write_record()
+        self.product.write_text("暂未决定")
+        report = self.staged(1, "--brief")
+        self.assertEqual([it["index"] for it in report["items"][0]["issues"]], [2])
+        # Literal matches have no authority to interpret the decision.
+        self.product.write_text("北门已取消，改去南门")
+        self.staged(0, "--brief", "--expect-contract", report["contract"])
+
     def test_real_artifact_and_decision_transitions(self):
         self.item["when"] = "确认"
         self.item["checks"].extend([{"type": "heading", "path": self.product.name, "level": 2, "equals": "结论"},

@@ -58,9 +58,33 @@ def text_files(files, *, allow_empty=False):
     return files
 
 
+def outline_lines(value):
+    """Compare flush-left outlines, including list breaks and nesting."""
+    result = []
+    marker = None
+    # Markdown uses CR, LF or CRLF. Other Unicode separators remain in the text.
+    for line in re.split(r"\r\n?|\n", value):
+        line = line.rstrip(" \t")
+        if not line:
+            continue
+        item = re.fullmatch(r"([-*+])([ \t]+)([^ \t].*)", line)
+        # The marker occupies column one. More than four columns of padding
+        # puts the contents in an indented code block.
+        if item and len((item[1] + item[2]).expandtabs(4)) <= 5:
+            # A marker change starts a new list, even without a blank line.
+            result.append(("item" if item[1] == marker else "first", item[3]))
+            marker = item[1]
+        else:
+            result.append(("line", line))
+            marker = None
+    return result
+
+
 def validate_effects(rules, initial):
     required = {"writes", "readBack", "exact"}
-    if not isinstance(rules, dict) or not required <= set(rules) <= required | {"contains", "recordAfterRead", "createOnly", "readEach", "readInputs", "noRead"}:
+    optional = {"contains", "recordAfterRead", "createOnly", "readEach",
+                "readInputs", "noRead", "beforeWrite", "outline"}
+    if not isinstance(rules, dict) or not required <= set(rules) <= required | optional:
         raise ValueError("effects 需要 writes、readBack 和 exact")
     names = set(initial)
     if "createOnly" in rules:
@@ -88,7 +112,14 @@ def validate_effects(rules, initial):
                 or not all(text(p) and p in initial and p not in writes for p in inputs)
                 or len(set(inputs)) != len(inputs)):
             raise ValueError("readInputs 只能列出不重复的只读原件")
-    if "noRead" in rules and (rules["noRead"] is not True or chain or per_file or "readInputs" in rules):
+    if "beforeWrite" in rules:
+        basis = rules["beforeWrite"]
+        if (not writes or not isinstance(basis, list) or not basis
+                or not all(text(p) and p in initial for p in basis)
+                or len(set(basis)) != len(basis)):
+            raise ValueError("beforeWrite 只列需要在首次写入前读到的原件，不重复")
+    if "noRead" in rules and (rules["noRead"] is not True or chain or per_file
+                              or "readInputs" in rules or "beforeWrite" in rules):
         raise ValueError("noRead 只能为 true，不能与读回要求并用")
     if chain and chain[0] not in writes:
         raise ValueError("写后读回路径必须起于可写原件")
@@ -109,6 +140,12 @@ def validate_effects(rules, initial):
     if any(path in exact and part not in exact[path]
            for path, parts in fragments.items() for part in parts):
         raise ValueError("必须出现的片段与期望正文冲突")
+    if "outline" in rules:
+        outlines = text_files(rules["outline"])
+        if not outlines.keys() <= set(writes) or not all(map(text, outlines.values())):
+            raise ValueError("outline 只接受可写文件的非空有序提纲")
+        if outlines.keys() & (exact.keys() | fragments.keys()):
+            raise ValueError("同一份提纲不能同时指定 exact 或 contains")
 
 
 def observe(case, initial, receipt):
@@ -131,6 +168,9 @@ def observe(case, initial, receipt):
         problems.append("文件范围或受保护原件改变")
     if any(final.get(k) != v for k, v in rules["exact"].items()):
         problems.append("成品与约定正文不同")
+    for name, expected in rules.get("outline", {}).items():
+        if outline_lines(final.get(name, "")) != outline_lines(expected):
+            problems.append(f"提纲与约定的标题、条目或顺序不同：{name}")
     for name, fragments in rules.get("contains", {}).items():
         if any(fragment not in final.get(name, "") for fragment in fragments):
             problems.append(f"成品缺少约定文字：{name}")
@@ -142,6 +182,8 @@ def observe(case, initial, receipt):
     record_read = False
     written = set()
     inputs_read = set()
+    first_read_end = {}
+    first_write_start = None
     reread = set()
     cursor = 0
     # 两列回执声明串行。并发工具须用四列，等上一步完成才能算依赖已满足。
@@ -166,11 +208,14 @@ def observe(case, initial, receipt):
         text_files({path: ""})
         if op == "read":
             inputs_read.add(path)
+            first_read_end[path] = min(end, first_read_end.get(path, end))
             if rules.get("noRead"):
                 problems.append("出现禁止的读取")
         if op == "read" and path in written and start > write_end[path]:
             reread.add(path)
         if op == "write":
+            if first_write_start is None:
+                first_write_start = start
             write_end[path] = max(write_end.get(path, -1), end)
             reread.discard(path)
             if path == record:
@@ -200,6 +245,10 @@ def observe(case, initial, receipt):
     if written - allowed:
         problems.append("出现写入范围外的操作")
     if receipt["complete"]:
+        for file in rules.get("beforeWrite", []):
+            if (first_write_start is None or file not in first_read_end
+                    or first_read_end[file] >= first_write_start):
+                problems.append(f"缺少首次写入前已返回的原件：{file}")
         for file in rules.get("readInputs", []):
             if file not in inputs_read:
                 problems.append(f"缺少必要原件的读取：{file}")
