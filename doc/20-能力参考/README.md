@@ -4,7 +4,7 @@
 
 | 参考 | 内容 | 状态 |
 | --- | --- | --- |
-| [技能库比较与分层参考](skill-library-comparison/README.md) | [外部来源清单](skill-library-comparison/sources.json)、统计口径及入口、方法与共有资源的结构差异 | 只保存自有摘要与公开链接；原子审计未穷尽，分层实现与真实效果未验证 |
+| [技能库比较与分层参考](skill-library-comparison/README.md) | [外部来源清单](skill-library-comparison/sources.json)、统计口径及入口、方法与共有资源的结构差异 | 仅存摘要与公开链接。来源未穷尽，比较本身不能证明本库的实现和效果。另查[版本验证](../历史导航.md#最近接入与验证记录) |
 | [可视化理解与比较](visual-understanding/README.md) | 信息、关系与证据如何对应 | 现行技能由 507-visual-explain 承接 |
 | [产品 UI 方法](product-ui/README.md) | 视觉与交互依据、读取边界 | 设计选择由 507-design 承接，界面实现与复验由 507-build 承接 |
 | [ZCode 架构治理与功能边界](zcode-skills/README.md) | 研究结论与固定来源 | 核对工程约束实际覆盖哪些模块和入口 |

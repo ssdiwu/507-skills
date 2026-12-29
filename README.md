@@ -7,7 +7,7 @@
 
 **507-skills** 是一套给 AI 智能体用的工作方法和工具。你可以让它读懂一个陌生项目、修复反复出现的问题、把讲稿改成讲义，或接手一件做到一半的事。每个技能都写明了可以做什么、何时停下、怎样检查结果。
 
-[试一个任务](#试一个任务) · [技能应用地图](#技能应用地图) · [获取与使用](#获取与使用) · [全部 25 个技能](skills/README.md) · [试跑案例](tests/behavior/README.md) · [已验证范围](PROGRESS.md)
+[试一个任务](#试一个任务) · [技能应用地图](#技能应用地图) · [获取与使用](#获取与使用) · [全部 25 个技能](skills/README.md) · [试跑案例](tests/behavior/README.md) · [项目状态](PROGRESS.md)
 
 ## 试一个任务
 
@@ -300,8 +300,8 @@ PY
 | 名称和易混词义 | [术语表](GLOSSARY.md) |
 | 库级使用与交付要求 | [分层规格](spec/技能分层与共有资源.md) |
 | 文档与导航的共用阅读设计 | [DESIGN](DESIGN.md) |
-| 当前版本、能力范围、已知限制与待办 | [PROGRESS](PROGRESS.md) |
-| 长期依据、外部来源和历史记录 | [文档导航](doc/README.md) |
+| 正式版、现阶段问题和未完事项 | [项目状态](PROGRESS.md) · [按问题复查](tests/behavior/README.md#按问题复查) |
+| 设计理由、参考资料和往期验证 | [文档导航](doc/README.md) · [历史导航](doc/历史导航.md#最近接入与验证记录) |
 
 `skills/` 是唯一现行技能源码，`lib/` 是共有资源维护源。版本差异从 Git 查阅。当前支持的名称与职责以[技能清单](skills/README.md)为准。
 
@@ -315,7 +315,7 @@ python3 -B scripts/behavior_eval.py task decision-inventory
 ```
 
 - 检查与构建请参阅[技能维护说明](skills/README.md#资源维护与构建)和[自动检查配置](.github/workflows/tests.yml)。自动检查覆盖当前集合、共有库、界面和布局。行为试用按变化选取任务，以完整交付为标准，技能发现与读取只用于诊断。见[轻量行为测试方案](doc/40-版本实施方案/2026-11-04-核心技能轻量行为测试方案.md)。
-- 接手本仓工作先看[项目状态](PROGRESS.md)，按[文档先行](AGENTS.md#文档先行)核对决定及理由。想知道一项变化写在哪里，见[文档分工](doc/README.md#文档层级与归属)。技能怎样分工和执行时提供多少指导，分别见[技能分层](GLOSSARY.md#会话分层与验收职责)与[内容分层](GLOSSARY.md#分层与共有资源)。
+- 接手本仓工作先看[当前工作](PROGRESS.md#当前工作)，按[文档先行](AGENTS.md#文档先行)核对决定及理由。想知道一项变化写在哪里，见[文档分工](doc/README.md#文档层级与归属)。技能怎样分工和执行时提供多少指导，分别见[技能分层](GLOSSARY.md#会话分层与验收职责)与[内容分层](GLOSSARY.md#分层与共有资源)。
 - 目标、解释和方案可按需采用 5W2H 提问法，需要安排执行时可用[执行计划](skills/507-step-plan/SKILL.md)。
 - 参与项目请先看[仓内规范](AGENTS.md)、[贡献指南](CONTRIBUTING.md)和[安全说明](SECURITY.md)。[全局规则示例](templates/AGENTS.global.example.md)只提供通用做法，不含个人与宿主设置，全文可在 1,500 字符内复制。项目采用 [MIT 许可证](LICENSE)。
 
